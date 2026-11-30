@@ -1,6 +1,5 @@
 import { html } from '@codemirror/lang-html';
 import { DragHandle as DragHandleComponent } from '@tiptap/extension-drag-handle-react';
-import { Highlight } from '@tiptap/extension-highlight';
 import HorizontalRule from '@tiptap/extension-horizontal-rule';
 import Link from '@tiptap/extension-link';
 import Subscript from '@tiptap/extension-subscript';
@@ -26,6 +25,8 @@ import { Button } from '../button';
 import { FormField } from '../form';
 import { Icon } from '../icons';
 import ButtonNode from './extension/button-node';
+import HighlightMark from './extension/highlight-mark';
+import HtmlBlockNode from './extension/html-block-node';
 import DivNode from './extension/div-node';
 import { FontSize } from './extension/font-size';
 import ImageNode from './extension/image-node';
@@ -36,6 +37,7 @@ import TableNode from './extension/table-node';
 import YoutubeNode from './extension/youtube-node';
 import formatHtml from './helpers/format-html';
 import handleResizeTable from './helpers/handle-resize-table';
+import { wrapLooseStyles } from './helpers/html-block-content';
 import AdvanceGroup from './partials/advance-group';
 import AlignmentGroup from './partials/alignment-group';
 import FormattingGroup from './partials/formatting-group';
@@ -306,6 +308,7 @@ const TextEditor = forwardRef<TextEditorRef, TextEditorProps>(
         Subscript,
         ButtonNode,
         DivNode,
+        HtmlBlockNode,
         FontSize,
         TextStyle,
         LineHeight,
@@ -314,7 +317,7 @@ const TextEditor = forwardRef<TextEditorRef, TextEditorProps>(
         HorizontalRule,
         YoutubeNode,
         ImageNode,
-        Highlight.configure({ multicolor: true }),
+        HighlightMark.configure({ multicolor: true }),
         TableNode.configure({ resizable: true }),
         Link.configure({ openOnClick: false }),
         TextAlign.configure({
@@ -356,7 +359,7 @@ const TextEditor = forwardRef<TextEditorRef, TextEditorProps>(
 
     const exitHtmlMode = () => {
       if (editor === null) return;
-      editor?.commands.setContent(htmlValue);
+      editor?.commands.setContent(wrapLooseStyles(htmlValue));
 
       requestAnimationFrame(() => {
         handleResizeTable(editor);
@@ -371,7 +374,7 @@ const TextEditor = forwardRef<TextEditorRef, TextEditorProps>(
       if (resolvedValue === undefined) return;
       if (editor.getHTML() === resolvedValue) return;
 
-      editor.commands.setContent(resolvedValue);
+      editor.commands.setContent(wrapLooseStyles(resolvedValue));
     }, [editor, resolvedValue]);
 
     useEffect(() => {
@@ -492,6 +495,7 @@ const TextEditor = forwardRef<TextEditorRef, TextEditorProps>(
                     onDownload={onDownload}
                     insertLinkPlaceholder={plugins?.inputLink?.placeholder}
                     insertYoutube={plugins?.inputYoutube}
+                    insertHtml={plugins?.inputHtml}
                     modalImage={plugins?.inputFile}
                   />
                 )}
@@ -567,7 +571,9 @@ const TextEditor = forwardRef<TextEditorRef, TextEditorProps>(
               // yang disimpan selagi masih di mode kode tetap dapat isinya.
               // emitUpdate false: onUpdate akan menimpa htmlValue dengan
               // HTML hasil normalisasi dan menggeser kursor CodeMirror.
-              editor.commands.setContent(value, { emitUpdate: false });
+              editor.commands.setContent(wrapLooseStyles(value), {
+                emitUpdate: false,
+              });
               resolvedOnChange?.(editor);
             }}
             theme={dracula}

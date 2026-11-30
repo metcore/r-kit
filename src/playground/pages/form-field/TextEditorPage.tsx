@@ -9,7 +9,10 @@ import Footer from '../../components/Footer';
 
 export default function TextEditorPage() {
   const [defaultValue, setDefaultValue] = useState('');
-  const [advanceValue, setAdvanceValue] = useState('');
+  // contoh style yang dulu hilang setelah bolak-balik mode kode
+  const [advanceValue, setAdvanceValue] = useState(
+    '<p>Buka mode kode lalu kembali: <span style="background-color: #fef08a; letter-spacing: 1px">span ber-latar</span>, <mark style="background-color: #bfdbfe; color: #1d4ed8">mark berwarna</mark>.</p><hr style="border-color: #f04438">'
+  );
   const [uploadValue, setUploadValue] = useState('');
   const [validasiValue, setValidasiValue] = useState('');
   const [sizeValue, setSizeValue] = useState('');
@@ -17,6 +20,31 @@ export default function TextEditorPage() {
     '<p>Konten ini tidak bisa diedit.</p>'
   );
   const [variableValue, setVariableValue] = useState('');
+  // HTML ber-<style> jadi satu blok; CSS-nya dikurung ke blok itu
+  const [htmlBlockValue, setHtmlBlockValue] = useState(
+    dedent(`
+      <p>Paragraf biasa di luar blok.</p>
+      <div class="about">
+        <style>
+          * { margin: 0; padding: 0; }
+          body { font-family: sans-serif; }
+          .wrapper { display: flex; gap: 16px; align-items: center; padding: 16px; border-radius: 12px; background: #fcf7f0; }
+          .subtitle { color: #e3b077; font-weight: 500; }
+          .title { font-size: 28px; color: #484848; font-weight: 600; }
+          .wrapper a:hover { color: #e3b077; }
+          @media (max-width: 640px) { .wrapper { flex-direction: column; } }
+        </style>
+        <main class="wrapper">
+          <section>
+            <h3 class="subtitle">About HERCA</h3>
+            <h1 class="title">The Art of Elevating Aesthetic Standards</h1>
+            <p>Klik dua kali blok ini untuk mengedit HTML-nya.</p>
+          </section>
+          <svg width="48" height="48" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#e3b077" /></svg>
+        </main>
+      </div>
+    `)
+  );
 
   const editorRef = useRef<TextEditorRef>(null);
 
@@ -136,6 +164,26 @@ export default function TextEditorPage() {
         ))}
       </div>
     );
+  `);
+
+  const htmlBlockExample = dedent(`
+    // HTML ber-<style> (paste, tombol "Insert HTML", atau mode kode)
+    // disimpan utuh sebagai satu blok. getHTML() mengeluarkan
+    // <div data-html-block="..."> dengan selector CSS yang dikurung.
+    <TextEditor
+      label="Description"
+      value={value}
+      onChange={(v) => setValue(v.getHTML())}
+      plugins={{
+        showToolbar: { advance: true },
+        inputHtml: {
+          modal: { title: 'Sisipkan HTML' },
+        },
+      }}
+    />
+
+    // hasilnya aman dirender langsung di halaman
+    <div dangerouslySetInnerHTML={{ __html: value }} />
   `);
 
   const disabledExample = dedent(`
@@ -300,6 +348,34 @@ export default function TextEditorPage() {
                     {`{{${variable.label}}}`}
                   </Button>
                 ))}
+              </div>
+            </div>
+          </MainSection>
+
+          <MainSection
+            title="Text Editor Blok HTML"
+            code={htmlBlockExample}
+            className="col-span-2"
+          >
+            <div className="flex flex-col gap-4">
+              <TextEditor
+                label="Description"
+                value={htmlBlockValue}
+                onChange={(v) => setHtmlBlockValue(v.getHTML())}
+                plugins={{
+                  showToolbar: { advance: true },
+                  inputHtml: { modal: { title: 'Sisipkan HTML' } },
+                }}
+              />
+              <div className="rounded-xl border border-dashed border-gray-300 p-4">
+                <p className="mb-2 text-sm text-gray-500">
+                  Hasil getHTML() dirender di halaman (paragraf ini tidak ikut
+                  kena CSS blok):
+                </p>
+                <div
+                  data-testid="html-block-output"
+                  dangerouslySetInnerHTML={{ __html: htmlBlockValue }}
+                />
               </div>
             </div>
           </MainSection>

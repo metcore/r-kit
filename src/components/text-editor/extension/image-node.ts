@@ -181,6 +181,9 @@ const ImageNode = Image.extend({
         } else {
           img.removeAttribute('data-url-target');
         }
+        // style tambahan dari HTML (width, border, ...) disimpan
+        // PreserveAttributes; object-fit dipasang sesudahnya supaya menang.
+        img.style.cssText = (n.attrs['style'] as string | null) ?? '';
         img.style.objectFit = (n.attrs['objectFit'] as string) ?? 'contain';
 
         wrapper.innerHTML = '';

@@ -15,9 +15,13 @@ const DivNode = Node.create({
     return [
       {
         tag: 'div',
-        // pembungkus gambar milik ImageNode bukan konten pengguna
+        // pembungkus gambar milik ImageNode bukan konten pengguna, blok
+        // HTML diurai HtmlBlockNode
         getAttrs: (element) =>
-          element.hasAttribute('data-image-wrapper') ? false : null,
+          element.hasAttribute('data-image-wrapper') ||
+          element.hasAttribute('data-html-block')
+            ? false
+            : null,
       },
     ];
   },

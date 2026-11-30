@@ -63,6 +63,45 @@ semuanya. Setelah dibuka, panahnya berbalik untuk melipat lagi. Kalau semua tomb
 <TextEditor toolbarCollapsible={false} />
 ```
 
+## Blok HTML
+
+HTML yang memuat `<style>` (misalnya potongan halaman dengan class,
+`<section>`, SVG, `:hover`, atau `@media`) disimpan utuh sebagai satu blok,
+tidak diurai jadi paragraf biasa. Blok bisa masuk lewat tiga cara:
+
+- **Paste** kode HTML ber-`<style>`, misalnya dari VS Code. Menyalin dari
+  halaman yang sudah tampil di browser biasanya tidak membawa `<style>`,
+  jadi salin dari kode sumbernya.
+- Tombol **Insert HTML** di grup sisip. Klik dua kali blok untuk mengedit
+  HTML-nya lagi.
+- **Mode kode** atau prop `value`: elemen mulai dari yang memuat `<style>`
+  sampai akhir isi dibungkus jadi satu blok.
+
+`getHTML()` mengeluarkan `<div data-html-block="…">`. Setiap selector CSS
+di dalamnya diberi awalan blok itu (`html`, `body`, dan `:root` diganti
+akar blok), jadi aturan seperti `* { margin: 0 }` tidak bocor ke halaman
+yang memuatnya. Hasilnya bisa langsung dirender, misalnya lewat
+`dangerouslySetInnerHTML`. `<script>`, `<meta>`, `<iframe>`, atribut
+`on*`, URL `javascript:`, dan `@import` dibuang.
+
+Di editor, blok ditampilkan di dalam Shadow DOM, jadi CSS editor dan
+aplikasi tidak memengaruhi pratinjaunya. Di situs, CSS situs tetap ikut
+berlaku ke dalam blok. Kalau aturan blok kalah, tambahkan `!important` di
+CSS blok.
+
+```tsx
+<TextEditor
+  value={value}
+  onChange={(v) => setValue(v.getHTML())}
+  plugins={{
+    inputHtml: {
+      modal: { title: 'Sisipkan HTML', labelButtonSave: 'Simpan' },
+      hint: 'CSS cuma berlaku di dalam blok.',
+    },
+  }}
+/>
+```
+
 ## Props
 
 | Prop | Tipe | Bawaan | Keterangan |
@@ -85,8 +124,12 @@ semuanya. Setelah dibuka, panahnya berbalik untuk melipat lagi. Kalau semua tomb
 
 Di mode kode, setiap ketikan langsung diteruskan ke `onChange`, jadi form
 yang disimpan sebelum keluar dari mode kode tetap mendapat isinya. Style
-pada `<div>`, sel tabel, dan teks tebal/miring/garis bawah ikut tersimpan.
-Tag `<style>` dan atribut event seperti `onclick` selalu dibuang.
+pada `<div>`, sel tabel, `<span>`, `<mark>`, `<img>`, `<hr>`, dan teks
+tebal/miring/garis bawah ikut tersimpan. Atribut event seperti `onclick`
+selalu dibuang. Di luar [blok HTML](#blok-html), tag yang tidak dikenal
+editor, seperti `<section>`, `<center>`, atau `<font>`, diganti isinya
+saja; pakai `<div>` bila perlu pembungkus ber-style, atau sertakan
+`<style>` supaya seluruhnya jadi blok HTML.
 
 Prop `ui` **sudah usang**. Gunakan `size` dan `disabled` di tingkat atas.
 
