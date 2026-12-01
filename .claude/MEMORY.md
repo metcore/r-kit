@@ -31,6 +31,7 @@ isi. `metadata.type: project` = fakta/konvensi soal codebase ini.
 - [Tiptap buang HTML di luar skema](memory/tiptap-drops-unknown-html.md) — style di td/mark/div hilang setelah mode kode; atribut yang disimpan PreserveAttributes ikut ke DOM editor, jadi jangan pernah daftarkan `on*`
 - [Pembungkus gambar tersanitasi bertingkat](memory/sanitized-image-wrapper-nests-div.md) — `<div><img></div>` tanpa data-* dulu jadi DivNode lalu dibungkus lagi tiap simpan; setContent dari `value` wajib `emitUpdate: false` supaya form tidak dirty saat mount
 - [Spacer toolbar TextEditor](memory/toolbar-spacer-tied-to-toolbar-margin.md) — `-mt-30` mengimbangi `mb-30` toolbar; toolbar disembunyikan tanpa spacer = isi editor naik 120px
+- [DropdownItem asChild dicabut](memory/dropdown-item-aschild-drops-props.md) — cabang `asChild` (1.0.20–1.0.22) memecah consumer (onClick hilang, `*:p-0`, ref); kembali ke perilaku 1.0.19, jangan dihidupkan lagi di rilis patch
 - [Mode InputFile menyaring uploadConfig](memory/input-file-mode-gates-upload-config.md) — InputFile typed membuang uploadConfig kalau mode bukan `uploadFile`; komponen internal pakai InputFileRaw; `accept` dicek di processFiles
 
 ## Cara nambah entri baru

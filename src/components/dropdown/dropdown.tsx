@@ -52,33 +52,19 @@ export function DropdownContent({
 export function DropdownItem({
   children,
   className,
-  asChild = false,
   onSelect,
   textValue,
-  ...props
+  ...rest
 }: DropdownItemProps) {
-  // Prop khusus Radix (asChild, onSelect, textValue) untuk Item, bukan untuk
-  // elemen DOM. Dengan `asChild`, child milik pemanggil yang jadi item, jadi
-  // tidak dibungkus BaseButton lagi (hindari <button> di dalam <button>).
-  const itemClassName = cn(
-    'flex flex-wrap items-center gap-2 px-2 py-2 outline-0 transition-all',
-    className
-  );
-
-  if (asChild) {
-    return (
-      <DropdownMenu.Item
-        asChild
-        onSelect={onSelect}
-        textValue={textValue}
-        disabled={props.disabled}
-        className={itemClassName}
-      >
-        {children}
-      </DropdownMenu.Item>
-    );
-  }
-
+  // Perilaku 1.0.19: item SELALU dibungkus BaseButton, `asChild` tidak
+  // mengubah render. Cabang asChild (30057bb, 1.0.20) dicabut karena
+  // memecah consumer: pola `*:p-0` di DropdownContent ikut menghapus
+  // padding anak, onClick dibuang, dan anak yang tidak meneruskan ref
+  // (Can, modal) bikin navigasi panah error. Kalau mau dihormati lagi,
+  // rilis sebagai minor dengan catatan migrasi.
+  // `asChild` tetap dibuang dari props supaya tidak jadi atribut DOM.
+  const props = { ...rest };
+  delete props.asChild;
   return (
     <DropdownMenu.Item
       asChild
@@ -86,7 +72,13 @@ export function DropdownItem({
       textValue={textValue}
       disabled={props.disabled}
     >
-      <BaseButton className={itemClassName} {...props}>
+      <BaseButton
+        className={cn(
+          'flex flex-wrap items-center gap-2 px-2 py-2 outline-0 transition-all',
+          className
+        )}
+        {...props}
+      >
         {children}
       </BaseButton>
     </DropdownMenu.Item>
