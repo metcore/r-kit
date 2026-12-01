@@ -83,14 +83,14 @@ export default function TableGroup({
       title: 'Insert row',
       icon: 'table-add-row',
       onClick: () => editor.chain().focus().addRowAfter().run(),
-      requiresTable: false,
+      requiresTable: true,
       disabled,
     },
     {
       title: 'Delete Row',
       icon: 'table-delete-row',
       onClick: () => editor.chain().focus().deleteRow().run(),
-      requiresTable: false,
+      requiresTable: true,
       disabled,
     },
   ];
@@ -100,14 +100,14 @@ export default function TableGroup({
       title: 'Insert Column',
       icon: 'table-add-column',
       onClick: () => editor.chain().focus().addColumnAfter().run(),
-      requiresTable: false,
+      requiresTable: true,
       disabled,
     },
     {
       title: 'Delete Column',
       icon: 'table-delete-column',
       onClick: () => editor.chain().focus().deleteColumn().run(),
-      requiresTable: false,
+      requiresTable: true,
       disabled,
     },
   ];
