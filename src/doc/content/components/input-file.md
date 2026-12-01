@@ -40,7 +40,9 @@ boleh dipilih.
 ```
 
 `maxSize` dalam **byte**. Pesan kesalahannya bisa diganti lewat
-`maxSizeErrorMessage` dan `maxFilesErrorMessage`.
+`maxSizeErrorMessage` dan `maxFilesErrorMessage`. Berkas yang tidak cocok
+dengan `accept` ditolak (dari tombol maupun seret), dan pesannya bisa
+diganti lewat `acceptErrorMessage`.
 
 ## Varian Tampilan
 
@@ -156,6 +158,7 @@ const berkas = useInputFile({
 | `errorMessage` | `string` | — | Pesan kesalahan |
 | `maxSizeErrorMessage` | `string` | — | Pesan saat ukuran melebihi batas |
 | `maxFilesErrorMessage` | `string` | — | Pesan saat jumlah melebihi batas |
+| `acceptErrorMessage` | `string` | — | Pesan saat tipe berkas tidak cocok dengan `accept` |
 | `buttonLabel` | `string \| ReactNode` | — | Teks tombol pilih berkas |
 | `buttonVariant` | varian Button | — | Gaya tombol pilih berkas |
 | `buttonColor` | `BaseColor` | — | Warna tombol pilih berkas |

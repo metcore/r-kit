@@ -32,3 +32,18 @@ kalau HTML melewati sanitizer lalu dimuat ulang, berkali-kali.
 Penanda node yang hanya disimpan di `data-*` harus punya cadangan yang
 lolos sanitasi (inline style). Setiap `setContent` yang bukan aksi
 pengguna harus `emitUpdate: false`. Lihat juga [[tiptap-drops-unknown-html]].
+
+Regresi susulan (1.0.22): editor dengan `showToolbar.advance` dimuat
+kosong di Next dev. `AdvanceGroup` dulu memanggil `onModeChange(false)`
+dari `useEffect` saat mount → `exitHtmlMode()` → `setContent(htmlValue)`
+dengan `htmlValue` masih `''`. Di putaran effect kedua StrictMode editor
+sudah berisi value, jadi isinya tertimpa dan `onChange('<p></p>')` terkirim.
+Sebelumnya tertutup karena sinkron `value` ikut memanggil `onChange` sesudahnya.
+Sekarang mode cuma berganti dari klik, dan sinkron `value` juga mengisi
+`htmlValue`. Repro wajib dibungkus `<StrictMode>`, tanpa itu tidak muncul.
+
+Efek samping `emitUpdate: false`: kode yang mengandalkan onChange saat mount
+untuk mendapat HTML hasil normalisasi kini tetap memegang value mentah.
+Contoh nyata: preview demo Blok HTML di playground merender seed mentah →
+`* { padding: 0 }` dari `<style>` yang belum dikurung bocor ke seluruh
+halaman. Ambil HTML awal lewat `onCreate(editor => editor.getHTML())`.

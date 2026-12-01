@@ -57,6 +57,18 @@ Tanpa `multiple`, memilih chip lain menggantikan pilihan sebelumnya.
 
 Penghapusan tidak terjadi otomatis — kamu yang mengubah daftarnya.
 
+Label pembaca layar tombol silang bawaannya "Hapus". Ganti lewat
+`dismissLabel`, berupa teks atau fungsi yang menerima `value` chip:
+
+```tsx
+<ChipGroup
+  dismissible
+  options={opsi}
+  dismissLabel={(value) => `Remove keyword ${value}`}
+  onDismiss={hapus}
+/>
+```
+
 ## Opsi Berikon
 
 ```tsx
@@ -75,6 +87,7 @@ const OPSI: ChipOptionProps[] = [
 | `onClick` | `(value?) => void` | — | Dipanggil saat diklik |
 | `dismissible` | `boolean` | `false` | Menampilkan tombol silang |
 | `onDismiss` | `(value?) => void` | — | Dipanggil saat silang ditekan |
+| `dismissLabel` | `string \| (value?) => string` | `'Hapus'` | `aria-label` tombol silang |
 | `hexColor` | `string` | — | Warna bebas |
 | `disabled` | `boolean` | `false` | Menonaktifkan |
 
@@ -91,6 +104,7 @@ const OPSI: ChipOptionProps[] = [
 | `color` | `BaseColor` | — | Warna saat terpilih |
 | `dismissible` | `boolean` | `false` | Menampilkan tombol silang di tiap chip |
 | `onDismiss` | `(value: ChipValue) => void` | — | Dipanggil saat satu chip dihapus |
+| `dismissLabel` | `string \| (value?) => string` | `'Hapus'` | `aria-label` tombol silang di tiap chip |
 | `reorderable` | `boolean` | `false` | Mengizinkan urutan diubah |
 | `onReorder` | `(options) => void` | — | Dipanggil saat urutan berubah |
 | `scrollable` | `boolean` | `false` | Membuat daftar bisa digulir |

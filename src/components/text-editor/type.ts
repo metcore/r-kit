@@ -175,7 +175,11 @@ export type BaseInputTable = {
 };
 
 export type Plugins = {
-  showToolbar?: BaseToolbar;
+  /**
+   * Grup tombol yang tampil di toolbar. `false` menghilangkan toolbar
+   * seluruhnya; begitu juga kalau semua grupnya dimatikan.
+   */
+  showToolbar?: BaseToolbar | false;
   inputFile?: BaseInputFile;
   inputYoutube?: BaseInputYoutube;
   inputHtml?: BaseInputHtml;

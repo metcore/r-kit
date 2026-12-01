@@ -117,6 +117,7 @@ function MyForm() {
 | `errorMessage`         | `string` | `undefined`    | Error message yang ditampilkan         |
 | `maxSizeErrorMessage`  | `string` | Auto-generated | Custom error untuk file terlalu besar  |
 | `maxFilesErrorMessage` | `string` | Auto-generated | Custom error untuk terlalu banyak file |
+| `acceptErrorMessage`   | `string` | Auto-generated | Custom error untuk tipe file di luar `accept` |
 
 ### Feature Props
 

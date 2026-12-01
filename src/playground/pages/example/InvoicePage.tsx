@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   Card,
   CardBody,
@@ -9,6 +10,7 @@ import { Button } from '../../../components/button';
 import { Divider } from '../../../components/devider/devider';
 import { Icon } from '../../../components/icons';
 import { Text } from '../../../components/text';
+import { TextEditor } from '../../../components/text-editor';
 import {
   Table,
   TableBody,
@@ -90,6 +92,9 @@ export default function InvoicePage() {
   const subtotal = ITEMS.reduce((sum, item) => sum + item.qty * item.price, 0);
   const tax = Math.round(subtotal * TAX_RATE);
   const total = subtotal + tax;
+  const [note, setNote] = useState(
+    '<p>Terima kasih atas kerja samanya. Hubungi kami bila ada pertanyaan soal tagihan ini.</p>'
+  );
 
   return (
     <Card>
@@ -191,18 +196,28 @@ export default function InvoicePage() {
         </div>
       </CardBody>
 
-      <CardFooter divider className="flex flex-col gap-1">
-        <Text
-          variant="t1"
-          weight="semibold"
-          className="text-gray-900"
-          value="Pembayaran"
+      <CardFooter divider className="flex flex-col gap-4">
+        {/* catatan singkat: cukup teks, jadi toolbar tidak ditampilkan */}
+        <TextEditor
+          label="Catatan untuk pelanggan"
+          height="fit-content"
+          value={note}
+          onChange={(editor) => setNote(editor.getHTML())}
+          plugins={{ showToolbar: false }}
         />
-        <Text
-          variant="t1"
-          className="text-gray-800"
-          value="Transfer ke BCA 123 456 7890 a.n. PT Herca Teknologi Nusantara. Cantumkan nomor invoice pada berita transfer."
-        />
+        <div className="flex flex-col gap-1">
+          <Text
+            variant="t1"
+            weight="semibold"
+            className="text-gray-900"
+            value="Pembayaran"
+          />
+          <Text
+            variant="t1"
+            className="text-gray-800"
+            value="Transfer ke BCA 123 456 7890 a.n. PT Herca Teknologi Nusantara. Cantumkan nomor invoice pada berita transfer."
+          />
+        </div>
       </CardFooter>
     </Card>
   );

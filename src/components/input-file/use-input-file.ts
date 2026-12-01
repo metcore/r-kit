@@ -36,6 +36,7 @@ export type UseInputFileOptions = Pick<
   | 'errorMessage'
   | 'maxSizeErrorMessage'
   | 'maxFilesErrorMessage'
+  | 'acceptErrorMessage'
   | 'useCustomName'
   | 'allowCustomName'
 >;
@@ -94,6 +95,7 @@ export function useInputFile(opts: UseInputFileOptions = {}) {
     errorMessage,
     maxSizeErrorMessage,
     maxFilesErrorMessage,
+    acceptErrorMessage,
     useCustomName,
     allowCustomName,
   } = opts;
@@ -358,7 +360,10 @@ export function useInputFile(opts: UseInputFileOptions = {}) {
     if (accepted.length === candidates.length) return { accepted };
     return {
       accepted,
-      typeError: `Some files do not match the allowed types: ${accept}`,
+      // bawaan berbahasa Indonesia, sama seperti pesan ukuran/jumlah
+      typeError:
+        acceptErrorMessage ??
+        `Tipe file tidak sesuai. Tipe yang diizinkan: ${accept}`,
     };
   };
 

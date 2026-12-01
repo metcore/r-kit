@@ -63,6 +63,17 @@ semuanya. Setelah dibuka, panahnya berbalik untuk melipat lagi. Kalau semua tomb
 <TextEditor toolbarCollapsible={false} />
 ```
 
+## Tanpa Bilah Alat
+
+Untuk penyunting tanpa tombol apa pun, isi `plugins.showToolbar` dengan
+`false`. Bilah alat juga tidak dirender kalau semua grupnya dimatikan.
+Jangan sembunyikan bilah alat dengan class CSS, karena teksnya bisa naik
+ke atas kotak penyunting.
+
+```tsx
+<TextEditor plugins={{ showToolbar: false }} />
+```
+
 ## Blok HTML
 
 HTML yang memuat `<style>` (misalnya potongan halaman dengan class,
@@ -108,7 +119,7 @@ CSS blok.
 | --- | --- | --- | --- |
 | `value` | `string` | — | Isi awal dalam bentuk HTML |
 | `onChange` | `(editor: Editor) => void` | — | Dipanggil saat pengguna mengubah isi; tidak dipanggil waktu `value` dimuat |
-| `plugins` | `Plugins` | — | Mengatur fitur yang aktif di bilah alat |
+| `plugins` | `Plugins` | — | Mengatur fitur yang aktif di bilah alat; `showToolbar: false` menghilangkan bilah alat |
 | `height` | `number \| 'fit-content'` | — | Tinggi area sunting |
 | `toolbarCollapsible` | `boolean` | `true` | Melipat bilah alat jadi satu baris |
 | `size` | `sm \| md \| lg` | `md` | Ukuran bilah alat |

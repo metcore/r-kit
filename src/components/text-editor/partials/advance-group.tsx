@@ -1,7 +1,7 @@
 import ToolbarButton from './toolbar-button';
 import { Editor } from '@tiptap/react';
 import ToolbarGroup from './toolbar-group';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 export default function AdvanceGroup({
   onModeChange,
@@ -10,20 +10,19 @@ export default function AdvanceGroup({
   onModeChange: (isHtmlMode: boolean) => void;
 }) {
   const [isHtmlMode, setIsHtmlMode] = useState(false);
-
-  useEffect(() => {
-    onModeChange(isHtmlMode);
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isHtmlMode]);
   return (
     <ToolbarGroup>
       <ToolbarButton
         title="Code Editor Mode"
         icon="code"
         active={isHtmlMode}
+        // Ganti mode hanya dari klik. Dulu lewat useEffect, sehingga saat
+        // mount (dan putaran kedua StrictMode) keluar mode kode jalan dan
+        // menimpa isi editor dengan panel kode yang masih kosong.
         onClick={() => {
-          setIsHtmlMode(!isHtmlMode);
+          const next = !isHtmlMode;
+          setIsHtmlMode(next);
+          onModeChange(next);
         }}
       />
     </ToolbarGroup>
