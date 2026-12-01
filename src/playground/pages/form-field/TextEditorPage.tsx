@@ -51,6 +51,12 @@ export default function TextEditorPage() {
     `)
   );
 
+  // Preview diisi dari getHTML() editor, bukan dari seed mentah di atas:
+  // seed belum dikurung CSS-nya, jadi `* { padding: 0 }` akan berlaku ke
+  // seluruh halaman. Memuat value tidak memanggil onChange, jadi hasil
+  // awalnya diambil lewat onCreate.
+  const [htmlBlockOutput, setHtmlBlockOutput] = useState('');
+
   const editorRef = useRef<TextEditorRef>(null);
 
   const variables = [
@@ -221,6 +227,19 @@ export default function TextEditorPage() {
 
       <div className="flex flex-col gap-8">
         <GridWrapper>
+          <MainSection
+            title="Text Editor Tanpa Toolbar"
+            code={'<TextEditor plugins={{ showToolbar: false }} />'}
+            className="col-span-2"
+          >
+            <TextEditor
+              label="Description"
+              height={120}
+              value="<p>Isi tetap di dalam kotak walau toolbar tidak ada.</p>"
+              plugins={{ showToolbar: false }}
+            />
+          </MainSection>
+
           <MainSection
             title="Text Editor Toolbar Tidak Dilipat"
             code={'<TextEditor toolbarCollapsible={false} />'}
@@ -396,7 +415,11 @@ export default function TextEditorPage() {
               <TextEditor
                 label="Description"
                 value={htmlBlockValue}
-                onChange={(v) => setHtmlBlockValue(v.getHTML())}
+                onCreate={(v) => setHtmlBlockOutput(v.getHTML())}
+                onChange={(v) => {
+                  setHtmlBlockValue(v.getHTML());
+                  setHtmlBlockOutput(v.getHTML());
+                }}
                 plugins={{
                   showToolbar: { advance: true },
                   inputHtml: { modal: { title: 'Sisipkan HTML' } },
@@ -409,7 +432,7 @@ export default function TextEditorPage() {
                 </p>
                 <div
                   data-testid="html-block-output"
-                  dangerouslySetInnerHTML={{ __html: htmlBlockValue }}
+                  dangerouslySetInnerHTML={{ __html: htmlBlockOutput }}
                 />
               </div>
             </div>
