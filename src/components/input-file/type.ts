@@ -72,6 +72,8 @@ export interface InputFileProps extends PlayerProps {
   maxSizeErrorMessage?: string;
   customNamePlaceholder?: string;
   maxFilesErrorMessage?: string;
+  /** Pesan saat berkas tidak cocok dengan `accept`. */
+  acceptErrorMessage?: string;
 
   /** New, clearer name. Defaults to off; explicit `false` disables. */
   allowCustomName?: boolean;
@@ -225,6 +227,8 @@ export interface InputFileCommonProps extends PlayerProps {
   errorMessage?: string;
   maxSizeErrorMessage?: string;
   maxFilesErrorMessage?: string;
+  /** Pesan saat berkas tidak cocok dengan `accept`. */
+  acceptErrorMessage?: string;
   customNamePlaceholder?: string;
   allowCustomName?: boolean;
   onDownload?: (data: {

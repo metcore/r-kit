@@ -218,10 +218,15 @@ export default function InputFilePage() {
           <MainSection
             title="Input File Hanya PDF"
             code={
-              '<InputFile accept=".pdf" variant="medium" hint="Hanya PDF" />'
+              '<InputFile accept=".pdf" variant="medium" hint="Hanya PDF" acceptErrorMessage="Berkas harus PDF." />'
             }
           >
-            <InputFile accept=".pdf" variant="medium" hint="Hanya PDF" />
+            <InputFile
+              accept=".pdf"
+              variant="medium"
+              hint="Hanya PDF"
+              acceptErrorMessage="Berkas harus PDF."
+            />
           </MainSection>
 
           <MainSection
