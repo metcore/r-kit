@@ -14,7 +14,14 @@ export interface ChipContextValue {
   block?: boolean;
   dismissible?: boolean;
   onDismiss?: (value: ChipValue) => void;
+  dismissLabel?: ChipDismissLabel;
 }
+
+/**
+ * Label pembaca layar untuk tombol silang. Fungsi menerima `value` chip,
+ * supaya tiap chip bisa punya label sendiri (mis. "Remove keyword serum").
+ */
+export type ChipDismissLabel = string | ((value?: ChipValue) => string);
 
 export interface ChipProps extends Omit<
   VariantProps<typeof chipVariants>,
@@ -28,6 +35,8 @@ export interface ChipProps extends Omit<
   className?: string;
   dismissible?: boolean;
   onDismiss?: (value?: ChipValue) => void;
+  /** aria-label tombol silang. Bawaan: "Hapus". */
+  dismissLabel?: ChipDismissLabel;
   hexColor?: string;
 }
 
@@ -60,5 +69,7 @@ export interface ChipArrayProps {
   dismissible?: boolean;
   reorderable?: boolean;
   onDismiss?: (value: ChipValue) => void;
+  /** aria-label tombol silang tiap chip. Bawaan: "Hapus". */
+  dismissLabel?: ChipDismissLabel;
   onReorder?: (options: ChipOptionProps[]) => void;
 }

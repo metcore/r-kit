@@ -104,8 +104,10 @@ const exampleIcon = dedent(`
 
 const exampleDismissible = dedent(`
   // dismissible menambahkan tombol silang di setiap chip.
+  // dismissLabel mengganti aria-label tombol silang (bawaan "Hapus").
   <ChipGroup
     dismissible
+    dismissLabel={(value) => \`Hapus \${value}\`}
     options={options}
     onDismiss={(value) =>
       setOptions((prev) => prev.filter((o) => o.value !== value))
@@ -264,6 +266,7 @@ export default function ChipPage() {
             <div className="flex flex-col gap-3">
               <ChipGroup
                 dismissible
+                dismissLabel={(value) => `Hapus ${String(value)}`}
                 options={dismissible}
                 onDismiss={(value) =>
                   setDismissible((prev) =>

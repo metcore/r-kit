@@ -42,6 +42,7 @@ export const Chip: React.FC<ChipProps> = ({
   className,
   dismissible: dismissibleProp,
   onDismiss: onDismissProp,
+  dismissLabel: dismissLabelProp,
   hexColor: hexColorProp,
 }) => {
   const context = useContext(ChipContext);
@@ -52,6 +53,12 @@ export const Chip: React.FC<ChipProps> = ({
   const block = blockProp ?? context?.block ?? false;
   const dismissible = dismissibleProp ?? context?.dismissible ?? false;
   const hexColor = hexColorProp ?? context?.hexColor;
+  const dismissLabelSource =
+    dismissLabelProp ?? context?.dismissLabel ?? 'Hapus';
+  const dismissLabel =
+    typeof dismissLabelSource === 'function'
+      ? dismissLabelSource(value)
+      : dismissLabelSource;
 
   // Determine if selected from context or prop
   const isSelected = context
@@ -116,7 +123,7 @@ export const Chip: React.FC<ChipProps> = ({
       {Boolean(dismissible) && (
         <span
           role="button"
-          aria-label="Hapus"
+          aria-label={dismissLabel}
           onClick={handleDismiss}
           className={cn(
             dismissSizeClass,
