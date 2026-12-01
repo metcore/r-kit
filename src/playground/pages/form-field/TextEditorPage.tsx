@@ -20,6 +20,11 @@ export default function TextEditorPage() {
     '<p>Konten ini tidak bisa diedit.</p>'
   );
   const [variableValue, setVariableValue] = useState('');
+  // HTML gambar setelah data-* dibuang sanitizer backend (HTMLPurifier)
+  const [sanitizedValue, setSanitizedValue] = useState(
+    '<div><img src="/logo.svg" style="text-align:center;" alt="logo" width="120" /></div>'
+  );
+  const [sanitizedDirty, setSanitizedDirty] = useState(false);
   // HTML ber-<style> jadi satu blok; CSS-nya dikurung ke blok itu
   const [htmlBlockValue, setHtmlBlockValue] = useState(
     dedent(`
@@ -53,6 +58,16 @@ export default function TextEditorPage() {
     { label: 'nomor_invoice', value: 'invoice_number' },
     { label: 'total_tagihan', value: 'total_amount' },
   ];
+
+  const sanitizedExample = dedent(`
+    // <div> polos tanpa data-* tetap dikenali sebagai pembungkus gambar,
+    // perataan dibaca dari text-align; onChange tidak terpanggil saat mount
+    <TextEditor
+      label="Hero Content"
+      value={'<div><img src="/logo.svg" style="text-align:center;" alt="logo" /></div>'}
+      onChange={(v) => setValue(v.getHTML())}
+    />
+  `);
 
   const defaultExample = dedent(`
     <TextEditor
@@ -271,6 +286,26 @@ export default function TextEditorPage() {
                     },
                   },
                 },
+              }}
+            />
+          </MainSection>
+
+          <MainSection
+            title="Gambar dari HTML Tersanitasi"
+            code={sanitizedExample}
+            className="col-span-2"
+          >
+            <TextEditor
+              label="Hero Content"
+              hint={
+                sanitizedDirty
+                  ? 'Berubah (onChange terpanggil)'
+                  : 'Belum berubah — memuat value tidak memanggil onChange'
+              }
+              value={sanitizedValue}
+              onChange={(v) => {
+                setSanitizedDirty(true);
+                setSanitizedValue(v.getHTML());
               }}
             />
           </MainSection>

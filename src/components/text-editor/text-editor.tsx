@@ -374,7 +374,12 @@ const TextEditor = forwardRef<TextEditorRef, TextEditorProps>(
       if (resolvedValue === undefined) return;
       if (editor.getHTML() === resolvedValue) return;
 
-      editor.commands.setContent(wrapLooseStyles(resolvedValue));
+      // Menyelaraskan value dari luar bukan suntingan pengguna: kalau
+      // onChange ikut terpanggil, HTML hasil normalisasi editor langsung
+      // dianggap perubahan (form dirty saat dibuka).
+      editor.commands.setContent(wrapLooseStyles(resolvedValue), {
+        emitUpdate: false,
+      });
     }, [editor, resolvedValue]);
 
     useEffect(() => {

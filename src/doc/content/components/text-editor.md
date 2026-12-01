@@ -107,7 +107,7 @@ CSS blok.
 | Prop | Tipe | Bawaan | Keterangan |
 | --- | --- | --- | --- |
 | `value` | `string` | — | Isi awal dalam bentuk HTML |
-| `onChange` | `(editor: Editor) => void` | — | Dipanggil saat isi berubah |
+| `onChange` | `(editor: Editor) => void` | — | Dipanggil saat pengguna mengubah isi; tidak dipanggil waktu `value` dimuat |
 | `plugins` | `Plugins` | — | Mengatur fitur yang aktif di bilah alat |
 | `height` | `number \| 'fit-content'` | — | Tinggi area sunting |
 | `toolbarCollapsible` | `boolean` | `true` | Melipat bilah alat jadi satu baris |
@@ -130,6 +130,17 @@ selalu dibuang. Di luar [blok HTML](#blok-html), tag yang tidak dikenal
 editor, seperti `<section>`, `<center>`, atau `<font>`, diganti isinya
 saja; pakai `<div>` bila perlu pembungkus ber-style, atau sertakan
 `<style>` supaya seluruhnya jadi blok HTML.
+
+Mengisi atau mengganti `value` dari luar tidak memanggil `onChange`,
+jadi form (mis. react-hook-form) tidak langsung dianggap berubah hanya
+karena editor merapikan HTML-nya. Gambar disimpan sebagai
+`<div data-image-wrapper data-align="…" style="display:flex;justify-content:…"><img style="text-align:…; object-fit:…"></div>`.
+Kalau sanitizer backend membuang atribut `data-*` (seperti HTMLPurifier),
+`<div>` polos berisi satu gambar, rantai `<div>` bertingkat, dan
+`<p><img></p>` tetap dikenali sebagai pembungkus gambar, tidak dibungkus
+ulang. Perataannya dibaca dari `text-align` di `<img>` atau
+`justify-content`/`text-align` di pembungkusnya. `<div>` dengan style lain
+(mis. `padding`) tetap diperlakukan sebagai konten.
 
 Prop `ui` **sudah usang**. Gunakan `size` dan `disabled` di tingkat atas.
 

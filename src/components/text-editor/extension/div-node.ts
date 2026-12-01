@@ -1,4 +1,5 @@
 import { Node } from '@tiptap/core';
+import { isImageWrapper } from '../helpers/image-wrapper';
 
 /**
  * Pembungkus `<div>` dari mode kode atau HTML tempelan. Tanpa node ini
@@ -15,11 +16,13 @@ const DivNode = Node.create({
     return [
       {
         tag: 'div',
-        // pembungkus gambar milik ImageNode bukan konten pengguna, blok
-        // HTML diurai HtmlBlockNode
+        // pembungkus gambar milik ImageNode bukan konten pengguna, termasuk
+        // yang data-*-nya sudah dibuang sanitizer (`<div><img></div>`).
+        // Kalau ikut jadi DivNode, gambarnya dibungkus lagi dan tiap
+        // simpan → muat menambah satu tingkat div. Blok HTML diurai
+        // HtmlBlockNode.
         getAttrs: (element) =>
-          element.hasAttribute('data-image-wrapper') ||
-          element.hasAttribute('data-html-block')
+          isImageWrapper(element) || element.hasAttribute('data-html-block')
             ? false
             : null,
       },
