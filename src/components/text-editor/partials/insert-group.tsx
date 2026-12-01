@@ -1,14 +1,21 @@
 import { Editor, useEditorState } from '@tiptap/react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ButtonIcon } from '../../button-icon';
 import { Dropdown, DropdownContent, DropdownTrigger } from '../../dropdown';
 import { Icon } from '../../icons';
 import { Input } from '../../input';
 import { Kbd } from '../../kbd';
+import { HTML_BLOCK_EDIT_EVENT } from '../extension/html-block-node';
 import objectfitOptions from '../constants/object-fit-options';
 import toEmbedUrl from '../helpers/yt-url-to-embed';
 import useLinkHandler from '../hooks/use-link-handler';
-import type { AttachmentField, BaseInputFile, BaseInputYoutube } from '../type';
+import type {
+  AttachmentField,
+  BaseInputFile,
+  BaseInputHtml,
+  BaseInputYoutube,
+} from '../type';
+import ModalInsertHtml from './modal-insert-html';
 import ModalInsertImage from './modal-insert-image';
 import ModalInsertYoutube from './modal-insert-youtube';
 import ToolbarButton from './toolbar-button';
@@ -22,6 +29,7 @@ interface Props {
   insertLinkPlaceholder?: string;
   insertYoutube?: BaseInputYoutube;
   modalImage?: BaseInputFile;
+  insertHtml?: BaseInputHtml;
 }
 
 export function InsertGroup({
@@ -32,18 +40,44 @@ export function InsertGroup({
   onDownload,
   modalImage,
   insertYoutube,
+  insertHtml,
 }: Props) {
   const [isModalImageOpen, setIsModalImageOpen] = useState(false);
   const [isModalYoutubeOpen, setIsModalYoutubeOpen] = useState(false);
+  const [isModalHtmlOpen, setIsModalHtmlOpen] = useState(false);
+  // isi blok HTML yang sedang diedit; undefined = sisipkan blok baru
+  const [editingHtml, setEditingHtml] = useState<string>();
 
-  const { isLink, isInYoutube, isInImage } = useEditorState({
+  const { isLink, isInYoutube, isInImage, isInHtmlBlock } = useEditorState({
     editor,
     selector: ({ editor }) => ({
       isLink: editor.isActive('link'),
       isInYoutube: editor.isActive('youtubeNode'),
       isInImage: editor.isActive('image'),
+      isInHtmlBlock: editor.isActive('htmlBlock'),
     }),
   });
+
+  const openHtmlModal = () => {
+    setEditingHtml(
+      editor.isActive('htmlBlock')
+        ? (editor.getAttributes('htmlBlock')['html'] as string)
+        : undefined
+    );
+    setIsModalHtmlOpen(true);
+  };
+
+  // klik dua kali di blok HTML (NodeView) membuka modal edit
+  useEffect(() => {
+    const dom = editor.view.dom;
+    const onEdit = () => {
+      if (disabled) return;
+      setEditingHtml(editor.getAttributes('htmlBlock')['html'] as string);
+      setIsModalHtmlOpen(true);
+    };
+    dom.addEventListener(HTML_BLOCK_EDIT_EVENT, onEdit);
+    return () => dom.removeEventListener(HTML_BLOCK_EDIT_EVENT, onEdit);
+  }, [editor, disabled]);
 
   const {
     applyLink,
@@ -129,6 +163,32 @@ export function InsertGroup({
         icon="youtube"
         active={isInYoutube}
         onClick={() => setIsModalYoutubeOpen(true)}
+      />
+
+      {/* html block */}
+      <ToolbarButton
+        disabled={disabled}
+        title="Insert HTML"
+        icon="code"
+        active={isInHtmlBlock}
+        onClick={openHtmlModal}
+      />
+
+      <ModalInsertHtml
+        isOpen={isModalHtmlOpen}
+        onClose={setIsModalHtmlOpen}
+        initialValue={editingHtml}
+        modal={insertHtml?.modal}
+        hint={insertHtml?.hint}
+        onSubmit={(html) => {
+          const chain = editor.chain().focus();
+          if (editingHtml !== undefined && editor.isActive('htmlBlock')) {
+            chain.updateHtmlBlock(html).run();
+          } else {
+            chain.insertHtmlBlock(html).run();
+          }
+          setIsModalHtmlOpen(false);
+        }}
       />
 
       <ModalInsertYoutube

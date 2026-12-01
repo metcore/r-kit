@@ -1,6 +1,7 @@
 import { mergeAttributes } from '@tiptap/core';
 import Image from '@tiptap/extension-image';
 import type { DOMOutputSpec } from '@tiptap/pm/model';
+import { isImageWrapper, resolveImageAlign } from '../helpers/image-wrapper';
 
 interface ImageInsertAttributes {
   src: string;
@@ -31,6 +32,20 @@ const ImageNode = Image.extend({
   // jadikan block supaya bisa di-align
   inline: false,
   group: 'block',
+
+  parseHTML() {
+    return [
+      ...(this.parent?.() ?? []),
+      // `<p><img></p>`: tanpa ini paragrafnya terbelah dan menyisakan
+      // `<p></p>` kosong di depan gambar
+      {
+        tag: 'p',
+        priority: 60,
+        skip: true,
+        getAttrs: (el) => (isImageWrapper(el) ? null : false),
+      },
+    ];
+  },
 
   addCommands() {
     return {
@@ -70,10 +85,9 @@ const ImageNode = Image.extend({
       },
       textAlign: {
         default: 'left',
-        parseHTML: (el) =>
-          el.getAttribute('data-text-align') ??
-          el.closest('[data-image-wrapper]')?.getAttribute('data-align') ??
-          'left',
+        // data-* sering dibuang sanitizer backend, jadi perataan juga
+        // dibaca dari style text-align/justify-content yang tersisa
+        parseHTML: (el) => resolveImageAlign(el),
         renderHTML: (attrs) => ({
           'data-text-align': attrs['textAlign'] as string,
         }),
@@ -181,6 +195,9 @@ const ImageNode = Image.extend({
         } else {
           img.removeAttribute('data-url-target');
         }
+        // style tambahan dari HTML (width, border, ...) disimpan
+        // PreserveAttributes; object-fit dipasang sesudahnya supaya menang.
+        img.style.cssText = (n.attrs['style'] as string | null) ?? '';
         img.style.objectFit = (n.attrs['objectFit'] as string) ?? 'contain';
 
         wrapper.innerHTML = '';

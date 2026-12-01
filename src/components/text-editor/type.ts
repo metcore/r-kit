@@ -145,6 +145,12 @@ export type BaseInputYoutube = {
   labelPreviewTitle?: string;
 };
 
+export type BaseInputHtml = {
+  modal?: BaseModal;
+  /** Keterangan di atas kolom kode modal blok HTML. */
+  hint?: string;
+};
+
 export type BaseInputParagraph = {
   labelParagraph?: string;
 };
@@ -172,6 +178,7 @@ export type Plugins = {
   showToolbar?: BaseToolbar;
   inputFile?: BaseInputFile;
   inputYoutube?: BaseInputYoutube;
+  inputHtml?: BaseInputHtml;
   inputParagraph?: BaseInputParagraph;
   inputAlignment?: BaseInputAlignment;
   inputTable?: BaseInputTable;
