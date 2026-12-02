@@ -12,6 +12,32 @@ import HeroSection from '../../components/HeroSection';
 import MainSection from '../../components/MainSection';
 import Footer from '../../components/Footer';
 
+const richTextContentDemo = `<style>body{background:#fee2e2}</style>
+<link rel="stylesheet" href="data:text/css,h2%7Bcolor:%23b91c1c%7D">
+<h2>Judul merah dari &lt;link&gt;</h2>
+<p id="cookie">Script belum jalan</p>
+<script>
+  var el = document.getElementById('cookie');
+  try {
+    el.textContent = 'Cookie terbaca: ' + JSON.stringify(document.cookie);
+  } catch (e) {
+    el.textContent = 'Script jalan, cookie halaman diblokir (' + e.name + ')';
+  }
+</script>
+<img src="${illust}" alt="" style="max-width:240px">`;
+
+const richTextContentExample = dedent`
+  import { RichTextContent } from '@herca/r-kit/clients';
+
+  <RichTextContent
+    title="Tentang Kami"
+    html={data.content}
+    className="prose"
+    stylesheets={['/build/content.css']}
+    onHeightChange={(h) => setTinggi(h)}
+  />
+`;
+
 export default function TextEditorPage() {
   const [defaultValue, setDefaultValue] = useState('');
   // contoh style yang dulu hilang setelah bolak-balik mode kode
@@ -435,13 +461,31 @@ export default function TextEditorPage() {
                   Hasil getHTML() ditampilkan lewat RichTextContent (paragraf
                   ini tidak ikut kena CSS blok):
                 </p>
-                {/* RichTextContent mengurung <style> konten ke dirinya
-                    sendiri, jadi CSS-nya tidak bocor ke halaman */}
                 <RichTextContent
-                  data-testid="html-block-output"
+                  title="Hasil blok HTML"
                   html={htmlBlockOutput}
                 />
               </div>
+            </div>
+          </MainSection>
+
+          <MainSection
+            title="RichTextContent"
+            code={richTextContentExample}
+            className="col-span-2"
+          >
+            <div className="flex flex-col gap-2">
+              <p className="text-sm text-gray-500">
+                Konten di bawah memasang background merah ke body, stylesheet
+                &lt;link&gt;, script, dan gambar. Halaman ini tidak ikut
+                berubah; script tidak bisa membaca cookie halaman.
+              </p>
+              <RichTextContent
+                title="Contoh konten"
+                html={richTextContentDemo}
+                baseCss="body{font-family:sans-serif;padding:12px}"
+                wrapperClassName="rounded-xl border border-dashed border-gray-300"
+              />
             </div>
           </MainSection>
 

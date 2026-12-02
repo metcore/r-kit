@@ -116,21 +116,39 @@ CSS blok.
 ## Menampilkan Hasil
 
 Untuk halaman baca (detail, pratinjau, riwayat), tampilkan HTML tersimpan
-lewat `RichTextContent`, bukan `dangerouslySetInnerHTML` langsung. Setiap
-`<style>` di dalam konten dikurung ke pembungkusnya: `:root`, `html`, dan
-`body` dipetakan ke pembungkus, sehingga variabel CSS, reset `*`, dan font
-konten tidak menimpa halaman. `@import` dibuang. Berbeda dengan TextEditor
-`disabled`, HTML tidak diurai ulang, jadi tag seperti `<section>` tetap utuh.
+lewat `RichTextContent`, bukan `dangerouslySetInnerHTML` langsung. Konten
+dirender di `<iframe srcdoc>` ber-sandbox, jadi `<style>`, `<link>`, dan
+`<script>` konten hanya berlaku di dalamnya, dan CSS halaman tidak ikut
+masuk. Tinggi iframe mengikuti isi, dan iframe baru dibuat saat masuk
+viewport.
 
 ```tsx
 import { RichTextContent } from '@herca/r-kit/clients';
 
-<RichTextContent html={data.content} className="prose" />
+<RichTextContent
+  title="Tentang Kami"
+  html={data.content}
+  className="prose"
+  stylesheets={['/build/content.css']}
+/>
 ```
 
-`RichTextContent` tidak membersihkan HTML (atribut `on*`, `javascript:`);
-sanitasi tetap di backend. `@font-face` dan nama `@keyframes` tetap
-berlaku global.
+| Prop | Tipe | Keterangan |
+| --- | --- | --- |
+| `html` | `string` | HTML konten, boleh satu halaman penuh |
+| `title` | `string` | Judul iframe untuk pembaca layar. Bawaan: `Konten` |
+| `className` | `string` | Kelas `<body>` di dalam iframe |
+| `baseCss` | `string` | CSS yang disuntikkan sebelum konten |
+| `stylesheets` | `string[]` | URL stylesheet yang dipasang sebelum konten |
+| `wrapperClassName` | `string` | Kelas pembungkus iframe |
+| `onHeightChange` | `(height: number) => void` | Dipanggil tiap tinggi isi berubah |
+| `onImageClick` | `(src: string) => void` | Dipanggil saat gambar diklik (src http/https); tautan pembungkus gambar tidak dibuka |
+| `baseHref` | `string` | URL dasar (http/https) untuk alamat relatif di konten, termasuk `url()` di CSS dan `stylesheets` |
+
+Sandbox tidak memuat `allow-same-origin`: script konten tetap jalan, tapi
+tidak bisa membaca cookie, storage, atau DOM halaman. Karena CSS halaman
+tidak masuk ke iframe, gaya tipografi (mis. `prose`) perlu diberikan lewat
+`baseCss` atau `stylesheets`. Tautan di konten dibuka di tab baru.
 
 ## Props
 

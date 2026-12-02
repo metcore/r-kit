@@ -4,9 +4,7 @@ import assert from 'node:assert/strict';
 import {
   hashHtmlBlockId,
   scopeCss,
-  scopeCssTo,
   scopeStyleTags,
-  scopeStyleTagsTo,
   unscopeCss,
   unscopeStyleTags,
 } from '../src/components/text-editor/helpers/scope-css.ts';
@@ -105,39 +103,5 @@ describe('hashHtmlBlockId', () => {
     assert.equal(hashHtmlBlockId('abc'), hashHtmlBlockId('abc'));
     assert.notEqual(hashHtmlBlockId('abc'), hashHtmlBlockId('abd'));
     assert.match(hashHtmlBlockId(''), /^[0-9a-f]{8}$/);
-  });
-});
-
-describe('scopeCssTo (RichTextContent)', () => {
-  const R = '[data-rich-text-content="abc"]';
-
-  it('memetakan :root/html/body ke akar, selector lain diberi awalan', () => {
-    assert.equal(
-      scopeCssTo(':root{--primary-500:#c98a4e}', R),
-      `${R}{--primary-500:#c98a4e}`
-    );
-    assert.equal(
-      scopeCssTo('body{font-family:"DM Sans"}', R),
-      `${R}{font-family:"DM Sans"}`
-    );
-    assert.equal(
-      scopeCssTo('*,::before,::after{margin:0;padding:0}', R),
-      `${R} *,${R} ::before,${R} ::after{margin:0;padding:0}`
-    );
-    assert.equal(scopeCssTo('a{color:inherit}', R), `${R} a{color:inherit}`);
-  });
-
-  it('membuang @import dan membiarkan @font-face', () => {
-    assert.equal(
-      scopeCssTo("@import url('x.css');@font-face{font-family:X}", R),
-      '@font-face{font-family:X}'
-    );
-  });
-
-  it('menscope semua <style> di HTML', () => {
-    assert.equal(
-      scopeStyleTagsTo('<style>img{display:block}</style><p>a</p>', R),
-      `<style>${R} img{display:block}</style><p>a</p>`
-    );
   });
 });
