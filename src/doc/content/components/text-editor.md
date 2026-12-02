@@ -98,15 +98,14 @@ ke atas kotak penyunting.
 
 HTML yang memuat `<style>` (misalnya potongan halaman dengan class,
 `<section>`, SVG, `:hover`, atau `@media`) disimpan utuh sebagai satu blok,
-tidak diurai jadi paragraf biasa. Blok bisa masuk lewat tiga cara:
+tidak diurai jadi paragraf biasa. Blok bisa masuk lewat dua cara:
 
 - **Paste** kode HTML ber-`<style>`, misalnya dari VS Code. Menyalin dari
   halaman yang sudah tampil di browser biasanya tidak membawa `<style>`,
   jadi salin dari kode sumbernya.
-- Tombol **Insert HTML** di grup sisip. Klik dua kali blok untuk mengedit
-  HTML-nya lagi.
-- **Mode kode** atau prop `value`: elemen mulai dari yang memuat `<style>`
-  sampai akhir isi dibungkus jadi satu blok.
+- **Mode kode** (tombol **Edit HTML** di ujung kanan bilah alat) atau
+  prop `value`: elemen mulai dari yang memuat `<style>` sampai akhir isi
+  dibungkus jadi satu blok.
 
 `getHTML()` mengeluarkan `<div data-html-block="…">`. Setiap selector CSS
 di dalamnya diberi awalan blok itu (`html`, `body`, dan `:root` diganti
@@ -114,6 +113,12 @@ akar blok), jadi aturan seperti `* { margin: 0 }` tidak bocor ke halaman
 yang memuatnya. Hasilnya bisa langsung dirender, misalnya lewat
 `dangerouslySetInnerHTML`. `<script>`, `<meta>`, `<iframe>`, atribut
 `on*`, URL `javascript:`, dan `@import` dibuang.
+
+Klik dua kali blok di editor untuk mengedit HTML-nya lewat modal. Saat
+kursor di atas blok, tooltip "Double-click to edit HTML" memberi tahu
+cara ini; teksnya bisa diganti lewat `inputHtml.tooltip` (string kosong
+menghilangkannya). `inputHtml.modal` dan `inputHtml.hint` mengatur teks
+modal itu.
 
 Di editor, blok ditampilkan di dalam Shadow DOM, jadi CSS editor dan
 aplikasi tidak memengaruhi pratinjaunya. Di situs, CSS situs tetap ikut
@@ -126,7 +131,8 @@ CSS blok.
   onChange={(v) => setValue(v.getHTML())}
   plugins={{
     inputHtml: {
-      modal: { title: 'Sisipkan HTML', labelButtonSave: 'Simpan' },
+      modal: { title: 'Edit HTML', labelButtonSave: 'Simpan' },
+      tooltip: 'Klik dua kali untuk edit HTML',
       hint: 'CSS cuma berlaku di dalam blok.',
     },
   }}

@@ -219,7 +219,7 @@ export default function TextEditorPage() {
   `);
 
   const htmlBlockExample = dedent(`
-    // HTML ber-<style> (paste, tombol "Insert HTML", atau mode kode)
+    // HTML ber-<style> (paste atau mode kode "Edit HTML")
     // disimpan utuh sebagai satu blok. getHTML() mengeluarkan
     // <div data-html-block="..."> dengan selector CSS yang dikurung.
     <TextEditor
@@ -229,7 +229,7 @@ export default function TextEditorPage() {
       plugins={{
         showToolbar: { advance: true },
         inputHtml: {
-          modal: { title: 'Sisipkan HTML' },
+          modal: { title: 'Edit HTML' },
         },
       }}
     />
@@ -453,7 +453,7 @@ export default function TextEditorPage() {
                 }}
                 plugins={{
                   showToolbar: { advance: true },
-                  inputHtml: { modal: { title: 'Sisipkan HTML' } },
+                  inputHtml: { modal: { title: 'Edit HTML' } },
                 }}
               />
               <div className="rounded-xl border border-dashed border-gray-300 p-4">

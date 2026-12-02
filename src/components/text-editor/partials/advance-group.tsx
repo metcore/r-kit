@@ -13,7 +13,7 @@ export default function AdvanceGroup({
   return (
     <ToolbarGroup>
       <ToolbarButton
-        title="Code Editor Mode"
+        title="Edit HTML"
         icon="code"
         active={isHtmlMode}
         // Ganti mode hanya dari klik. Dulu lewat useEffect, sehingga saat

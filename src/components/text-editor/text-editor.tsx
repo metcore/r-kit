@@ -324,7 +324,11 @@ const TextEditor = forwardRef<TextEditorRef, TextEditorProps>(
         Subscript,
         ButtonNode,
         DivNode,
-        HtmlBlockNode,
+        HtmlBlockNode.configure(
+          plugins?.inputHtml?.tooltip !== undefined
+            ? { editTooltip: plugins.inputHtml.tooltip }
+            : {}
+        ),
         FontSize,
         TextStyle,
         LineHeight,

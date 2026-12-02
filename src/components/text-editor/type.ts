@@ -156,6 +156,11 @@ export type BaseInputHtml = {
   modal?: BaseModal;
   /** Keterangan di atas kolom kode modal blok HTML. */
   hint?: string;
+  /**
+   * Tooltip saat kursor di atas blok HTML. Bawaan: "Double-click to edit
+   * HTML". String kosong menghilangkan tooltip.
+   */
+  tooltip?: string;
 };
 
 export type BaseInputParagraph = {

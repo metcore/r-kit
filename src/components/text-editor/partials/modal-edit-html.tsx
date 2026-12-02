@@ -13,11 +13,12 @@ interface Props extends BaseInputHtml {
   isOpen: boolean;
   onClose: (open: boolean) => void;
   onSubmit: (html: string) => void;
-  /** Isi blok yang sedang diedit; kosong untuk blok baru. */
+  /** Isi blok HTML yang sedang diedit. */
   initialValue?: string;
 }
 
-export default function ModalInsertHtml({
+/** Modal edit isi Blok HTML; dibuka dengan klik dua kali di blok. */
+export default function ModalEditHtml({
   isOpen,
   onClose,
   onSubmit,
@@ -52,7 +53,7 @@ export default function ModalInsertHtml({
       >
         <ModalHeader className="flex-row! items-center justify-between border-b border-gray-200">
           <Text variant="t1" weight="medium" className="mb-0! text-gray-900">
-            {modal?.title ?? 'Insert HTML'}
+            {modal?.title ?? 'Edit HTML'}
           </Text>
           <div className="flex items-center">
             <Kbd>ESC</Kbd>
