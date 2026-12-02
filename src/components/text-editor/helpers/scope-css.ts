@@ -184,8 +184,7 @@ const transformRules = (css: string, fn: (selector: string) => string) => {
 const ROOT_SELECTOR = /^(?:html|body|:root)(?=$|[\s>+~:.[#])/i;
 const ROOT_CHAIN = /^\s+(?:body)(?=$|[\s>+~:.[#])/i;
 
-const scopeSelector = (selector: string, id: string) => {
-  const root = blockRootSelector(id);
+const scopeSelectorTo = (selector: string, root: string) => {
   const match = ROOT_SELECTOR.exec(selector);
   if (match === null) return `${root} ${selector}`;
   let rest = selector.slice(match[0].length);
@@ -206,9 +205,17 @@ const unscopeSelector = (selector: string, id: string) => {
   return /^[>+~]/.test(inner) ? `body${rest}` : inner;
 };
 
+/**
+ * Tulis ulang setiap selector supaya cuma berlaku di dalam elemen `root`
+ * (selector akar, mis. `[data-rich-text-content="1a2b3c4d"]`).
+ * `:root`/`html`/`body` dipetakan ke akar itu.
+ */
+export const scopeCssTo = (css: string, root: string) =>
+  transformRules(css, (s) => scopeSelectorTo(s, root));
+
 /** Tulis ulang setiap selector supaya cuma berlaku di dalam blok `id`. */
 export const scopeCss = (css: string, id: string) =>
-  transformRules(css, (s) => scopeSelector(s, id));
+  scopeCssTo(css, blockRootSelector(id));
 
 /** Kebalikan `scopeCss`: kembalikan selector ke bentuk asli. */
 export const unscopeCss = (css: string, id: string) =>
@@ -216,13 +223,17 @@ export const unscopeCss = (css: string, id: string) =>
 
 const STYLE_TAG = /(<style\b[^>]*>)([\s\S]*?)(<\/style\s*>)/gi;
 
-/** Terapkan `scopeCss` ke isi setiap `<style>` di potongan HTML. */
-export const scopeStyleTags = (html: string, id: string) =>
+/** Terapkan `scopeCssTo` ke isi setiap `<style>` di potongan HTML. */
+export const scopeStyleTagsTo = (html: string, root: string) =>
   html.replace(
     STYLE_TAG,
     (_, open: string, css: string, close: string) =>
-      open + scopeCss(css, id) + close
+      open + scopeCssTo(css, root) + close
   );
+
+/** Terapkan `scopeCss` ke isi setiap `<style>` di potongan HTML. */
+export const scopeStyleTags = (html: string, id: string) =>
+  scopeStyleTagsTo(html, blockRootSelector(id));
 
 /** Terapkan `unscopeCss` ke isi setiap `<style>` di potongan HTML. */
 export const unscopeStyleTags = (html: string, id: string) =>

@@ -1,7 +1,12 @@
 import { useRef, useState } from 'react';
 import dedent from 'dedent';
 import illust from '../../../assets/images/forms.png';
-import { Button, TextEditor, type TextEditorRef } from '../../../clients';
+import {
+  Button,
+  RichTextContent,
+  TextEditor,
+  type TextEditorRef,
+} from '../../../clients';
 import GridWrapper from '../../components/GridWrapper';
 import HeroSection from '../../components/HeroSection';
 import MainSection from '../../components/MainSection';
@@ -427,12 +432,14 @@ export default function TextEditorPage() {
               />
               <div className="rounded-xl border border-dashed border-gray-300 p-4">
                 <p className="mb-2 text-sm text-gray-500">
-                  Hasil getHTML() dirender di halaman (paragraf ini tidak ikut
-                  kena CSS blok):
+                  Hasil getHTML() ditampilkan lewat RichTextContent (paragraf
+                  ini tidak ikut kena CSS blok):
                 </p>
-                <div
+                {/* RichTextContent mengurung <style> konten ke dirinya
+                    sendiri, jadi CSS-nya tidak bocor ke halaman */}
+                <RichTextContent
                   data-testid="html-block-output"
-                  dangerouslySetInnerHTML={{ __html: htmlBlockOutput }}
+                  html={htmlBlockOutput}
                 />
               </div>
             </div>

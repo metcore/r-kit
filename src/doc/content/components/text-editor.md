@@ -113,6 +113,25 @@ CSS blok.
 />
 ```
 
+## Menampilkan Hasil
+
+Untuk halaman baca (detail, pratinjau, riwayat), tampilkan HTML tersimpan
+lewat `RichTextContent`, bukan `dangerouslySetInnerHTML` langsung. Setiap
+`<style>` di dalam konten dikurung ke pembungkusnya: `:root`, `html`, dan
+`body` dipetakan ke pembungkus, sehingga variabel CSS, reset `*`, dan font
+konten tidak menimpa halaman. `@import` dibuang. Berbeda dengan TextEditor
+`disabled`, HTML tidak diurai ulang, jadi tag seperti `<section>` tetap utuh.
+
+```tsx
+import { RichTextContent } from '@herca/r-kit/clients';
+
+<RichTextContent html={data.content} className="prose" />
+```
+
+`RichTextContent` tidak membersihkan HTML (atribut `on*`, `javascript:`);
+sanitasi tetap di backend. `@font-face` dan nama `@keyframes` tetap
+berlaku global.
+
 ## Props
 
 | Prop | Tipe | Bawaan | Keterangan |
