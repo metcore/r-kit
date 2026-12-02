@@ -104,7 +104,7 @@ export function InsertGroup({
             />
           </div>
         </DropdownTrigger>
-        <DropdownContent sideOffset={2} className="z-20">
+        <DropdownContent sideOffset={2}>
           <div className="flex items-center gap-2">
             <Input
               mergedAddon

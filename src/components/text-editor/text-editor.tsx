@@ -18,12 +18,15 @@ import {
   forwardRef,
   useEffect,
   useImperativeHandle,
+  useLayoutEffect,
   useRef,
   useState,
 } from 'react';
+import { createPortal } from 'react-dom';
 import { Button } from '../button';
 import { FormField } from '../form';
 import { Icon } from '../icons';
+import { lockBodyScroll, unlockBodyScroll } from '../modal/scroll-lock';
 import ButtonNode from './extension/button-node';
 import HighlightMark from './extension/highlight-mark';
 import HtmlBlockNode from './extension/html-block-node';
@@ -67,6 +70,8 @@ const TextEditor = forwardRef<TextEditorRef, TextEditorProps>(
       size,
       height = 350,
       toolbarCollapsible = true,
+      fullscreen = true,
+      onFullscreenChange,
       plugins,
     },
     ref
@@ -139,6 +144,9 @@ const TextEditor = forwardRef<TextEditorRef, TextEditorProps>(
 
     // local state
     const [isHtmlMode, setIsHtmlMode] = useState(false);
+    const [isFullscreen, setIsFullscreen] = useState(false);
+    const onFullscreenChangeRef = useRef(onFullscreenChange);
+    onFullscreenChangeRef.current = onFullscreenChange;
     const [htmlValue, setHtmlValue] = useState('');
 
     const toolbarGroupsRef = useRef<HTMLDivElement>(null);
@@ -420,7 +428,67 @@ const TextEditor = forwardRef<TextEditorRef, TextEditorProps>(
       [editor]
     );
 
+    // Layar penuh tampil sebagai modal di <body>, supaya tidak terkurung
+    // stacking context pembungkus (mis. `relative z-0`) di bawah sidebar/
+    // navbar. Kotak editor selalu dirender lewat portal ke `portalEl` yang
+    // tetap; yang dipindah cuma `portalEl` (DOM biasa) antara tempatnya di
+    // form dan <body>. Posisi di pohon React tidak berubah, jadi tidak ada
+    // yang dipasang ulang (drag handle Tiptap crash kalau dipasang ulang),
+    // dan isi, undo, serta mode kode tetap utuh.
+    const editorBoxRef = useRef<HTMLDivElement>(null);
+    // state, bukan ref: host baru ada setelah editor siap (editor masih null
+    // di render pertama saat SSR / immediatelyRender false), dan efek di
+    // bawah harus jalan lagi saat itu
+    const [inlineHost, setInlineHost] = useState<HTMLDivElement | null>(null);
+    const [portalEl] = useState(() => {
+      if (typeof document === 'undefined') return null;
+      const el = document.createElement('div');
+      el.style.display = 'contents';
+      return el;
+    });
+    useLayoutEffect(() => {
+      if (portalEl === null) return;
+      const target = isFullscreen ? document.body : inlineHost;
+      target?.appendChild(portalEl);
+    }, [portalEl, isFullscreen, inlineHost]);
+    useEffect(() => () => portalEl?.remove(), [portalEl]);
+    const [placeholderHeight, setPlaceholderHeight] = useState<number>();
+    const toggleFullscreen = (next: boolean) => {
+      if (next) setPlaceholderHeight(editorBoxRef.current?.offsetHeight);
+      setIsFullscreen(next);
+      onFullscreenChangeRef.current?.(next);
+      // kembalikan fokus + posisi kursor ke editor
+      if (!isHtmlMode) editor?.commands.focus();
+    };
+
+    useEffect(() => {
+      if (!isFullscreen) return;
+      lockBodyScroll();
+      const onKeyDown = (event: KeyboardEvent) => {
+        if (event.key !== 'Escape' || event.defaultPrevented) return;
+        // Esc menutup menu/modal lain yang terbuka lebih dulu. Menu Radix
+        // sudah memanggil preventDefault; Modal r-kit tidak, jadi dicek di
+        // DOM (selain kotak editor ini sendiri).
+        const otherDialog = Array.from(
+          document.querySelectorAll('[role="dialog"][aria-modal="true"]')
+        ).some((el) => el !== editorBoxRef.current);
+        if (otherDialog) return;
+        setIsFullscreen(false);
+        onFullscreenChangeRef.current?.(false);
+        if (!isHtmlMode) editor?.commands.focus();
+      };
+      document.addEventListener('keydown', onKeyDown);
+      return () => {
+        document.removeEventListener('keydown', onKeyDown);
+        unlockBodyScroll();
+      };
+    }, [isFullscreen, isHtmlMode, editor]);
+
     if (editor === undefined || editor === null) return null;
+
+    const fullscreenLabel = isFullscreen
+      ? (plugins?.inputFullscreen?.labelExit ?? 'Keluar layar penuh')
+      : (plugins?.inputFullscreen?.labelEnter ?? 'Layar penuh');
 
     return (
       <FormField
@@ -432,201 +500,274 @@ const TextEditor = forwardRef<TextEditorRef, TextEditorProps>(
         required={resolvedRequired}
         size={resolvedSize}
       >
-        <div
-          className={clsx(
-            'relative z-auto flex w-full flex-col rounded-xl border',
-            resolvedErrorMessages !== undefined
-              ? 'border-danger-500'
-              : 'border-gray-300'
+        <div ref={setInlineHost} className="w-full">
+          {isFullscreen && (
+            // pengganti setinggi editor supaya form tidak melompat
+            <div
+              aria-hidden
+              className="w-full rounded-xl border border-dashed border-gray-300"
+              style={{ height: placeholderHeight }}
+            />
           )}
-        >
-          {/*
-           * mb-30 + spacer -mt-30: margin bawah ikut dihitung saat sticky
-           * dibatasi kotak induknya, jadi toolbar berhenti menempel 120px
-           * sebelum ujung bawah editor (tidak terbawa sampai ke ujung),
-           * sementara isi di bawahnya tetap rapat.
-           */}
-          {hasToolbar && (
+        </div>
+        {portalEl !== null &&
+          createPortal(
             <>
-              <div ref={toolbarSentinelRef} aria-hidden className="h-0" />
+              {isFullscreen && (
+                <>
+                  {/* latar modal; z di bawah Modal r-kit (999) supaya modal
+                gambar/youtube/HTML dari toolbar tetap di atas */}
+                  <div
+                    aria-hidden
+                    className="animate-modal-fade-in fixed inset-0 z-998 bg-black/50 backdrop-blur-xs"
+                    onClick={() => toggleFullscreen(false)}
+                  />
+                </>
+              )}
               <div
-                ref={toolbarRef}
+                ref={editorBoxRef}
+                {...(isFullscreen && {
+                  'role': 'dialog',
+                  'aria-modal': true,
+                  'aria-label': resolvedLabel ?? fullscreenLabel,
+                })}
                 className={clsx(
-                  'sticky top-0 z-1 mb-30 rounded-t-xl border-t bg-white',
-                  isToolbarStuck ? 'border-gray-300' : 'border-transparent',
-                  toolbarClassName
+                  'flex flex-col rounded-xl border',
+                  isFullscreen
+                    ? 'animate-modal-scale-in fixed inset-4 z-998 bg-white shadow-xl sm:inset-8'
+                    : 'relative z-auto w-full',
+                  resolvedErrorMessages !== undefined
+                    ? 'border-danger-500'
+                    : 'border-gray-300'
                 )}
               >
-                <div // mobile: ikon toolbar dikecilkan ke 16px; kotak tombolnya tetap,
-                  // supaya target sentuhnya tidak ikut mengecil
-                  className="relative flex min-w-0 items-start border-b border-gray-300 max-sm:[&_svg]:size-4"
-                >
-                  {!isToolbarCollapsed &&
-                    toolbarRowLines.map((top) => (
-                      <span
-                        key={top}
-                        aria-hidden
-                        className="pointer-events-none absolute inset-x-0 h-px bg-gray-300"
-                        style={{ top }}
-                      />
-                    ))}
-                  <div
-                    ref={toolbarGroupsRef}
-                    className={clsx(
-                      'flex min-w-0 flex-1 flex-wrap items-center gap-x-1 gap-y-3 px-2 py-1.5',
-                      // jarak antargrup: jarak di awal baris toolbar tidak perlu
-                      '[&>[role=group]:first-child>[data-toolbar-gap]]:hidden',
-                      isToolbarCollapsed && 'overflow-hidden'
-                    )}
-                    style={
-                      isToolbarCollapsed && toolbarRowHeight !== undefined
-                        ? { maxHeight: toolbarRowHeight }
-                        : undefined
-                    }
-                  >
-                    {resolvedToolbar?.formatting && (
-                      <FormattingGroup
-                        disabled={isHtmlMode}
-                        editor={editor}
-                        paragrapghLabel={
-                          plugins?.inputParagraph?.labelParagraph
-                        }
-                      />
-                    )}
-                    <AlignmentGroup
-                      disabled={isHtmlMode}
-                      editor={editor}
-                      isAlignmentActive={resolvedToolbar?.alignment}
-                      isListActive={resolvedToolbar?.list}
-                      labelLeft={plugins?.inputAlignment?.labelLeft}
-                      labelRight={plugins?.inputAlignment?.labelRight}
-                      labelCenter={plugins?.inputAlignment?.labelCenter}
-                      labelJustify={plugins?.inputAlignment?.labelJustify}
-                    />
-                    {resolvedToolbar?.indent && (
-                      <IndentGroup disabled={isHtmlMode} editor={editor} />
-                    )}
-                    {resolvedToolbar?.insert && (
-                      <InsertGroup
-                        disabled={isHtmlMode}
-                        editor={editor}
-                        attachmentField={attachmentField}
-                        onDownload={onDownload}
-                        insertLinkPlaceholder={plugins?.inputLink?.placeholder}
-                        insertYoutube={plugins?.inputYoutube}
-                        insertHtml={plugins?.inputHtml}
-                        modalImage={plugins?.inputFile}
-                      />
-                    )}
-                    {resolvedToolbar?.table && (
-                      <TableGroup disabled={isHtmlMode} editor={editor} />
-                    )}
-                    {resolvedToolbar?.advance && (
-                      <AdvanceGroup
-                        editor={editor}
-                        onModeChange={async (nextMode) => {
-                          if (nextMode) {
-                            await enterHtmlMode();
-                          } else {
-                            exitHtmlMode();
-                          }
-                        }}
-                      />
-                    )}
-                  </div>
-                  {toolbarCollapsible && hiddenToolCount > 0 && (
+                {/*
+                 * mb-30 + spacer -mt-30: margin bawah ikut dihitung saat sticky
+                 * dibatasi kotak induknya, jadi toolbar berhenti menempel 120px
+                 * sebelum ujung bawah editor (tidak terbawa sampai ke ujung),
+                 * sementara isi di bawahnya tetap rapat.
+                 */}
+                {hasToolbar && (
+                  <>
+                    <div ref={toolbarSentinelRef} aria-hidden className="h-0" />
                     <div
-                      className="flex shrink-0 items-center py-1.5 pr-2 pl-1"
-                      // setinggi baris pertama, supaya tidak ikut memanjang saat
-                      // toolbar dibuka beberapa baris
-                      style={{ height: toolbarRowHeight }}
+                      ref={toolbarRef}
+                      className={clsx(
+                        'sticky top-0 z-1 mb-30 rounded-t-xl border-t bg-white',
+                        isToolbarStuck
+                          ? 'border-gray-300'
+                          : 'border-transparent',
+                        toolbarClassName
+                      )}
                     >
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        color="gray"
-                        aria-expanded={isToolbarExpanded}
-                        title={
-                          isToolbarExpanded
-                            ? 'Show fewer tools'
-                            : 'Show all tools'
-                        }
-                        aria-label={
-                          isToolbarExpanded
-                            ? 'Show fewer tools'
-                            : 'Show all tools'
-                        }
-                        onClick={() => setIsToolbarExpanded((prev) => !prev)}
-                        className="w-8 px-0"
+                      <div // mobile: ikon toolbar dikecilkan ke 16px; kotak tombolnya tetap,
+                        // supaya target sentuhnya tidak ikut mengecil
+                        className="relative flex min-w-0 items-start border-b border-gray-300 max-sm:[&_svg]:size-4"
                       >
-                        <Icon
-                          name={
-                            isToolbarExpanded
-                              ? 'angle-up-small'
-                              : 'angle-down-small'
+                        {!isToolbarCollapsed &&
+                          toolbarRowLines.map((top) => (
+                            <span
+                              key={top}
+                              aria-hidden
+                              className="pointer-events-none absolute inset-x-0 h-px bg-gray-300"
+                              style={{ top }}
+                            />
+                          ))}
+                        <div
+                          ref={toolbarGroupsRef}
+                          className={clsx(
+                            'flex min-w-0 flex-1 flex-wrap items-center gap-x-1 gap-y-3 px-2 py-1.5',
+                            // jarak antargrup: jarak di awal baris toolbar tidak perlu
+                            '[&>[role=group]:first-child>[data-toolbar-gap]]:hidden',
+                            isToolbarCollapsed && 'overflow-hidden'
+                          )}
+                          style={
+                            isToolbarCollapsed && toolbarRowHeight !== undefined
+                              ? { maxHeight: toolbarRowHeight }
+                              : undefined
                           }
-                          size={18}
-                        />
-                      </Button>
+                        >
+                          {resolvedToolbar?.formatting && (
+                            <FormattingGroup
+                              disabled={isHtmlMode}
+                              editor={editor}
+                              paragrapghLabel={
+                                plugins?.inputParagraph?.labelParagraph
+                              }
+                            />
+                          )}
+                          <AlignmentGroup
+                            disabled={isHtmlMode}
+                            editor={editor}
+                            isAlignmentActive={resolvedToolbar?.alignment}
+                            isListActive={resolvedToolbar?.list}
+                            labelLeft={plugins?.inputAlignment?.labelLeft}
+                            labelRight={plugins?.inputAlignment?.labelRight}
+                            labelCenter={plugins?.inputAlignment?.labelCenter}
+                            labelJustify={plugins?.inputAlignment?.labelJustify}
+                          />
+                          {resolvedToolbar?.indent && (
+                            <IndentGroup
+                              disabled={isHtmlMode}
+                              editor={editor}
+                            />
+                          )}
+                          {resolvedToolbar?.insert && (
+                            <InsertGroup
+                              disabled={isHtmlMode}
+                              editor={editor}
+                              attachmentField={attachmentField}
+                              onDownload={onDownload}
+                              insertLinkPlaceholder={
+                                plugins?.inputLink?.placeholder
+                              }
+                              insertYoutube={plugins?.inputYoutube}
+                              insertHtml={plugins?.inputHtml}
+                              modalImage={plugins?.inputFile}
+                            />
+                          )}
+                          {resolvedToolbar?.table && (
+                            <TableGroup disabled={isHtmlMode} editor={editor} />
+                          )}
+                          {resolvedToolbar?.advance && (
+                            <AdvanceGroup
+                              editor={editor}
+                              onModeChange={async (nextMode) => {
+                                if (nextMode) {
+                                  await enterHtmlMode();
+                                } else {
+                                  exitHtmlMode();
+                                }
+                              }}
+                            />
+                          )}
+                        </div>
+                        {toolbarCollapsible && hiddenToolCount > 0 && (
+                          <div
+                            className="flex shrink-0 items-center py-1.5 pr-2 pl-1"
+                            // setinggi baris pertama, supaya tidak ikut memanjang saat
+                            // toolbar dibuka beberapa baris
+                            style={{ height: toolbarRowHeight }}
+                          >
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="outline"
+                              color="gray"
+                              aria-expanded={isToolbarExpanded}
+                              title={
+                                isToolbarExpanded
+                                  ? 'Show fewer tools'
+                                  : 'Show all tools'
+                              }
+                              aria-label={
+                                isToolbarExpanded
+                                  ? 'Show fewer tools'
+                                  : 'Show all tools'
+                              }
+                              onClick={() =>
+                                setIsToolbarExpanded((prev) => !prev)
+                              }
+                              className="w-8 px-0"
+                            >
+                              <Icon
+                                name={
+                                  isToolbarExpanded
+                                    ? 'angle-up-small'
+                                    : 'angle-down-small'
+                                }
+                                size={18}
+                              />
+                            </Button>
+                          </div>
+                        )}
+                        {fullscreen && (
+                          <div
+                            className="flex shrink-0 items-center py-1.5 pr-2"
+                            style={{ height: toolbarRowHeight }}
+                          >
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant={isFullscreen ? 'default' : 'outline'}
+                              color={isFullscreen ? 'primary' : 'gray'}
+                              aria-pressed={isFullscreen}
+                              title={fullscreenLabel}
+                              aria-label={fullscreenLabel}
+                              onClick={() => toggleFullscreen(!isFullscreen)}
+                              className="w-8 px-0"
+                            >
+                              <Icon name="expand" size={18} />
+                            </Button>
+                          </div>
+                        )}
+                      </div>
                     </div>
+
+                    {/*
+                     * Spacer pengimbang mb-30 toolbar. Ikut disembunyikan kalau
+                     * toolbar disembunyikan lewat class `hidden` (ui.toolbarClassName),
+                     * kalau tidak isi editor tertarik 120px ke atas.
+                     */}
+                    <div aria-hidden className="-mt-30 [.hidden+&]:hidden" />
+                  </>
+                )}
+
+                <DragHandleComponent
+                  editor={editor}
+                  className={clsx('relative z-20', dragHandleClassName)}
+                  {...dragHandleProps}
+                >
+                  <div className="custom-drag-handle absolute left-0" />
+                </DragHandleComponent>
+
+                <CodeMirror
+                  value={htmlValue}
+                  extensions={[html()]}
+                  onChange={(value) => {
+                    setHtmlValue(value);
+                    if (editor === null) return;
+                    // Sinkronkan ke editor + onChange per ketikan, supaya form
+                    // yang disimpan selagi masih di mode kode tetap dapat isinya.
+                    // emitUpdate false: onUpdate akan menimpa htmlValue dengan
+                    // HTML hasil normalisasi dan menggeser kursor CodeMirror.
+                    editor.commands.setContent(wrapLooseStyles(value), {
+                      emitUpdate: false,
+                    });
+                    resolvedOnChange?.(editor);
+                  }}
+                  theme={dracula}
+                  height={isFullscreen ? '100%' : undefined}
+                  className={clsx(
+                    isHtmlMode ? 'block' : 'hidden',
+                    isFullscreen && 'min-h-0 flex-1'
                   )}
-                </div>
+                />
+                <EditorContent
+                  placeholder={resolvedPlaceholder}
+                  disabled={resolvedDisabled}
+                  editor={editor}
+                  style={
+                    {
+                      '--editor-height': isFullscreen ? '100%' : height === 'fit-content' ? 'fit-content' : `${height}px`, //prettier-ignore
+                    } as React.CSSProperties
+                  }
+                  className={clsx(
+                    '*:h-(--editor-height) *:translate-y-1 *:px-5 *:py-2 *:outline-none',
+                    textEditorClassName,
+                    isHtmlMode && 'hidden',
+                    resolvedDisabled && 'cursor-not-allowed opacity-50',
+                    isFullscreen
+                      ? 'min-h-0 flex-1 overflow-auto'
+                      : height === 'fit-content'
+                        ? '*:min-h-100'
+                        : 'overflow-auto'
+                  )}
+                />
               </div>
-
-              {/*
-               * Spacer pengimbang mb-30 toolbar. Ikut disembunyikan kalau
-               * toolbar disembunyikan lewat class `hidden` (ui.toolbarClassName),
-               * kalau tidak isi editor tertarik 120px ke atas.
-               */}
-              <div aria-hidden className="-mt-30 [.hidden+&]:hidden" />
-            </>
+            </>,
+            portalEl
           )}
-
-          <DragHandleComponent
-            editor={editor}
-            className={clsx('relative z-20', dragHandleClassName)}
-            {...dragHandleProps}
-          >
-            <div className="custom-drag-handle absolute left-0" />
-          </DragHandleComponent>
-
-          <CodeMirror
-            value={htmlValue}
-            extensions={[html()]}
-            onChange={(value) => {
-              setHtmlValue(value);
-              if (editor === null) return;
-              // Sinkronkan ke editor + onChange per ketikan, supaya form
-              // yang disimpan selagi masih di mode kode tetap dapat isinya.
-              // emitUpdate false: onUpdate akan menimpa htmlValue dengan
-              // HTML hasil normalisasi dan menggeser kursor CodeMirror.
-              editor.commands.setContent(wrapLooseStyles(value), {
-                emitUpdate: false,
-              });
-              resolvedOnChange?.(editor);
-            }}
-            theme={dracula}
-            className={clsx(isHtmlMode ? 'block' : 'hidden')}
-          />
-          <EditorContent
-            placeholder={resolvedPlaceholder}
-            disabled={resolvedDisabled}
-            editor={editor}
-            style={
-              {
-                '--editor-height': height === 'fit-content' ? 'fit-content' : `${height}px`, //prettier-ignore
-              } as React.CSSProperties
-            }
-            className={clsx(
-              '*:h-(--editor-height) *:translate-y-1 *:px-5 *:py-2 *:outline-none',
-              textEditorClassName,
-              isHtmlMode && 'hidden',
-              resolvedDisabled && 'cursor-not-allowed opacity-50',
-              height === 'fit-content' ? '*:min-h-100' : 'overflow-auto'
-            )}
-          />
-        </div>
       </FormField>
     );
   }

@@ -17,6 +17,13 @@ export interface TextEditorProps {
    * dan bisa dibuka lewat tombol di ujung toolbar. Bawaannya `true`.
    */
   toolbarCollapsible?: boolean;
+  /**
+   * Tombol layar penuh di ujung kanan toolbar. Bawaannya `true`; `false`
+   * menyembunyikan tombolnya.
+   */
+  fullscreen?: boolean;
+  /** Dipanggil saat editor masuk/keluar layar penuh. */
+  onFullscreenChange?: (isFullscreen: boolean) => void;
   disabled?: boolean;
   value?: string;
   placeholder?: string;
@@ -188,6 +195,12 @@ export type Plugins = {
   inputTable?: BaseInputTable;
   inputLink?: {
     placeholder?: string;
+  };
+  inputFullscreen?: {
+    /** Bawaan: "Layar penuh". */
+    labelEnter?: string;
+    /** Bawaan: "Keluar layar penuh". */
+    labelExit?: string;
   };
 };
 

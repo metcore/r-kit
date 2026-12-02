@@ -86,7 +86,7 @@ export default function AlignmentGroup({
               <Icon name="angle-down-small" size={18} />
             </div>
           </DropdownTrigger>
-          <DropdownContent sideOffset={3} className="z-30 p-1" align="start">
+          <DropdownContent sideOffset={3} className="p-1" align="start">
             {alignments.map((item, index) => (
               <SelectItem
                 key={index}

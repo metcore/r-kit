@@ -63,6 +63,26 @@ semuanya. Setelah dibuka, panahnya berbalik untuk melipat lagi. Kalau semua tomb
 <TextEditor toolbarCollapsible={false} />
 ```
 
+## Layar Penuh
+
+Tombol di ujung kanan bilah alat membuka editor sebagai modal selebar
+layar, di atas header dan sidebar aplikasi. Isi, riwayat undo, dan mode
+kode tetap utuh karena instance editornya sama. Keluar lewat tombol yang
+sama, klik latar, atau `Esc`; kalau ada menu atau modal lain yang terbuka,
+`Esc` menutup itu dulu.
+
+```tsx
+<TextEditor
+  onFullscreenChange={(aktif) => console.log(aktif)}
+  plugins={{
+    inputFullscreen: { labelEnter: 'Perbesar', labelExit: 'Perkecil' },
+  }}
+/>
+
+// tanpa tombol layar penuh
+<TextEditor fullscreen={false} />
+```
+
 ## Tanpa Bilah Alat
 
 Untuk penyunting tanpa tombol apa pun, isi `plugins.showToolbar` dengan
@@ -159,6 +179,8 @@ tidak masuk ke iframe, gaya tipografi (mis. `prose`) perlu diberikan lewat
 | `plugins` | `Plugins` | — | Mengatur fitur yang aktif di bilah alat; `showToolbar: false` menghilangkan bilah alat |
 | `height` | `number \| 'fit-content'` | — | Tinggi area sunting |
 | `toolbarCollapsible` | `boolean` | `true` | Melipat bilah alat jadi satu baris |
+| `fullscreen` | `boolean` | `true` | Menampilkan tombol layar penuh |
+| `onFullscreenChange` | `(aktif: boolean) => void` | — | Dipanggil saat masuk/keluar layar penuh |
 | `size` | `sm \| md \| lg` | `md` | Ukuran bilah alat |
 | `label` | `string` | — | Teks di atas penyunting |
 | `hint` | `string` | — | Keterangan di bawah penyunting |
