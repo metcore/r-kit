@@ -246,7 +246,7 @@ export interface AttachmentField {
   uploadConfig?: UploadConfig;
   onUploadSuccess?: (file: UploadedFile<unknown>[]) => void;
   label: string;
-  accept: string; // e.g = "pdf, png, jpg, jpeg"
+  accept: string; // e.g = ".pdf,.png,.jpg,.jpeg" atau "image/*"
   hint: string;
   maxSize?: number;
   variant?: 'medium' | 'large' | 'primary' | 'secondary' | 'gray';

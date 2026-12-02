@@ -60,11 +60,19 @@ const defaultExtractUrl = (res: unknown): string => {
   return '';
 };
 
-const matchesAccept = (file: File, accept: string): boolean => {
-  const rules = accept
+// Token polos seperti `jpg` (default TextEditor) dianggap ekstensi `.jpg`;
+// browser juga mengabaikan token tanpa titik di atribut `accept` <input>.
+const acceptRules = (accept: string) =>
+  accept
     .split(',')
     .map((t) => t.trim().toLowerCase())
-    .filter((t) => t !== '');
+    .filter((t) => t !== '')
+    .map((t) =>
+      t.startsWith('.') || t.includes('/') || t === '*' ? t : `.${t}`
+    );
+
+const matchesAccept = (file: File, accept: string): boolean => {
+  const rules = acceptRules(accept);
 
   if (rules.length === 0) return true;
 
@@ -674,7 +682,7 @@ export function useInputFile(opts: UseInputFileOptions = {}) {
     customNames,
     customNameEnabled,
     disabled,
-    accept,
+    accept: accept === undefined ? undefined : acceptRules(accept).join(','),
     inputRef,
     replaceInputRef,
     openFilePicker,
