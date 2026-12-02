@@ -151,26 +151,34 @@ const ModalPreviewAttachment = ({
 
       <div
         className={cn(
-          'relative z-20 container mx-auto flex h-full flex-col items-center gap-6 py-10 transition-all',
+          'relative z-20 container mx-auto flex h-full flex-col items-center gap-6 px-4 py-10 transition-all',
           open.isVisible
             ? 'translate-y-0 opacity-100'
             : '-translate-y-10 opacity-0'
         )}
       >
         {/* Header */}
-        <div className="flex w-full justify-between">
-          <div className="flex items-center gap-3">
-            <button onClick={onClose} className="cursor-pointer" type="button">
+        {/* nama panjang turun baris; di layar sempit tombol aksi pindah
+            ke baris bawah, bukan terdorong keluar layar */}
+        <div className="flex w-full flex-wrap items-center justify-between gap-3">
+          <div className="flex min-w-0 flex-1 basis-60 items-center gap-3">
+            <button
+              onClick={onClose}
+              className="shrink-0 cursor-pointer"
+              type="button"
+            >
               <Icon name="times" color="white" />
             </button>
 
-            <div className="flex items-center">
-              {iconName && <Icon name={iconName} size={48} />}
+            <div className="flex min-w-0 items-center">
+              {iconName && (
+                <Icon name={iconName} size={48} className="shrink-0" />
+              )}
               <Text
                 value={name}
                 variant="p3"
                 weight="semibold"
-                className="text-white!"
+                className="min-w-0 wrap-anywhere text-white!"
               />
             </div>
           </div>
@@ -291,7 +299,7 @@ const ZoomController = ({
   hideDownloadButton?: boolean;
 }) => {
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex shrink-0 items-center gap-2">
       <ButtonIcon
         icon="search-plus-fill"
         onClick={onZoomIn}
