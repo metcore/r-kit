@@ -159,6 +159,7 @@ const berkas = useInputFile({
 | `maxSizeErrorMessage` | `string` | — | Pesan saat ukuran melebihi batas |
 | `maxFilesErrorMessage` | `string` | — | Pesan saat jumlah melebihi batas |
 | `acceptErrorMessage` | `string` | — | Pesan saat tipe berkas tidak cocok dengan `accept` |
+| `required` | `boolean` | `false` | Bintang merah di label (variant `medium`/`large`) dan `aria-required`; tidak memvalidasi |
 | `buttonLabel` | `string \| ReactNode` | — | Teks tombol pilih berkas |
 | `buttonVariant` | varian Button | — | Gaya tombol pilih berkas |
 | `buttonColor` | `BaseColor` | — | Warna tombol pilih berkas |

@@ -64,6 +64,11 @@ export interface InputFileProps extends PlayerProps {
   disabled?: boolean;
   variant?: 'primary' | 'secondary' | 'gray' | 'medium' | 'large';
   label?: string;
+  /**
+   * Menandai field wajib: bintang merah di label (variant `medium`/`large`)
+   * dan `aria-required` di input. Tidak memvalidasi isi.
+   */
+  required?: boolean;
   hint?: string;
   buttonLabel?: string | ReactNode;
   buttonVariant?: ButtonVariantProps['variant'];
@@ -220,6 +225,11 @@ export interface InputFileCommonProps extends PlayerProps {
   disabled?: boolean;
   variant?: 'primary' | 'secondary' | 'gray' | 'medium' | 'large';
   label?: string;
+  /**
+   * Menandai field wajib: bintang merah di label (variant `medium`/`large`)
+   * dan `aria-required` di input. Tidak memvalidasi isi.
+   */
+  required?: boolean;
   hint?: string;
   buttonLabel?: string | ReactNode;
   buttonVariant?: ButtonVariantProps['variant'];
