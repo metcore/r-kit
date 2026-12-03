@@ -734,7 +734,8 @@ const TextEditor = forwardRef<TextEditorRef, TextEditorProps>(
                 )}
 
                 {/*
-                 * Disabled: pegangan drag disembunyikan, bukan di-unmount.
+                 * Disabled atau `plugins.dragHandle: false`: pegangan drag
+                 * disembunyikan, bukan di-unmount.
                  * Plugin drag handle memindahkan elemen ini di DOM, jadi
                  * unmount bikin React gagal removeChild dan seluruh root crash.
                  */}
@@ -742,7 +743,8 @@ const TextEditor = forwardRef<TextEditorRef, TextEditorProps>(
                   editor={editor}
                   className={clsx(
                     'relative z-20',
-                    resolvedDisabled && 'hidden!',
+                    (resolvedDisabled || plugins?.dragHandle === false) &&
+                      'hidden!',
                     dragHandleClassName
                   )}
                   {...dragHandleProps}

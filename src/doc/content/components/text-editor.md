@@ -94,6 +94,14 @@ ke atas kotak penyunting.
 <TextEditor plugins={{ showToolbar: false }} />
 ```
 
+Ikon drag di samping blok tetap muncul selama editor bisa diedit. Untuk
+catatan singkat yang tidak perlu menyusun ulang blok, sembunyikan lewat
+`plugins.dragHandle`. Saat `disabled`, ikon ini selalu tersembunyi.
+
+```tsx
+<TextEditor plugins={{ showToolbar: false, dragHandle: false }} />
+```
+
 ## Blok HTML
 
 HTML yang memuat `<style>` (misalnya potongan halaman dengan class,
@@ -170,11 +178,22 @@ import { RichTextContent } from '@herca/r-kit/clients';
 | `onHeightChange` | `(height: number) => void` | Dipanggil tiap tinggi isi berubah |
 | `onImageClick` | `(src: string) => void` | Dipanggil saat gambar diklik (src http/https); tautan pembungkus gambar tidak dibuka |
 | `baseHref` | `string` | URL dasar (http/https) untuk alamat relatif di konten, termasuk `url()` di CSS dan `stylesheets` |
+| `fullscreen` | `boolean` | Tombol layar penuh di pojok kanan atas, muncul saat konten di-hover (selalu tampil di perangkat sentuh). Bawaan: `false` |
+| `onFullscreenChange` | `(aktif: boolean) => void` | Dipanggil saat masuk/keluar layar penuh |
+| `fullscreenLabels` | `{ enter?: string; exit?: string }` | Teks tombol. Bawaan: `Layar penuh` / `Keluar layar penuh` |
 
 Sandbox tidak memuat `allow-same-origin`: script konten tetap jalan, tapi
 tidak bisa membaca cookie, storage, atau DOM halaman. Karena CSS halaman
 tidak masuk ke iframe, gaya tipografi (mis. `prose`) perlu diberikan lewat
 `baseCss` atau `stylesheets`. Tautan di konten dibuka di tab baru.
+
+Dengan `fullscreen`, konten bisa dibuka sebagai modal selebar layar di atas
+header dan sidebar. Di modal, konten menggulir di dalam iframe-nya sendiri.
+Tutup lewat tombol yang sama, klik latar, atau `Esc`.
+
+```tsx
+<RichTextContent html={data.content} fullscreen />
+```
 
 ## Props
 

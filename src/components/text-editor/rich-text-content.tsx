@@ -1,4 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { Button } from '../button';
+import { Icon } from '../icons';
+import { lockBodyScroll, unlockBodyScroll } from '../modal/scroll-lock';
 
 export interface RichTextContentProps {
   /** HTML konten (boleh satu halaman penuh: `<style>`, `<link>`, `<script>`). */
@@ -31,6 +35,16 @@ export interface RichTextContentProps {
    * Nilai lain diabaikan. Tanpa ini, alamat relatif mengarah ke halaman host.
    */
   baseHref?: string;
+  /**
+   * Menampilkan tombol layar penuh di pojok kanan atas saat konten di-hover
+   * (selalu tampil di perangkat sentuh). Konten dibuka sebagai modal di
+   * atas halaman; tutup lewat tombol, klik latar, atau `Esc`.
+   */
+  fullscreen?: boolean;
+  /** Dipanggil saat masuk/keluar layar penuh. */
+  onFullscreenChange?: (isFullscreen: boolean) => void;
+  /** Teks tombol layar penuh. Bawaan: "Layar penuh" / "Keluar layar penuh". */
+  fullscreenLabels?: { enter?: string; exit?: string };
 }
 
 const SANDBOX = 'allow-scripts allow-popups allow-popups-to-escape-sandbox';
@@ -121,6 +135,71 @@ const buildDocument = ({
  * - Iframe baru dibuat saat pembungkusnya masuk viewport.
  * - Tautan dibuka di tab baru (`<base target="_blank">`).
  */
+interface ContentFrameProps {
+  title: string;
+  srcDoc: string;
+  height?: number | string;
+  onHeight: (height: number) => void;
+  onImageClickRef: React.RefObject<((src: string) => void) | undefined>;
+  style?: React.CSSProperties;
+}
+
+// Iframe + penerima pesan tinggi/klik gambar; hanya menerima pesan dari
+// iframe miliknya sendiri.
+function ContentFrame({
+  title,
+  srcDoc,
+  height,
+  onHeight,
+  onImageClickRef,
+  style,
+}: ContentFrameProps) {
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+  const onHeightRef = useRef(onHeight);
+  onHeightRef.current = onHeight;
+
+  useEffect(() => {
+    const onMessage = (event: MessageEvent) => {
+      const win = iframeRef.current?.contentWindow;
+      if (win === null || win === undefined || event.source !== win) return;
+      const data = event.data as {
+        type?: unknown;
+        height?: unknown;
+        src?: unknown;
+      } | null;
+      if (data?.type === MESSAGE_TYPE && typeof data.height === 'number') {
+        onHeightRef.current(data.height);
+      } else if (
+        data?.type === IMAGE_CLICK_TYPE &&
+        typeof data.src === 'string' &&
+        isHttpUrl(data.src)
+      ) {
+        onImageClickRef.current?.(data.src);
+      }
+    };
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+  }, [onImageClickRef]);
+
+  return (
+    <iframe
+      ref={iframeRef}
+      title={title}
+      srcDoc={srcDoc}
+      sandbox={SANDBOX}
+      style={{
+        display: 'block',
+        width: '100%',
+        height,
+        border: 0,
+        background: 'transparent',
+        colorScheme: 'normal',
+        ...style,
+      }}
+    />
+  );
+}
+
 export function RichTextContent({
   html,
   title = 'Konten',
@@ -131,16 +210,23 @@ export function RichTextContent({
   onHeightChange,
   onImageClick,
   baseHref,
+  fullscreen = false,
+  onFullscreenChange,
+  fullscreenLabels,
 }: RichTextContentProps) {
   const wrapperRef = useRef<HTMLDivElement>(null);
-  const iframeRef = useRef<HTMLIFrameElement>(null);
   const [visible, setVisible] = useState(false);
   const [height, setHeight] = useState(0);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  // Button r-kit tidak menerima `ref`, jadi tombol dicari lewat pembungkusnya
+  const dialogRef = useRef<HTMLDivElement>(null);
 
   const onHeightChangeRef = useRef(onHeightChange);
   onHeightChangeRef.current = onHeightChange;
   const onImageClickRef = useRef(onImageClick);
   onImageClickRef.current = onImageClick;
+  const onFullscreenChangeRef = useRef(onFullscreenChange);
+  onFullscreenChangeRef.current = onFullscreenChange;
   const imageClick = onImageClick !== undefined;
 
   const stylesheetsKey = (stylesheets ?? []).join('\n');
@@ -177,48 +263,123 @@ export function RichTextContent({
     return () => observer.disconnect();
   }, [visible]);
 
+  const setFullscreen = (next: boolean) => {
+    setIsFullscreen(next);
+    onFullscreenChangeRef.current?.(next);
+  };
+
+  // Layar penuh: kunci scroll halaman, Esc menutup, fokus pindah ke tombol
+  // tutup lalu kembali ke tombol pembuka saat ditutup
   useEffect(() => {
-    const onMessage = (event: MessageEvent) => {
-      const win = iframeRef.current?.contentWindow;
-      if (win === null || win === undefined || event.source !== win) return;
-      const data = event.data as {
-        type?: unknown;
-        height?: unknown;
-        src?: unknown;
-      } | null;
-      if (data?.type === MESSAGE_TYPE && typeof data.height === 'number') {
-        setHeight(data.height);
-        onHeightChangeRef.current?.(data.height);
-      } else if (
-        data?.type === IMAGE_CLICK_TYPE &&
-        typeof data.src === 'string' &&
-        isHttpUrl(data.src)
-      ) {
-        onImageClickRef.current?.(data.src);
-      }
+    if (!isFullscreen) return;
+    lockBodyScroll();
+    dialogRef.current?.querySelector<HTMLButtonElement>('button')?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented) return;
+      setIsFullscreen(false);
+      onFullscreenChangeRef.current?.(false);
     };
-    window.addEventListener('message', onMessage);
-    return () => window.removeEventListener('message', onMessage);
-  }, []);
+    document.addEventListener('keydown', onKeyDown);
+    const toggleButton =
+      wrapperRef.current?.querySelector<HTMLButtonElement>(':scope > button') ??
+      null;
+    return () => {
+      unlockBodyScroll();
+      document.removeEventListener('keydown', onKeyDown);
+      toggleButton?.focus();
+    };
+  }, [isFullscreen]);
+
+  const labelEnter = fullscreenLabels?.enter ?? 'Layar penuh';
+  const labelExit = fullscreenLabels?.exit ?? 'Keluar layar penuh';
 
   return (
-    <div ref={wrapperRef} className={wrapperClassName}>
+    <div
+      ref={wrapperRef}
+      className={
+        fullscreen
+          ? ['group/rtc relative', wrapperClassName].filter(Boolean).join(' ')
+          : wrapperClassName
+      }
+    >
       {visible && (
-        <iframe
-          ref={iframeRef}
+        <ContentFrame
           title={title}
           srcDoc={srcDoc}
-          sandbox={SANDBOX}
-          style={{
-            display: 'block',
-            width: '100%',
-            height,
-            border: 0,
-            background: 'transparent',
-            colorScheme: 'normal',
+          height={height}
+          onHeight={(h) => {
+            setHeight(h);
+            onHeightChangeRef.current?.(h);
           }}
+          onImageClickRef={onImageClickRef}
         />
       )}
+
+      {fullscreen && (
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          color="gray"
+          title={labelEnter}
+          aria-label={labelEnter}
+          onClick={() => setFullscreen(true)}
+          // muncul saat hover/fokus; perangkat tanpa hover selalu tampil
+          className="absolute top-2 right-2 w-8 bg-white px-0 opacity-0 shadow-sm transition-opacity group-hover/rtc:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
+        >
+          <Icon name="expand" size={18} />
+        </Button>
+      )}
+
+      {isFullscreen &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <>
+            <div
+              aria-hidden
+              className="animate-modal-fade-in fixed inset-0 z-998 bg-black/50 backdrop-blur-xs"
+              onClick={() => setFullscreen(false)}
+            />
+            <div
+              ref={dialogRef}
+              role="dialog"
+              aria-modal="true"
+              aria-label={title}
+              className="animate-modal-scale-in fixed inset-4 z-998 flex flex-col overflow-hidden rounded-xl border bg-white shadow-xl sm:inset-8"
+            >
+              <div className="flex shrink-0 justify-end border-b border-gray-200 px-3 py-2">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="default"
+                  color="primary"
+                  aria-pressed
+                  title={labelExit}
+                  aria-label={labelExit}
+                  onClick={() => setFullscreen(false)}
+                  className="w-8 px-0"
+                >
+                  <Icon name="expand" size={18} />
+                </Button>
+              </div>
+              {/*
+               * Iframe mengisi modal dan menggulir sendiri, tanpa ukur
+               * tinggi: iframe sandbox (cross-origin) setinggi 0 tidak
+               * dirender Chrome, jadi pengukurnya tidak pernah jalan.
+               */}
+              <div className="min-h-0 flex-1 px-5 py-4">
+                <ContentFrame
+                  title={title}
+                  srcDoc={srcDoc}
+                  height="100%"
+                  onHeight={() => undefined}
+                  onImageClickRef={onImageClickRef}
+                />
+              </div>
+            </div>
+          </>,
+          document.body
+        )}
     </div>
   );
 }
