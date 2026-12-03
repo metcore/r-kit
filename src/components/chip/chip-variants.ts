@@ -1,7 +1,7 @@
 import { cva, type VariantProps } from 'class-variance-authority';
 
 export const chipVariants = cva(
-  'inline-flex cursor-pointer items-center justify-center rounded-lg border transition-all duration-200',
+  'inline-flex items-center justify-center rounded-lg border transition-all duration-200',
   {
     variants: {
       size: {
@@ -29,13 +29,17 @@ export const chipVariants = cva(
         true: 'w-full',
         false: '',
       },
+      interactive: {
+        true: 'cursor-pointer',
+        false: '',
+      },
     },
     compoundVariants: [
       // Default color variants
       {
         color: 'gray',
         state: 'default',
-        className: 'border-gray-200 bg-white text-gray-700 hover:bg-gray-100',
+        className: 'border-gray-200 bg-white text-gray-700',
       },
       {
         color: 'gray',
@@ -52,8 +56,7 @@ export const chipVariants = cva(
       {
         color: 'primary',
         state: 'default',
-        className:
-          'border-primary-200 text-primary-1000 hover:bg-primary-50 bg-white',
+        className: 'border-primary-200 text-primary-1000 bg-white',
       },
       {
         color: 'primary',
@@ -70,8 +73,7 @@ export const chipVariants = cva(
       {
         color: 'success',
         state: 'default',
-        className:
-          'border-success-300 text-success-500 hover:bg-success-50 bg-white',
+        className: 'border-success-300 text-success-500 bg-white',
       },
       {
         color: 'success',
@@ -88,8 +90,7 @@ export const chipVariants = cva(
       {
         color: 'danger',
         state: 'default',
-        className:
-          'border-danger-200 text-danger-500 hover:bg-danger-50 bg-white',
+        className: 'border-danger-200 text-danger-500 bg-white',
       },
       {
         color: 'danger',
@@ -106,8 +107,7 @@ export const chipVariants = cva(
       {
         color: 'warning',
         state: 'default',
-        className:
-          'border-warning-300 text-warning-400 hover:bg-warning-50 bg-white',
+        className: 'border-warning-300 text-warning-400 bg-white',
       },
       {
         color: 'warning',
@@ -124,7 +124,7 @@ export const chipVariants = cva(
       {
         color: 'info',
         state: 'default',
-        className: 'border-info-200 text-info-500 hover:bg-info-50 bg-white',
+        className: 'border-info-200 text-info-500 bg-white',
       },
       {
         color: 'info',
@@ -141,8 +141,7 @@ export const chipVariants = cva(
       {
         color: 'purple',
         state: 'default',
-        className:
-          'border-purple-200 bg-white text-purple-500 hover:bg-purple-50',
+        className: 'border-purple-200 bg-white text-purple-500',
       },
       {
         color: 'purple',
@@ -159,8 +158,7 @@ export const chipVariants = cva(
       {
         color: 'orange',
         state: 'default',
-        className:
-          'border-orange-200 bg-white text-orange-500 hover:bg-orange-50',
+        className: 'border-orange-200 bg-white text-orange-500',
       },
       {
         color: 'orange',
@@ -177,8 +175,7 @@ export const chipVariants = cva(
       {
         color: 'secondary',
         state: 'default',
-        className:
-          'bg-primary-1000 hover:border-primary-200 hover:text-primary-1000 border-white text-white hover:bg-white',
+        className: 'bg-primary-1000 border-white text-white',
       },
       {
         color: 'secondary',
@@ -191,12 +188,69 @@ export const chipVariants = cva(
         className:
           'border-primary-200 text-primary-200 cursor-not-allowed bg-white',
       },
+      // Hover hanya untuk chip yang bisa diklik
+      {
+        color: 'gray',
+        state: 'default',
+        interactive: true,
+        className: 'hover:bg-gray-100',
+      },
+      {
+        color: 'primary',
+        state: 'default',
+        interactive: true,
+        className: 'hover:bg-primary-50',
+      },
+      {
+        color: 'success',
+        state: 'default',
+        interactive: true,
+        className: 'hover:bg-success-50',
+      },
+      {
+        color: 'danger',
+        state: 'default',
+        interactive: true,
+        className: 'hover:bg-danger-50',
+      },
+      {
+        color: 'warning',
+        state: 'default',
+        interactive: true,
+        className: 'hover:bg-warning-50',
+      },
+      {
+        color: 'info',
+        state: 'default',
+        interactive: true,
+        className: 'hover:bg-info-50',
+      },
+      {
+        color: 'purple',
+        state: 'default',
+        interactive: true,
+        className: 'hover:bg-purple-50',
+      },
+      {
+        color: 'orange',
+        state: 'default',
+        interactive: true,
+        className: 'hover:bg-orange-50',
+      },
+      {
+        color: 'secondary',
+        state: 'default',
+        interactive: true,
+        className:
+          'hover:border-primary-200 hover:text-primary-1000 hover:bg-white',
+      },
     ],
     defaultVariants: {
       size: 'md',
       color: 'primary',
       state: 'default',
       block: false,
+      interactive: true,
     },
   }
 );

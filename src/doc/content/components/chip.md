@@ -84,7 +84,7 @@ const OPSI: ChipOptionProps[] = [
 | `children` | `ReactNode` | — | Isi chip. Wajib |
 | `value` | `string \| number` | — | Nilai chip |
 | `selected` | `boolean` | `false` | Keadaan terpilih |
-| `onClick` | `(value?) => void` | — | Dipanggil saat diklik |
+| `onClick` | `(value?) => void` | — | Dipanggil saat diklik. Tanpa `onClick` (dan di luar `ChipGroup`), chip dirender sebagai `<span>` tanpa kursor pointer dan efek hover |
 | `dismissible` | `boolean` | `false` | Menampilkan tombol silang |
 | `onDismiss` | `(value?) => void` | — | Dipanggil saat silang ditekan |
 | `dismissLabel` | `string \| (value?) => string` | `'Hapus'` | `aria-label` tombol silang |
