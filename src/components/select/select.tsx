@@ -133,7 +133,10 @@ export function Select<Extra extends object = object>({
   isLoading?: boolean;
   defaultValue?: SelectValue<Extra>;
 }) {
-  const [isOpen, setIsOpen] = useState(false);
+  // Mulai dari isSelectOpen: kalau selalu false, saat mount effect di bawah
+  // melapor false ke parent sementara prop membuka true -> saling balas
+  // tanpa henti (Maximum update depth)
+  const [isOpen, setIsOpen] = useState(isSelectOpen ?? false);
   const [searchTerm, setSearchTerm] = useState('');
   const [highlightedIndex, setHighlightedIndex] = useState(0);
   const listboxId = useId();
@@ -374,6 +377,9 @@ export function Select<Extra extends object = object>({
 
   const handleKeyDown = useCallback(
     (e: KeyboardEvent<HTMLDivElement>) => {
+      // container tetap bisa fokus lewat klik (tabIndex -1), jadi keyboard
+      // juga harus dikunci saat disabled
+      if (isDisabledMode) return;
       if (!isOpen) {
         if (['Enter', ' ', 'ArrowDown'].includes(e.key)) {
           e.preventDefault();
@@ -409,7 +415,14 @@ export function Select<Extra extends object = object>({
           break;
       }
     },
-    [isOpen, filteredOptions, highlightedIndex, handleSelect, nextEnabledIndex]
+    [
+      isDisabledMode,
+      isOpen,
+      filteredOptions,
+      highlightedIndex,
+      handleSelect,
+      nextEnabledIndex,
+    ]
   );
   function getFontSize(size: SelectSize, multiple?: boolean) {
     const currentSize = size ?? 'md';
@@ -484,7 +497,11 @@ export function Select<Extra extends object = object>({
     }
   }, [isSelectOpen]);
 
+  // Lapor hanya saat status buka benar-benar berubah (tidak saat mount)
+  const reportedOpenRef = useRef(isOpen);
   useEffect(() => {
+    if (reportedOpenRef.current === isOpen) return;
+    reportedOpenRef.current = isOpen;
     onOpenChangeRef.current?.(isOpen);
   }, [isOpen]);
 
