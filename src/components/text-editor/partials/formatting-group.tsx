@@ -99,7 +99,7 @@ export default function FormattingGroup({
           </DropdownTrigger>
           <DropdownContent
             sideOffset={3}
-            className="z-30 max-h-50 overflow-y-auto p-1"
+            className="max-h-50 overflow-y-auto p-1"
           >
             <Input
               type="number"
@@ -188,7 +188,7 @@ export default function FormattingGroup({
               />
             </div>
           </DropdownTrigger>
-          <DropdownContent sideOffset={3} className="z-30 p-1">
+          <DropdownContent sideOffset={3} className="p-1">
             <DropdownItem
               className={clsx(
                 'hover:border-primary-300 hover:bg-primary-50 cursor-pointer rounded-md border border-transparent py-1',
@@ -283,7 +283,7 @@ export default function FormattingGroup({
           </DropdownTrigger>
           <DropdownContent
             sideOffset={3}
-            className="z-30 max-h-50 overflow-auto p-1"
+            className="max-h-50 overflow-auto p-1"
           >
             <Input
               type="number"

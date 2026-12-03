@@ -17,6 +17,13 @@ export interface TextEditorProps {
    * dan bisa dibuka lewat tombol di ujung toolbar. Bawaannya `true`.
    */
   toolbarCollapsible?: boolean;
+  /**
+   * Tombol layar penuh di ujung kanan toolbar. Bawaannya `true`; `false`
+   * menyembunyikan tombolnya.
+   */
+  fullscreen?: boolean;
+  /** Dipanggil saat editor masuk/keluar layar penuh. */
+  onFullscreenChange?: (isFullscreen: boolean) => void;
   disabled?: boolean;
   value?: string;
   placeholder?: string;
@@ -149,6 +156,11 @@ export type BaseInputHtml = {
   modal?: BaseModal;
   /** Keterangan di atas kolom kode modal blok HTML. */
   hint?: string;
+  /**
+   * Tooltip saat kursor di atas blok HTML. Bawaan: "Double-click to edit
+   * HTML". String kosong menghilangkan tooltip.
+   */
+  tooltip?: string;
 };
 
 export type BaseInputParagraph = {
@@ -188,6 +200,12 @@ export type Plugins = {
   inputTable?: BaseInputTable;
   inputLink?: {
     placeholder?: string;
+  };
+  inputFullscreen?: {
+    /** Bawaan: "Layar penuh". */
+    labelEnter?: string;
+    /** Bawaan: "Keluar layar penuh". */
+    labelExit?: string;
   };
 };
 
@@ -246,7 +264,7 @@ export interface AttachmentField {
   uploadConfig?: UploadConfig;
   onUploadSuccess?: (file: UploadedFile<unknown>[]) => void;
   label: string;
-  accept: string; // e.g = "pdf, png, jpg, jpeg"
+  accept: string; // e.g = ".pdf,.png,.jpg,.jpeg" atau "image/*"
   hint: string;
   maxSize?: number;
   variant?: 'medium' | 'large' | 'primary' | 'secondary' | 'gray';

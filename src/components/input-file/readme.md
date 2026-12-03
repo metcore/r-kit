@@ -118,6 +118,7 @@ function MyForm() {
 | `maxSizeErrorMessage`  | `string` | Auto-generated | Custom error untuk file terlalu besar  |
 | `maxFilesErrorMessage` | `string` | Auto-generated | Custom error untuk terlalu banyak file |
 | `acceptErrorMessage`   | `string` | Auto-generated | Custom error untuk tipe file di luar `accept` |
+| `required`             | `boolean`| `false`        | Bintang merah di label (medium/large) + `aria-required`, tanpa validasi |
 
 ### Feature Props
 

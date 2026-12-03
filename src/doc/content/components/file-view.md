@@ -61,7 +61,7 @@ Cocok untuk daftar berkas yang padat.
 | --- | --- | --- | --- |
 | `src` | `string \| File` | — | Alamat berkas atau objek `File` |
 | `name` | `string` | — | Nama tampilan, menimpa nama dari `src` |
-| `size` | `number` | — | Ukuran dalam byte |
+| `size` | `number` | — | Ukuran dalam byte. Tanpa `size` (dan ukurannya tidak bisa dibaca dari sumbernya), baris ukuran tidak ditampilkan |
 | `kind` | `FileKind` | — | Memaksa jenis berkas |
 | `variant` | `large \| small` | `large` | Kerapatan kartu |
 | `color` | warna aksen | — | Warna latar dan garis kartu |

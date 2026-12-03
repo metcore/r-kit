@@ -9,7 +9,6 @@ import {
 import { cx } from 'class-variance-authority';
 import { formatFileSize } from '../../lib/utils';
 import { Icon } from '../icons';
-import { Divider } from '../devider/devider';
 import { Text } from '../text';
 import { ModalPreviewAttachment } from '../input-file';
 import {
@@ -294,10 +293,24 @@ export const FileView: FC<FileViewProps> = ({
     ? 'file-ban'
     : KIND_ICON[resolvedKind];
   const displaySize =
-    effectiveSize !== undefined ? formatFileSize(effectiveSize) : 'unknown';
+    effectiveSize !== undefined ? formatFileSize(effectiveSize) : undefined;
   const thumbnailSrc = resolvedKind === 'image' ? resolvedUrl : undefined;
+  // Disimpan per URL, jadi ganti src otomatis mencoba lagi tanpa effect
+  // reset (effect berjalan setelah ref callback dan akan menimpanya)
+  const [failedSrc, setFailedSrc] = useState<string>();
   const showThumbnail =
-    !isCorrupt && resolvedKind === 'image' && Boolean(thumbnailSrc);
+    !isCorrupt &&
+    resolvedKind === 'image' &&
+    Boolean(thumbnailSrc) &&
+    failedSrc !== thumbnailSrc;
+  const markThumbnailFailed = () => setFailedSrc(thumbnailSrc);
+  // Error bisa terjadi sebelum hidrasi (onError React belum terpasang), jadi
+  // cek juga saat elemen terpasang
+  const thumbnailRef = (img: HTMLImageElement | null) => {
+    if (img !== null && img.complete && img.naturalWidth === 0) {
+      markThumbnailFailed();
+    }
+  };
   const displayName = name != null ? name : fileName;
 
   const interactive = !isCorrupt;
@@ -341,25 +354,19 @@ export const FileView: FC<FileViewProps> = ({
   };
 
   const renderThumbnail = () => (
-    <>
-      <div className="flex h-36 items-center justify-center">
-        {showThumbnail ? (
-          <img
-            src={thumbnailSrc}
-            alt={fileName}
-            className="h-full w-full object-cover"
-          />
-        ) : (
-          <Icon name={iconName} className="h-11 w-11 shrink-0" />
-        )}
-      </div>
-      <Divider
-        className={cx(
-          fileViewVariants({ variant, color, interactive }),
-          'border-b'
-        )}
-      />
-    </>
+    <div className="flex h-36 items-center justify-center border-b border-inherit">
+      {showThumbnail ? (
+        <img
+          src={thumbnailSrc}
+          alt={fileName}
+          className="h-full w-full object-cover"
+          ref={thumbnailRef}
+          onError={markThumbnailFailed}
+        />
+      ) : (
+        <Icon name={iconName} className="h-11 w-11 shrink-0" />
+      )}
+    </div>
   );
 
   const renderFooter = () => (
@@ -369,6 +376,8 @@ export const FileView: FC<FileViewProps> = ({
           src={thumbnailSrc}
           alt={fileName}
           className="h-10 w-10 shrink-0 rounded object-cover"
+          ref={thumbnailRef}
+          onError={markThumbnailFailed}
         />
       ) : (
         <div className="flex items-center">
@@ -380,7 +389,7 @@ export const FileView: FC<FileViewProps> = ({
           <Text variant="t2" weight="semibold" className="truncate">
             {displayName}
           </Text>
-          {displaySize ? (
+          {displaySize !== undefined ? (
             <Text variant="t2" weight="regular" className="truncate">
               {displaySize}
             </Text>

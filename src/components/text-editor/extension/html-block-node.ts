@@ -41,12 +41,21 @@ const buildScopedBlock = (html: string) => {
  * `<div data-html-block="<hash isi>">` dengan setiap selector diberi
  * awalan blok itu, supaya CSS-nya tidak bocor ke halaman yang memuatnya.
  */
-const HtmlBlockNode = Node.create({
+export interface HtmlBlockNodeOptions {
+  /** Tooltip blok di editor (petunjuk klik dua kali untuk edit). */
+  editTooltip: string;
+}
+
+const HtmlBlockNode = Node.create<HtmlBlockNodeOptions>({
   name: 'htmlBlock',
   group: 'block',
   atom: true,
   selectable: true,
   draggable: true,
+
+  addOptions() {
+    return { editTooltip: 'Double-click to edit HTML' };
+  },
 
   addAttributes() {
     return {
@@ -71,11 +80,14 @@ const HtmlBlockNode = Node.create({
   },
 
   addNodeView() {
+    const { editTooltip } = this.options;
     return ({ node, editor, getPos }) => {
       let current = node;
       const dom = document.createElement('div');
       dom.setAttribute('data-html-block-view', '');
       dom.contentEditable = 'false';
+      // petunjuk bahwa blok bisa diedit; cuma saat editor bisa diedit
+      if (editor.isEditable && editTooltip !== '') dom.title = editTooltip;
       dom.style.cssText =
         'position: relative; margin: 0.5rem 0; border-radius: 4px; cursor: default; outline-offset: 2px;';
 

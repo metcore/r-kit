@@ -63,6 +63,26 @@ semuanya. Setelah dibuka, panahnya berbalik untuk melipat lagi. Kalau semua tomb
 <TextEditor toolbarCollapsible={false} />
 ```
 
+## Layar Penuh
+
+Tombol di ujung kanan bilah alat membuka editor sebagai modal selebar
+layar, di atas header dan sidebar aplikasi. Isi, riwayat undo, dan mode
+kode tetap utuh karena instance editornya sama. Keluar lewat tombol yang
+sama, klik latar, atau `Esc`; kalau ada menu atau modal lain yang terbuka,
+`Esc` menutup itu dulu.
+
+```tsx
+<TextEditor
+  onFullscreenChange={(aktif) => console.log(aktif)}
+  plugins={{
+    inputFullscreen: { labelEnter: 'Perbesar', labelExit: 'Perkecil' },
+  }}
+/>
+
+// tanpa tombol layar penuh
+<TextEditor fullscreen={false} />
+```
+
 ## Tanpa Bilah Alat
 
 Untuk penyunting tanpa tombol apa pun, isi `plugins.showToolbar` dengan
@@ -78,15 +98,14 @@ ke atas kotak penyunting.
 
 HTML yang memuat `<style>` (misalnya potongan halaman dengan class,
 `<section>`, SVG, `:hover`, atau `@media`) disimpan utuh sebagai satu blok,
-tidak diurai jadi paragraf biasa. Blok bisa masuk lewat tiga cara:
+tidak diurai jadi paragraf biasa. Blok bisa masuk lewat dua cara:
 
 - **Paste** kode HTML ber-`<style>`, misalnya dari VS Code. Menyalin dari
   halaman yang sudah tampil di browser biasanya tidak membawa `<style>`,
   jadi salin dari kode sumbernya.
-- Tombol **Insert HTML** di grup sisip. Klik dua kali blok untuk mengedit
-  HTML-nya lagi.
-- **Mode kode** atau prop `value`: elemen mulai dari yang memuat `<style>`
-  sampai akhir isi dibungkus jadi satu blok.
+- **Mode kode** (tombol **Edit HTML** di ujung kanan bilah alat) atau
+  prop `value`: elemen mulai dari yang memuat `<style>` sampai akhir isi
+  dibungkus jadi satu blok.
 
 `getHTML()` mengeluarkan `<div data-html-block="…">`. Setiap selector CSS
 di dalamnya diberi awalan blok itu (`html`, `body`, dan `:root` diganti
@@ -94,6 +113,12 @@ akar blok), jadi aturan seperti `* { margin: 0 }` tidak bocor ke halaman
 yang memuatnya. Hasilnya bisa langsung dirender, misalnya lewat
 `dangerouslySetInnerHTML`. `<script>`, `<meta>`, `<iframe>`, atribut
 `on*`, URL `javascript:`, dan `@import` dibuang.
+
+Klik dua kali blok di editor untuk mengedit HTML-nya lewat modal. Saat
+kursor di atas blok, tooltip "Double-click to edit HTML" memberi tahu
+cara ini; teksnya bisa diganti lewat `inputHtml.tooltip` (string kosong
+menghilangkannya). `inputHtml.modal` dan `inputHtml.hint` mengatur teks
+modal itu.
 
 Di editor, blok ditampilkan di dalam Shadow DOM, jadi CSS editor dan
 aplikasi tidak memengaruhi pratinjaunya. Di situs, CSS situs tetap ikut
@@ -106,12 +131,50 @@ CSS blok.
   onChange={(v) => setValue(v.getHTML())}
   plugins={{
     inputHtml: {
-      modal: { title: 'Sisipkan HTML', labelButtonSave: 'Simpan' },
+      modal: { title: 'Edit HTML', labelButtonSave: 'Simpan' },
+      tooltip: 'Klik dua kali untuk edit HTML',
       hint: 'CSS cuma berlaku di dalam blok.',
     },
   }}
 />
 ```
+
+## Menampilkan Hasil
+
+Untuk halaman baca (detail, pratinjau, riwayat), tampilkan HTML tersimpan
+lewat `RichTextContent`, bukan `dangerouslySetInnerHTML` langsung. Konten
+dirender di `<iframe srcdoc>` ber-sandbox, jadi `<style>`, `<link>`, dan
+`<script>` konten hanya berlaku di dalamnya, dan CSS halaman tidak ikut
+masuk. Tinggi iframe mengikuti isi, dan iframe baru dibuat saat masuk
+viewport.
+
+```tsx
+import { RichTextContent } from '@herca/r-kit/clients';
+
+<RichTextContent
+  title="Tentang Kami"
+  html={data.content}
+  className="prose"
+  stylesheets={['/build/content.css']}
+/>
+```
+
+| Prop | Tipe | Keterangan |
+| --- | --- | --- |
+| `html` | `string` | HTML konten, boleh satu halaman penuh |
+| `title` | `string` | Judul iframe untuk pembaca layar. Bawaan: `Konten` |
+| `className` | `string` | Kelas `<body>` di dalam iframe |
+| `baseCss` | `string` | CSS yang disuntikkan sebelum konten |
+| `stylesheets` | `string[]` | URL stylesheet yang dipasang sebelum konten |
+| `wrapperClassName` | `string` | Kelas pembungkus iframe |
+| `onHeightChange` | `(height: number) => void` | Dipanggil tiap tinggi isi berubah |
+| `onImageClick` | `(src: string) => void` | Dipanggil saat gambar diklik (src http/https); tautan pembungkus gambar tidak dibuka |
+| `baseHref` | `string` | URL dasar (http/https) untuk alamat relatif di konten, termasuk `url()` di CSS dan `stylesheets` |
+
+Sandbox tidak memuat `allow-same-origin`: script konten tetap jalan, tapi
+tidak bisa membaca cookie, storage, atau DOM halaman. Karena CSS halaman
+tidak masuk ke iframe, gaya tipografi (mis. `prose`) perlu diberikan lewat
+`baseCss` atau `stylesheets`. Tautan di konten dibuka di tab baru.
 
 ## Props
 
@@ -122,6 +185,8 @@ CSS blok.
 | `plugins` | `Plugins` | — | Mengatur fitur yang aktif di bilah alat; `showToolbar: false` menghilangkan bilah alat |
 | `height` | `number \| 'fit-content'` | — | Tinggi area sunting |
 | `toolbarCollapsible` | `boolean` | `true` | Melipat bilah alat jadi satu baris |
+| `fullscreen` | `boolean` | `true` | Menampilkan tombol layar penuh |
+| `onFullscreenChange` | `(aktif: boolean) => void` | — | Dipanggil saat masuk/keluar layar penuh |
 | `size` | `sm \| md \| lg` | `md` | Ukuran bilah alat |
 | `label` | `string` | — | Teks di atas penyunting |
 | `hint` | `string` | — | Keterangan di bawah penyunting |

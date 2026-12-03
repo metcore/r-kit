@@ -45,7 +45,11 @@ const PreviewItem = ({
   const isNotViewable = !isImage && !isMp3 && !isVideo && !isPdf;
   const showImage = isImage && !imageFailed && Boolean(data.preview);
 
-  const iconName = getIconName({ fileType: data.type, fileName: data.name });
+  // getIconName mengembalikan null untuk gambar (thumbnail yang tampil);
+  // kalau thumbnail gagal dimuat, jatuh ke ikon gambar, bukan dokumen
+  const iconName =
+    getIconName({ fileType: data.type, fileName: data.name }) ??
+    (isImage ? 'image' : 'doc');
 
   useEffect(() => {
     setImageFailed(false);
@@ -96,7 +100,7 @@ const PreviewItem = ({
                 onError={() => setImageFailed(true)}
               />
             ) : (
-              <Icon name={iconName ?? 'doc'} className="size-10" />
+              <Icon name={iconName} className="size-10" />
             )}
 
             {data?.uploadStatus === 'error' ? (
@@ -175,7 +179,7 @@ const PreviewItem = ({
                       onError={() => setImageFailed(true)}
                     />
                   ) : (
-                    <Icon name={iconName ?? 'doc'} className="size-11" />
+                    <Icon name={iconName} className="size-11" />
                   )}
                 </button>
                 <div className="flex flex-1 flex-col overflow-hidden">

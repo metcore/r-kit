@@ -15,7 +15,7 @@ import type {
   BaseInputHtml,
   BaseInputYoutube,
 } from '../type';
-import ModalInsertHtml from './modal-insert-html';
+import ModalEditHtml from './modal-edit-html';
 import ModalInsertImage from './modal-insert-image';
 import ModalInsertYoutube from './modal-insert-youtube';
 import ToolbarButton from './toolbar-button';
@@ -45,29 +45,20 @@ export function InsertGroup({
   const [isModalImageOpen, setIsModalImageOpen] = useState(false);
   const [isModalYoutubeOpen, setIsModalYoutubeOpen] = useState(false);
   const [isModalHtmlOpen, setIsModalHtmlOpen] = useState(false);
-  // isi blok HTML yang sedang diedit; undefined = sisipkan blok baru
+  // isi blok HTML yang sedang diedit
   const [editingHtml, setEditingHtml] = useState<string>();
 
-  const { isLink, isInYoutube, isInImage, isInHtmlBlock } = useEditorState({
+  const { isLink, isInYoutube, isInImage } = useEditorState({
     editor,
     selector: ({ editor }) => ({
       isLink: editor.isActive('link'),
       isInYoutube: editor.isActive('youtubeNode'),
       isInImage: editor.isActive('image'),
-      isInHtmlBlock: editor.isActive('htmlBlock'),
     }),
   });
 
-  const openHtmlModal = () => {
-    setEditingHtml(
-      editor.isActive('htmlBlock')
-        ? (editor.getAttributes('htmlBlock')['html'] as string)
-        : undefined
-    );
-    setIsModalHtmlOpen(true);
-  };
-
-  // klik dua kali di blok HTML (NodeView) membuka modal edit
+  // Tidak ada tombol "Insert HTML" lagi (dobel dengan mode kode); blok
+  // HTML yang sudah ada diedit dengan klik dua kali di blok (NodeView).
   useEffect(() => {
     const dom = editor.view.dom;
     const onEdit = () => {
@@ -104,7 +95,7 @@ export function InsertGroup({
             />
           </div>
         </DropdownTrigger>
-        <DropdownContent sideOffset={2} className="z-20">
+        <DropdownContent sideOffset={2}>
           <div className="flex items-center gap-2">
             <Input
               mergedAddon
@@ -165,27 +156,15 @@ export function InsertGroup({
         onClick={() => setIsModalYoutubeOpen(true)}
       />
 
-      {/* html block */}
-      <ToolbarButton
-        disabled={disabled}
-        title="Insert HTML"
-        icon="code"
-        active={isInHtmlBlock}
-        onClick={openHtmlModal}
-      />
-
-      <ModalInsertHtml
+      <ModalEditHtml
         isOpen={isModalHtmlOpen}
         onClose={setIsModalHtmlOpen}
         initialValue={editingHtml}
         modal={insertHtml?.modal}
         hint={insertHtml?.hint}
         onSubmit={(html) => {
-          const chain = editor.chain().focus();
-          if (editingHtml !== undefined && editor.isActive('htmlBlock')) {
-            chain.updateHtmlBlock(html).run();
-          } else {
-            chain.insertHtmlBlock(html).run();
+          if (editor.isActive('htmlBlock')) {
+            editor.chain().focus().updateHtmlBlock(html).run();
           }
           setIsModalHtmlOpen(false);
         }}

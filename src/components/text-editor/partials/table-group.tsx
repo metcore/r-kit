@@ -147,11 +147,7 @@ export default function TableGroup({
             />
           </div>
         </DropdownTrigger>
-        <DropdownContent
-          sideOffset={3}
-          className="z-30 rounded-lg p-1"
-          align="end"
-        >
+        <DropdownContent sideOffset={3} className="rounded-lg p-1" align="end">
           {mainActions.map((action, index) => (
             <SelectItem
               key={index}

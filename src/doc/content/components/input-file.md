@@ -149,7 +149,7 @@ const berkas = useInputFile({
 | `value` | `FileItem[]` | — | Mode terkendali |
 | `onChange` | `(files: FileItem[]) => void` | — | Dipanggil saat daftar berubah |
 | `multiple` | `boolean` | `false` | Mengizinkan banyak berkas |
-| `accept` | `string` | — | Jenis berkas yang diterima. Dicek untuk semua jalur masuk: dialog, seret, script, dan ganti berkas |
+| `accept` | `string` | — | Jenis berkas yang diterima (`.jpg`, `image/png`, `image/*`; token polos seperti `jpg` dianggap ekstensi). Dicek untuk semua jalur masuk: dialog, seret, script, dan ganti berkas |
 | `maxSize` | `number` | — | Ukuran maksimum per berkas, dalam byte |
 | `maxFiles` | `number` | — | Jumlah berkas maksimum |
 | `variant` | `primary \| secondary \| gray \| medium \| large` | — | Gaya area unggah |
@@ -159,6 +159,7 @@ const berkas = useInputFile({
 | `maxSizeErrorMessage` | `string` | — | Pesan saat ukuran melebihi batas |
 | `maxFilesErrorMessage` | `string` | — | Pesan saat jumlah melebihi batas |
 | `acceptErrorMessage` | `string` | — | Pesan saat tipe berkas tidak cocok dengan `accept` |
+| `required` | `boolean` | `false` | Bintang merah di label (variant `medium`/`large`) dan `aria-required`; tidak memvalidasi |
 | `buttonLabel` | `string \| ReactNode` | — | Teks tombol pilih berkas |
 | `buttonVariant` | varian Button | — | Gaya tombol pilih berkas |
 | `buttonColor` | `BaseColor` | — | Warna tombol pilih berkas |

@@ -1,11 +1,42 @@
 import { useRef, useState } from 'react';
 import dedent from 'dedent';
 import illust from '../../../assets/images/forms.png';
-import { Button, TextEditor, type TextEditorRef } from '../../../clients';
+import {
+  Button,
+  RichTextContent,
+  TextEditor,
+  type TextEditorRef,
+} from '../../../clients';
 import GridWrapper from '../../components/GridWrapper';
 import HeroSection from '../../components/HeroSection';
 import MainSection from '../../components/MainSection';
 import Footer from '../../components/Footer';
+
+const richTextContentDemo = `<style>body{background:#fee2e2}</style>
+<link rel="stylesheet" href="data:text/css,h2%7Bcolor:%23b91c1c%7D">
+<h2>Judul merah dari &lt;link&gt;</h2>
+<p id="cookie">Script belum jalan</p>
+<script>
+  var el = document.getElementById('cookie');
+  try {
+    el.textContent = 'Cookie terbaca: ' + JSON.stringify(document.cookie);
+  } catch (e) {
+    el.textContent = 'Script jalan, cookie halaman diblokir (' + e.name + ')';
+  }
+</script>
+<img src="${illust}" alt="" style="max-width:240px">`;
+
+const richTextContentExample = dedent`
+  import { RichTextContent } from '@herca/r-kit/clients';
+
+  <RichTextContent
+    title="Tentang Kami"
+    html={data.content}
+    className="prose"
+    stylesheets={['/build/content.css']}
+    onHeightChange={(h) => setTinggi(h)}
+  />
+`;
 
 export default function TextEditorPage() {
   const [defaultValue, setDefaultValue] = useState('');
@@ -188,7 +219,7 @@ export default function TextEditorPage() {
   `);
 
   const htmlBlockExample = dedent(`
-    // HTML ber-<style> (paste, tombol "Insert HTML", atau mode kode)
+    // HTML ber-<style> (paste atau mode kode "Edit HTML")
     // disimpan utuh sebagai satu blok. getHTML() mengeluarkan
     // <div data-html-block="..."> dengan selector CSS yang dikurung.
     <TextEditor
@@ -198,7 +229,7 @@ export default function TextEditorPage() {
       plugins={{
         showToolbar: { advance: true },
         inputHtml: {
-          modal: { title: 'Sisipkan HTML' },
+          modal: { title: 'Edit HTML' },
         },
       }}
     />
@@ -422,19 +453,39 @@ export default function TextEditorPage() {
                 }}
                 plugins={{
                   showToolbar: { advance: true },
-                  inputHtml: { modal: { title: 'Sisipkan HTML' } },
+                  inputHtml: { modal: { title: 'Edit HTML' } },
                 }}
               />
               <div className="rounded-xl border border-dashed border-gray-300 p-4">
                 <p className="mb-2 text-sm text-gray-500">
-                  Hasil getHTML() dirender di halaman (paragraf ini tidak ikut
-                  kena CSS blok):
+                  Hasil getHTML() ditampilkan lewat RichTextContent (paragraf
+                  ini tidak ikut kena CSS blok):
                 </p>
-                <div
-                  data-testid="html-block-output"
-                  dangerouslySetInnerHTML={{ __html: htmlBlockOutput }}
+                <RichTextContent
+                  title="Hasil blok HTML"
+                  html={htmlBlockOutput}
                 />
               </div>
+            </div>
+          </MainSection>
+
+          <MainSection
+            title="RichTextContent"
+            code={richTextContentExample}
+            className="col-span-2"
+          >
+            <div className="flex flex-col gap-2">
+              <p className="text-sm text-gray-500">
+                Konten di bawah memasang background merah ke body, stylesheet
+                &lt;link&gt;, script, dan gambar. Halaman ini tidak ikut
+                berubah; script tidak bisa membaca cookie halaman.
+              </p>
+              <RichTextContent
+                title="Contoh konten"
+                html={richTextContentDemo}
+                baseCss="body{font-family:sans-serif;padding:12px}"
+                wrapperClassName="rounded-xl border border-dashed border-gray-300"
+              />
             </div>
           </MainSection>
 

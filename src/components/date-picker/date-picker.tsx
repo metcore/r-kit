@@ -442,7 +442,10 @@ const DatePicker = ({
           <DropdownContent
             align={align}
             sideOffset={5}
-            alignOffset={-40}
+            // Trigger bawaan: anchor-nya <input> setelah ikon kalender (±40px),
+            // jadi panel ditarik balik ke tepi kotak field. Trigger custom
+            // tidak punya ikon itu, jadi rata langsung dengan trigger-nya.
+            alignOffset={Boolean(trigger) === true ? 0 : -40}
             // Jangan override z-index bawaan DropdownContent (z-99999): nilai
             // lebih rendah bikin kalender ketutup overlay Modal (z-[999]).
             className={clsx('overflow-hidden p-0', wrapperClassName)}

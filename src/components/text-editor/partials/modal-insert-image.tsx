@@ -52,7 +52,7 @@ export default function ModalInsertImage({
   onDownload,
   attachmentField = {
     label: 'Send File To Server',
-    accept: 'jpg, png, webp, jpeg',
+    accept: '.jpg,.jpeg,.png,.webp',
     hint: 'JPG, PNG, WEBP dan JPEG',
     maxSize: 5,
     variant: 'medium',

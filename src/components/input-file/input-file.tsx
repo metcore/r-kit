@@ -26,6 +26,7 @@ const InputFileRaw = forwardRef<InputFileRef, InputFileComponentProps>(
       inputFile: external,
       variant = 'primary',
       label = 'Choose File',
+      required = false,
       hint = 'JPG, PNG, dan PDF (Max. 5MB)',
       buttonLabel = 'Choose File',
       buttonVariant,
@@ -113,6 +114,7 @@ const InputFileRaw = forwardRef<InputFileRef, InputFileComponentProps>(
             type="file"
             multiple={multiple}
             accept={accept}
+            aria-required={required || undefined}
             onChange={handleChange}
             disabled={disabled}
             className="hidden"
@@ -130,10 +132,18 @@ const InputFileRaw = forwardRef<InputFileRef, InputFileComponentProps>(
             >
               <Text
                 as="h3"
-                value={label}
                 weight="semibold"
                 className={cn(isSized && 'text-gray-800!')}
-              />
+              >
+                {label}
+                {/* sama dengan FormLabel; status wajib dibaca dari
+                    aria-required di <input>, bukan dari bintangnya */}
+                {required && (
+                  <span aria-hidden className="text-danger-500 ml-1">
+                    *
+                  </span>
+                )}
+              </Text>
               {isSized && (
                 <Text
                   as="p"

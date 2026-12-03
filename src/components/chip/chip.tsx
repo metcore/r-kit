@@ -99,13 +99,19 @@ export const Chip: React.FC<ChipProps> = ({
   const isHex = hexColor !== undefined && hexColor !== '';
   const [isHovered, setIsHovered] = useState(false);
 
+  // Tanpa onClick dan tanpa seleksi ChipGroup, chip cuma label: dirender
+  // sebagai <span> tanpa cursor pointer dan efek hover
+  const interactive =
+    onClick !== undefined || (context !== null && value !== undefined);
+  const Root = interactive ? 'button' : 'span';
+
   return (
-    <button
-      type="button"
-      onClick={handleClick}
-      disabled={disabled}
+    <Root
+      {...(interactive
+        ? { type: 'button' as const, onClick: handleClick, disabled }
+        : { 'aria-disabled': disabled ? true : undefined })}
       onMouseEnter={() => {
-        if (isHex && !disabled) setIsHovered(true);
+        if (isHex && interactive && !disabled) setIsHovered(true);
       }}
       onMouseLeave={() => setIsHovered(false)}
       style={isHex ? getHexStyle(hexColor, state, isHovered) : undefined}
@@ -115,6 +121,7 @@ export const Chip: React.FC<ChipProps> = ({
           color: isHex ? null : color,
           state: isHex ? null : state,
           block,
+          interactive,
         }),
         className
       )}
@@ -147,6 +154,6 @@ export const Chip: React.FC<ChipProps> = ({
           </svg>
         </span>
       )}
-    </button>
+    </Root>
   );
 };
