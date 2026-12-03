@@ -38,6 +38,11 @@ export interface ChipProps extends Omit<
   /** aria-label tombol silang. Bawaan: "Hapus". */
   dismissLabel?: ChipDismissLabel;
   hexColor?: string;
+  /**
+   * `false` untuk chip yang cuma label: dirender sebagai `<span>` tanpa
+   * kursor pointer dan efek hover. Bawaan: `true`.
+   */
+  interactive?: boolean | null;
 }
 
 export interface ChipOptionProps {
