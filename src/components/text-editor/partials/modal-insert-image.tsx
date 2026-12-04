@@ -173,7 +173,8 @@ export default function ModalInsertImage({
           onClose(false);
           resetFormState();
         }}
-        className="overflow-auto"
+        // hanya ModalBody yang menggulir; header/footer tetap
+        className="flex min-h-0 flex-1 flex-col"
       >
         <ModalBody>
           <Tabs

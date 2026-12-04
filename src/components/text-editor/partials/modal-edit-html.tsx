@@ -49,7 +49,8 @@ export default function ModalEditHtml({
         onKeyDown={(e) => {
           if (e.key === 'Escape') onClose(false);
         }}
-        className="overflow-auto"
+        // hanya ModalBody yang menggulir; header/footer tetap
+        className="flex min-h-0 flex-1 flex-col"
       >
         <ModalHeader className="flex-row! items-center justify-between border-b border-gray-200">
           <Text variant="t1" weight="medium" className="mb-0! text-gray-900">
