@@ -156,15 +156,16 @@ dirender di `<iframe srcdoc>` ber-sandbox, jadi `<style>`, `<link>`, dan
 masuk. Tinggi iframe mengikuti isi, dan iframe baru dibuat saat masuk
 viewport.
 
+Secara bawaan isi tampil sama dengan di TextEditor: CSS isi editor
+(`richTextContentCss`) disuntikkan ke iframe, beserta font, ukuran, dan
+warna teks dari halaman tempat komponen dipasang. Konten yang membawa
+`<style>`/`<link rel="stylesheet">` sendiri, atau yang diberi
+`stylesheets`, ditampilkan apa adanya (atur lewat `editorCss`).
+
 ```tsx
 import { RichTextContent } from '@herca/r-kit/clients';
 
-<RichTextContent
-  title="Tentang Kami"
-  html={data.content}
-  className="prose"
-  stylesheets={['/build/content.css']}
-/>
+<RichTextContent title="Tentang Kami" html={data.content} />
 ```
 
 | Prop | Tipe | Keterangan |
@@ -172,7 +173,8 @@ import { RichTextContent } from '@herca/r-kit/clients';
 | `html` | `string` | HTML konten, boleh satu halaman penuh |
 | `title` | `string` | Judul iframe untuk pembaca layar. Bawaan: `Konten` |
 | `className` | `string` | Kelas `<body>` di dalam iframe |
-| `baseCss` | `string` | CSS yang disuntikkan sebelum konten |
+| `editorCss` | `boolean \| 'auto'` | CSS isi TextEditor di iframe. `'auto'` (bawaan): hanya bila konten tidak membawa CSS sendiri dan `stylesheets` kosong; `true`: selalu; `false`: tidak pernah |
+| `baseCss` | `string` | CSS yang disuntikkan sebelum konten, sesudah CSS editor (bisa menimpanya) |
 | `stylesheets` | `string[]` | URL stylesheet yang dipasang sebelum konten |
 | `wrapperClassName` | `string` | Kelas pembungkus iframe |
 | `onHeightChange` | `(height: number) => void` | Dipanggil tiap tinggi isi berubah |
@@ -183,9 +185,15 @@ import { RichTextContent } from '@herca/r-kit/clients';
 | `fullscreenLabels` | `{ enter?: string; exit?: string }` | Teks tombol. Bawaan: `Layar penuh` / `Keluar layar penuh` |
 
 Sandbox tidak memuat `allow-same-origin`: script konten tetap jalan, tapi
-tidak bisa membaca cookie, storage, atau DOM halaman. Karena CSS halaman
-tidak masuk ke iframe, gaya tipografi (mis. `prose`) perlu diberikan lewat
-`baseCss` atau `stylesheets`. Tautan di konten dibuka di tab baru.
+tidak bisa membaca cookie, storage, atau DOM halaman. CSS halaman tidak
+masuk ke iframe, jadi gaya lain di luar gaya editor (mis. `prose`) perlu
+diberikan lewat `baseCss` atau `stylesheets`. Tautan di konten dibuka di
+tab baru.
+
+`richTextContentCss` juga diekspor sebagai string, untuk tempat lain yang
+butuh tampilan isi yang sama dengan editor. Gaya isi editor bersumber dari
+`src/css/text-editor-content.css`; setelah mengubahnya jalankan
+`npm run build:rich-text-css` (otomatis saat `npm run build`).
 
 Video YouTube (`<iframe src="https://www.youtube.com/embed/...">`, termasuk
 `youtube-nocookie.com`) tidak bisa diputar di dalam sandbox, jadi

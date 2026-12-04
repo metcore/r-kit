@@ -29,12 +29,18 @@ const richTextContentDemo = `<style>body{background:#fee2e2}</style>
 const richTextContentExample = dedent`
   import { RichTextContent } from '@herca/r-kit/clients';
 
+  // bawaan: isi tampil sama dengan di TextEditor
   <RichTextContent
     title="Tentang Kami"
     html={data.content}
-    className="prose"
-    stylesheets={['/build/content.css']}
     onHeightChange={(h) => setTinggi(h)}
+  />
+
+  // konten dengan CSS sendiri: CSS editor tidak dipakai (editorCss="auto"),
+  // kecuali dipaksa dengan editorCss
+  <RichTextContent
+    html={data.content}
+    stylesheets={['/build/content.css']}
   />
 
   // tombol layar penuh di pojok kanan atas, muncul saat di-hover

@@ -3,6 +3,15 @@ import { createPortal } from 'react-dom';
 import { Button } from '../button';
 import { Icon } from '../icons';
 import { lockBodyScroll, unlockBodyScroll } from '../modal/scroll-lock';
+import { RICH_TEXT_CONTENT_CSS } from './helpers/rich-text-content-css.generated';
+import { addTrailingBreaks } from './helpers/trailing-breaks';
+
+/**
+ * CSS isi TextEditor yang sudah jadi (tanpa Tailwind), dengan awalan
+ * `:where(body)`. Dipakai RichTextContent di iframe; bisa dipakai juga di
+ * tempat lain yang butuh tampilan isi yang sama dengan editor.
+ */
+export const richTextContentCss = RICH_TEXT_CONTENT_CSS;
 
 export interface RichTextContentProps {
   /** HTML konten (boleh satu halaman penuh: `<style>`, `<link>`, `<script>`). */
@@ -17,6 +26,18 @@ export interface RichTextContentProps {
    * harus diberikan lewat sini atau `stylesheets`.
    */
   baseCss?: string;
+  /**
+   * Menyuntikkan CSS isi TextEditor (`richTextContentCss`) ke iframe, supaya
+   * tampilan isi sama dengan di editor, termasuk font, ukuran, dan warna teks
+   * yang diambil dari halaman tempat komponen ini dipasang.
+   * - `'auto'` (bawaan): hanya bila konten tidak membawa `<style>`/
+   *   `<link rel="stylesheet">` sendiri dan `stylesheets` kosong.
+   * - `true`: selalu. `false`: tidak pernah (perilaku sebelum ada opsi ini).
+   *
+   * Semua aturannya ber-specificity rendah dan dipasang sebelum
+   * `stylesheets` dan `baseCss`, jadi keduanya tetap bisa menimpa.
+   */
+  editorCss?: boolean | 'auto';
   /** URL stylesheet yang dipasang di `<head>` iframe sebelum konten. */
   stylesheets?: string[];
   /** Kelas untuk pembungkus iframe. */
@@ -119,6 +140,69 @@ var t=e.target;if(!t||t.tagName!=='IMG')return;e.preventDefault();
 parent.postMessage({type:${JSON.stringify(IMAGE_CLICK_TYPE)},src:t.currentSrc||t.src},'*');
 },true);</script>`;
 
+// Konten yang membawa CSS sendiri ditampilkan apa adanya pada mode 'auto'
+const OWN_STYLES = /<style\b|<link\b[^>]*\bstylesheet\b/i;
+
+interface HostTypography {
+  fontFamily: string;
+  fontSize: string;
+  lineHeight: string;
+  color: string;
+}
+
+// Gaya teks halaman host yang diwarisi TextEditor; di iframe tidak ikut
+// turun, jadi disalin. `<` di-escape supaya tidak bisa menutup <style>.
+const hostTypographyCss = (t: HostTypography) =>
+  (
+    `:where(html){font-family:${t.fontFamily};font-size:${t.fontSize};` +
+    `line-height:${t.lineHeight};color:${t.color}}`
+  ).replace(/</g, '\\3c ');
+
+const GENERIC_FAMILIES = new Set([
+  'serif',
+  'sans-serif',
+  'monospace',
+  'cursive',
+  'fantasy',
+  'system-ui',
+  'ui-sans-serif',
+  'ui-serif',
+  'ui-monospace',
+  'ui-rounded',
+  'math',
+  'emoji',
+]);
+
+// Font host sering hanya dimuat di halaman host (mis. next/font:
+// "metropolis, 'metropolis Fallback'" tanpa family generik). Di iframe
+// font itu tidak ada, dan tanpa family generik browser jatuh ke serif.
+const withGenericFallback = (fontFamily: string) => {
+  const hasGeneric = fontFamily
+    .split(',')
+    .some((f) => GENERIC_FAMILIES.has(f.trim().toLowerCase()));
+  return hasGeneric
+    ? fontFamily
+    : `${fontFamily}, ui-sans-serif, system-ui, sans-serif`;
+};
+
+const readHostTypography = (el: HTMLElement): HostTypography => {
+  const style = getComputedStyle(el);
+  // line-height terhitung selalu px; ubah ke rasio supaya elemen dengan
+  // font lebih kecil (code, dll.) tetap mengikutinya seperti di editor
+  const lineHeightPx = parseFloat(style.lineHeight);
+  const fontSizePx = parseFloat(style.fontSize);
+  const lineHeight =
+    Number.isFinite(lineHeightPx) && fontSizePx > 0
+      ? String(Math.round((lineHeightPx / fontSizePx) * 1000) / 1000)
+      : style.lineHeight;
+  return {
+    fontFamily: withGenericFallback(style.fontFamily),
+    fontSize: style.fontSize,
+    lineHeight,
+    color: style.color,
+  };
+};
+
 const isHttpUrl = (value: string) => {
   try {
     const { protocol } = new URL(value);
@@ -152,10 +236,16 @@ const buildDocument = ({
   imageClick,
   baseHref,
   youtube,
+  editorCss,
 }: Pick<
   RichTextContentProps,
   'html' | 'className' | 'baseCss' | 'stylesheets' | 'baseHref'
-> & { imageClick: boolean; youtube: boolean }) => {
+> & {
+  imageClick: boolean;
+  youtube: boolean;
+  /** CSS isi editor + tipografi host, atau null bila tidak dipakai. */
+  editorCss: string | null;
+}) => {
   const links = (stylesheets ?? [])
     .map((href) => `<link rel="stylesheet" href="${escapeAttr(href)}">`)
     .join('');
@@ -177,6 +267,9 @@ const buildDocument = ({
     // html/body transparan dan tanpa margin bawaan, supaya menyatu dengan host
     '<style>html,body{margin:0;background:transparent}</style>' +
     (imageClick ? '<style>img{cursor:pointer}</style>' : '') +
+    (editorCss !== null
+      ? `<style>${editorCss.replace(/<\/style/gi, '<\\/style')}</style>`
+      : '') +
     links +
     base +
     `</head><body${bodyClass}>${html}${HEIGHT_REPORTER}` +
@@ -335,9 +428,15 @@ export function RichTextContent({
   fullscreen = false,
   onFullscreenChange,
   fullscreenLabels,
+  editorCss = 'auto',
 }: RichTextContentProps) {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
+  // Dibaca sekali tepat sebelum iframe dibuat, supaya srcdoc tidak berubah
+  // lagi sesudahnya
+  const [hostTypography, setHostTypography] = useState<HostTypography | null>(
+    null
+  );
   const [height, setHeight] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [fullscreenHeight, setFullscreenHeight] = useState(0);
@@ -353,8 +452,14 @@ export function RichTextContent({
   const imageClick = onImageClick !== undefined;
 
   const stylesheetsKey = (stylesheets ?? []).join('\n');
+  const useEditorCss =
+    editorCss === true ||
+    (editorCss === 'auto' && stylesheetsKey === '' && !OWN_STYLES.test(html));
+
   const { srcDoc, videos } = useMemo(() => {
-    const extracted = extractYoutube(html);
+    const extracted = extractYoutube(
+      useEditorCss ? addTrailingBreaks(html) : html
+    );
     return {
       videos: extracted.videos,
       srcDoc: buildDocument({
@@ -365,21 +470,38 @@ export function RichTextContent({
         imageClick,
         baseHref,
         youtube: extracted.videos.length > 0,
+        editorCss: useEditorCss
+          ? RICH_TEXT_CONTENT_CSS +
+            (hostTypography !== null ? hostTypographyCss(hostTypography) : '')
+          : null,
       }),
     };
-  }, [html, className, baseCss, stylesheetsKey, imageClick, baseHref]);
+  }, [
+    html,
+    className,
+    baseCss,
+    stylesheetsKey,
+    imageClick,
+    baseHref,
+    useEditorCss,
+    hostTypography,
+  ]);
 
   useEffect(() => {
     const el = wrapperRef.current;
     if (visible || el === null) return;
-    if (typeof IntersectionObserver === 'undefined') {
+    const show = () => {
+      setHostTypography(readHostTypography(el));
       setVisible(true);
+    };
+    if (typeof IntersectionObserver === 'undefined') {
+      show();
       return;
     }
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries.some((e) => e.isIntersecting)) {
-          setVisible(true);
+          show();
           observer.disconnect();
         }
       },
