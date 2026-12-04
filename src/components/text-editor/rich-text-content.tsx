@@ -50,6 +50,67 @@ export interface RichTextContentProps {
 const SANDBOX = 'allow-scripts allow-popups allow-popups-to-escape-sandbox';
 const MESSAGE_TYPE = 'r-kit:rich-text-content:height';
 const IMAGE_CLICK_TYPE = 'r-kit:rich-text-content:image-click';
+const YOUTUBE_RECTS_TYPE = 'r-kit:rich-text-content:youtube-rects';
+const YOUTUBE_ATTR = 'data-rtc-youtube';
+const YOUTUBE_ALLOW =
+  'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+const YOUTUBE_HOSTS = new Set([
+  'www.youtube.com',
+  'youtube.com',
+  'm.youtube.com',
+  'www.youtube-nocookie.com',
+  'youtube-nocookie.com',
+]);
+
+// URL embed YouTube yang aman dimuat di halaman host: https, host YouTube,
+// path /embed/<id>. Selain itu null.
+const toYoutubeEmbed = (raw: string): string | null => {
+  try {
+    const url = new URL(raw.replace(/&amp;/gi, '&'));
+    if (url.protocol !== 'https:' || !YOUTUBE_HOSTS.has(url.hostname)) {
+      return null;
+    }
+    if (!/^\/embed\/[\w-]{6,20}$/.test(url.pathname)) return null;
+    return url.toString();
+  } catch {
+    return null;
+  }
+};
+
+const IFRAME_TAG = /<iframe\b[^>]*>/gi;
+const SRC_ATTR = /\ssrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/i;
+
+/**
+ * Iframe YouTube di dalam sandbox mewarisi sandbox-nya (tanpa
+ * `allow-same-origin`), jadi player-nya hitam. Atribut `src`-nya dilepas
+ * (iframe tetap ada sebagai penanda posisi dengan gaya yang sama), lalu
+ * player asli dipasang host di atas posisinya.
+ */
+const extractYoutube = (html: string) => {
+  const videos: string[] = [];
+  const out = html.replace(IFRAME_TAG, (tag) => {
+    const match = SRC_ATTR.exec(tag);
+    if (match === null) return tag;
+    const embed = toYoutubeEmbed(match[1] ?? match[2] ?? match[3] ?? '');
+    if (embed === null) return tag;
+    videos.push(embed);
+    return tag.replace(match[0], ` ${YOUTUBE_ATTR}="${videos.length - 1}"`);
+  });
+  return { html: out, videos };
+};
+
+// Lapor posisi penanda YouTube (relatif viewport iframe) tiap layout atau
+// scroll berubah
+const YOUTUBE_RECTS_REPORTER = `<script>(function(){
+var els=document.querySelectorAll('iframe[${YOUTUBE_ATTR}]');if(!els.length)return;
+var last='';function send(){var r=[];for(var i=0;i<els.length;i++){var b=els[i].getBoundingClientRect();
+r.push([+els[i].getAttribute('${YOUTUBE_ATTR}'),b.left,b.top,b.width,b.height]);}
+var s=JSON.stringify(r);if(s===last)return;last=s;parent.postMessage({type:${JSON.stringify(YOUTUBE_RECTS_TYPE)},rects:r},'*');}
+addEventListener('load',send);addEventListener('resize',send);addEventListener('scroll',send,true);
+document.addEventListener('load',send,true);
+if(window.ResizeObserver){var ro=new ResizeObserver(send);ro.observe(document.documentElement);
+for(var j=0;j<els.length;j++)ro.observe(els[j]);}
+send();})();</script>`;
 
 // Klik gambar diteruskan ke host; capture + preventDefault supaya <a>
 // pembungkus gambar tidak ikut membuka tautan.
@@ -90,10 +151,11 @@ const buildDocument = ({
   stylesheets,
   imageClick,
   baseHref,
+  youtube,
 }: Pick<
   RichTextContentProps,
   'html' | 'className' | 'baseCss' | 'stylesheets' | 'baseHref'
-> & { imageClick: boolean }) => {
+> & { imageClick: boolean; youtube: boolean }) => {
   const links = (stylesheets ?? [])
     .map((href) => `<link rel="stylesheet" href="${escapeAttr(href)}">`)
     .join('');
@@ -119,6 +181,7 @@ const buildDocument = ({
     base +
     `</head><body${bodyClass}>${html}${HEIGHT_REPORTER}` +
     (imageClick ? IMAGE_CLICK_REPORTER : '') +
+    (youtube ? YOUTUBE_RECTS_REPORTER : '') +
     '</body></html>'
   );
 };
@@ -134,10 +197,14 @@ const buildDocument = ({
  *   menerima pesan dari iframe miliknya sendiri.
  * - Iframe baru dibuat saat pembungkusnya masuk viewport.
  * - Tautan dibuka di tab baru (`<base target="_blank">`).
+ * - Video YouTube diputar oleh iframe YouTube di halaman host yang
+ *   ditumpuk di atas posisinya (lihat `extractYoutube`).
  */
 interface ContentFrameProps {
   title: string;
   srcDoc: string;
+  /** URL embed YouTube, urut sesuai indeks penanda di konten. */
+  videos: string[];
   height?: number | string;
   onHeight: (height: number) => void;
   onImageClickRef: React.RefObject<((src: string) => void) | undefined>;
@@ -146,9 +213,12 @@ interface ContentFrameProps {
 
 // Iframe + penerima pesan tinggi/klik gambar; hanya menerima pesan dari
 // iframe miliknya sendiri.
+type YoutubeRect = [index: number, x: number, y: number, w: number, h: number];
+
 function ContentFrame({
   title,
   srcDoc,
+  videos,
   height,
   onHeight,
   onImageClickRef,
@@ -157,6 +227,10 @@ function ContentFrame({
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const onHeightRef = useRef(onHeight);
   onHeightRef.current = onHeight;
+  const [youtubeRects, setYoutubeRects] = useState<YoutubeRect[]>([]);
+  const videoCount = videos.length;
+
+  useEffect(() => setYoutubeRects([]), [srcDoc]);
 
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
@@ -166,6 +240,7 @@ function ContentFrame({
         type?: unknown;
         height?: unknown;
         src?: unknown;
+        rects?: unknown;
       } | null;
       if (data?.type === MESSAGE_TYPE && typeof data.height === 'number') {
         onHeightRef.current(data.height);
@@ -175,13 +250,29 @@ function ContentFrame({
         isHttpUrl(data.src)
       ) {
         onImageClickRef.current?.(data.src);
+      } else if (
+        data?.type === YOUTUBE_RECTS_TYPE &&
+        Array.isArray(data.rects)
+      ) {
+        // hanya indeks yang dikenal host; URL-nya tetap dari host
+        setYoutubeRects(
+          data.rects.filter(
+            (r): r is YoutubeRect =>
+              Array.isArray(r) &&
+              r.length === 5 &&
+              r.every((n) => typeof n === 'number' && Number.isFinite(n)) &&
+              Number.isInteger(r[0]) &&
+              r[0] >= 0 &&
+              r[0] < videoCount
+          )
+        );
       }
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [onImageClickRef]);
+  }, [onImageClickRef, videoCount]);
 
-  return (
+  const iframe = (
     <iframe
       ref={iframeRef}
       title={title}
@@ -190,13 +281,44 @@ function ContentFrame({
       style={{
         display: 'block',
         width: '100%',
-        height,
+        height: videoCount > 0 ? '100%' : height,
         border: 0,
         background: 'transparent',
         colorScheme: 'normal',
         ...style,
       }}
     />
+  );
+
+  if (videoCount === 0) return iframe;
+
+  // Pembungkus memotong player yang keluar dari area iframe (mis. saat
+  // konten di layar penuh digulir)
+  return (
+    <div style={{ position: 'relative', height, overflow: 'hidden' }}>
+      {iframe}
+      {youtubeRects.map(([index, x, y, w, h]) =>
+        w > 0 && h > 0 ? (
+          <iframe
+            key={`${index}:${videos[index]}`}
+            title={`${title} – YouTube ${index + 1}`}
+            src={videos[index]}
+            allow={YOUTUBE_ALLOW}
+            allowFullScreen
+            referrerPolicy="strict-origin-when-cross-origin"
+            style={{
+              position: 'absolute',
+              left: x,
+              top: y,
+              width: w,
+              height: h,
+              border: 0,
+              borderRadius: 8,
+            }}
+          />
+        ) : null
+      )}
+    </div>
   );
 }
 
@@ -218,6 +340,7 @@ export function RichTextContent({
   const [visible, setVisible] = useState(false);
   const [height, setHeight] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [fullscreenHeight, setFullscreenHeight] = useState(0);
   // Button r-kit tidak menerima `ref`, jadi tombol dicari lewat pembungkusnya
   const dialogRef = useRef<HTMLDivElement>(null);
 
@@ -230,18 +353,21 @@ export function RichTextContent({
   const imageClick = onImageClick !== undefined;
 
   const stylesheetsKey = (stylesheets ?? []).join('\n');
-  const srcDoc = useMemo(
-    () =>
-      buildDocument({
-        html,
+  const { srcDoc, videos } = useMemo(() => {
+    const extracted = extractYoutube(html);
+    return {
+      videos: extracted.videos,
+      srcDoc: buildDocument({
+        html: extracted.html,
         className,
         baseCss,
         stylesheets: stylesheetsKey === '' ? [] : stylesheetsKey.split('\n'),
         imageClick,
         baseHref,
+        youtube: extracted.videos.length > 0,
       }),
-    [html, className, baseCss, stylesheetsKey, imageClick, baseHref]
-  );
+    };
+  }, [html, className, baseCss, stylesheetsKey, imageClick, baseHref]);
 
   useEffect(() => {
     const el = wrapperRef.current;
@@ -306,6 +432,7 @@ export function RichTextContent({
         <ContentFrame
           title={title}
           srcDoc={srcDoc}
+          videos={videos}
           height={height}
           onHeight={(h) => {
             setHeight(h);
@@ -363,16 +490,18 @@ export function RichTextContent({
                 </Button>
               </div>
               {/*
-               * Iframe mengisi modal dan menggulir sendiri, tanpa ukur
-               * tinggi: iframe sandbox (cross-origin) setinggi 0 tidak
-               * dirender Chrome, jadi pengukurnya tidak pernah jalan.
+               * Iframe setinggi isinya, minimal setinggi modal (iframe
+               * sandbox setinggi 0 tidak dirender Chrome, jadi pengukurnya
+               * tidak jalan), dan yang menggulir pembungkusnya: scroll di
+               * atas player YouTube ikut menggulir konten.
                */}
-              <div className="min-h-0 flex-1 px-5 py-4">
+              <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
                 <ContentFrame
                   title={title}
                   srcDoc={srcDoc}
-                  height="100%"
-                  onHeight={() => undefined}
+                  videos={videos}
+                  height={`max(${fullscreenHeight}px, 100%)`}
+                  onHeight={setFullscreenHeight}
                   onImageClickRef={onImageClickRef}
                 />
               </div>

@@ -187,8 +187,13 @@ tidak bisa membaca cookie, storage, atau DOM halaman. Karena CSS halaman
 tidak masuk ke iframe, gaya tipografi (mis. `prose`) perlu diberikan lewat
 `baseCss` atau `stylesheets`. Tautan di konten dibuka di tab baru.
 
+Video YouTube (`<iframe src="https://www.youtube.com/embed/...">`, termasuk
+`youtube-nocookie.com`) tidak bisa diputar di dalam sandbox, jadi
+RichTextContent memasang player YouTube di halaman host, tepat di atas
+posisi video di konten. Iframe lain tetap di dalam sandbox.
+
 Dengan `fullscreen`, konten bisa dibuka sebagai modal selebar layar di atas
-header dan sidebar. Di modal, konten menggulir di dalam iframe-nya sendiri.
+header dan sidebar. Di modal, konten menggulir di dalam modal.
 Tutup lewat tombol yang sama, klik latar, atau `Esc`.
 
 ```tsx
