@@ -13,6 +13,8 @@ interface ModalPreviewProps {
   onClose: () => void;
   src: string;
   name: string;
+  /** Nama file saat diunduh dan yang dikirim ke `onDownload`. Bawaan: `name`. */
+  downloadName?: string;
   type: string;
   iframeProps?: React.IframeHTMLAttributes<HTMLIFrameElement>;
   audioProps?: React.AudioHTMLAttributes<HTMLAudioElement>;
@@ -30,6 +32,7 @@ const ModalPreviewAttachment = ({
   open,
   src,
   name,
+  downloadName,
   type,
   iframeProps,
   audioProps,
@@ -91,6 +94,8 @@ const ModalPreviewAttachment = ({
     setIsDragging(false);
   };
 
+  const fileNameForDownload = downloadName ?? name;
+
   const handleDownload = async () => {
     try {
       const response = await fetch(src);
@@ -100,7 +105,7 @@ const ModalPreviewAttachment = ({
 
       const link = document.createElement('a');
       link.href = blobUrl;
-      link.download = name || 'download';
+      link.download = fileNameForDownload || 'download';
       document.body.appendChild(link);
       link.click();
 
@@ -187,7 +192,7 @@ const ModalPreviewAttachment = ({
             <ZoomController
               onDownload={
                 onDownload
-                  ? () => onDownload?.({ src, name })
+                  ? () => onDownload?.({ src, name: fileNameForDownload })
                   : () => handleDownload()
               }
               onZoomIn={handleZoomIn}

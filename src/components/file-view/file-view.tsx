@@ -11,6 +11,7 @@ import { formatFileSize } from '../../lib/utils';
 import { Icon } from '../icons';
 import { Text } from '../text';
 import { ModalPreviewAttachment } from '../input-file';
+import { getExtension, getPreviewNames } from './helpers';
 import {
   fileViewFooterVariants,
   fileViewVariants,
@@ -125,11 +126,6 @@ interface DataUrlInfo {
   mime: string;
   isBase64: boolean;
   byteLength?: number;
-}
-
-function getExtension(name: string): string {
-  const dotIndex = name.lastIndexOf('.');
-  return dotIndex === -1 ? '' : name.slice(dotIndex + 1).toLowerCase();
 }
 
 function inferKind(name: string): FileKind {
@@ -312,6 +308,9 @@ export const FileView: FC<FileViewProps> = ({
     }
   };
   const displayName = name != null ? name : fileName;
+  // Tipe, label tombol, dan onExpand tetap memakai `fileName`; yang
+  // mengikuti `name` hanya judul modal dan nama file unduhan
+  const previewNames = getPreviewNames(fileName, name);
 
   const interactive = !isCorrupt;
 
@@ -421,7 +420,8 @@ export const FileView: FC<FileViewProps> = ({
           open={preview}
           onClose={closePreview}
           src={resolvedUrl}
-          name={fileName}
+          name={previewNames.title}
+          downloadName={previewNames.downloadName}
           type={String(mimeType)}
           hideDownloadButton={hideDownloadButton}
           onDownload={onDownload}

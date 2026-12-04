@@ -60,7 +60,7 @@ Cocok untuk daftar berkas yang padat.
 | Prop | Tipe | Bawaan | Keterangan |
 | --- | --- | --- | --- |
 | `src` | `string \| File` | — | Alamat berkas atau objek `File` |
-| `name` | `string` | — | Nama tampilan, menimpa nama dari `src` |
+| `name` | `string` | — | Nama tampilan di kartu dan judul modal pratinjau, menimpa nama dari `src`. Nama file unduhan memakai `name` ini; ekstensi dari `src` ditambahkan kalau `name` tidak memilikinya. Jenis berkas tetap dibaca dari `src` |
 | `size` | `number` | — | Ukuran dalam byte. Tanpa `size` (dan ukurannya tidak bisa dibaca dari sumbernya), baris ukuran tidak ditampilkan |
 | `kind` | `FileKind` | — | Memaksa jenis berkas |
 | `variant` | `large \| small` | `large` | Kerapatan kartu |
