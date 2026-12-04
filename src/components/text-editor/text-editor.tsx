@@ -39,7 +39,6 @@ import { PreserveAttributes } from './extension/preserve-attributes';
 import TableNode from './extension/table-node';
 import YoutubeNode from './extension/youtube-node';
 import formatHtml from './helpers/format-html';
-import handleResizeTable from './helpers/handle-resize-table';
 import { wrapLooseStyles } from './helpers/html-block-content';
 import AdvanceGroup from './partials/advance-group';
 import AlignmentGroup from './partials/alignment-group';
@@ -364,7 +363,6 @@ const TextEditor = forwardRef<TextEditorRef, TextEditorProps>(
         },
       },
       onUpdate: ({ editor }) => {
-        handleResizeTable(editor);
         setHtmlValue(editor.getHTML());
 
         if (!isHtmlMode) {
@@ -394,7 +392,6 @@ const TextEditor = forwardRef<TextEditorRef, TextEditorProps>(
       editor?.commands.setContent(wrapLooseStyles(htmlValue));
 
       requestAnimationFrame(() => {
-        handleResizeTable(editor);
         setHtmlValue(editor?.getHTML());
       });
 
