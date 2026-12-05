@@ -1,12 +1,16 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { cn } from '../../lib/utils';
 import { lockBodyScroll, unlockBodyScroll } from './scroll-lock';
 import { Button } from '../button';
 import { Icon } from '../icons';
 import { Text } from '../text';
-import { getIconName } from '../input-file/helpers';
 import { ButtonIcon } from '../button-icon/button-icon';
+import { getIconName } from '../input-file/helpers';
+
+const MIN_ZOOM = 0.5;
+const MAX_ZOOM = 5;
+const ZOOM_STEP = 0.5;
 
 // pake open dan visible biar bisa mainin transisi smooth
 interface ModalPreviewProps {
@@ -44,7 +48,17 @@ const ModalPreviewAttachment = ({
   const [zoom, setZoom] = useState(1);
   const [isDragging, setIsDragging] = useState(false);
   const [position, setPosition] = useState({ x: 0, y: 0 });
-  const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
+  const rootRef = useRef<HTMLDivElement>(null);
+  const imageRef = useRef<HTMLImageElement>(null);
+  const dragRef = useRef<{
+    pointerX: number;
+    pointerY: number;
+    x: number;
+    y: number;
+  } | null>(null);
+  // nilai terbaru untuk listener wheel native (dipasang sekali per buka)
+  const viewRef = useRef({ zoom, position });
+  viewRef.current = { zoom, position };
 
   const isImage = type?.startsWith('image/');
   const isMp3 = type?.startsWith('audio/');
@@ -53,45 +67,49 @@ const ModalPreviewAttachment = ({
 
   const iconName = getIconName({ fileType: type });
 
-  const MIN_ZOOM = 0.5;
-  const MAX_ZOOM = 5;
-  const ZOOM_STEP = 0.5;
+  // Geser gambar dengan menahan klik. Pointer capture menjaga drag tetap
+  // jalan walau kursor keluar dari gambar, dan pointerup tidak jatuh ke
+  // overlay sebagai klik penutup.
+  const handlePointerDown = (e: React.PointerEvent<HTMLImageElement>) => {
+    if (e.button !== 0 || zoom <= 1) return;
+    e.preventDefault();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    dragRef.current = {
+      pointerX: e.clientX,
+      pointerY: e.clientY,
+      x: position.x,
+      y: position.y,
+    };
+    setIsDragging(true);
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLImageElement>) => {
+    const drag = dragRef.current;
+    if (drag == null) return;
+    setPosition({
+      x: drag.x + e.clientX - drag.pointerX,
+      y: drag.y + e.clientY - drag.pointerY,
+    });
+  };
+
+  const handlePointerUp = (e: React.PointerEvent<HTMLImageElement>) => {
+    if (dragRef.current == null) return;
+    dragRef.current = null;
+    setIsDragging(false);
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
+  };
 
   const handleZoomIn = () => {
     setZoom((prev) => Math.min(prev + ZOOM_STEP, MAX_ZOOM));
   };
 
   const handleZoomOut = () => {
-    setZoom((prev) => {
-      const newZoom = Math.max(prev - ZOOM_STEP, MIN_ZOOM);
-      if (newZoom <= 1) {
-        setPosition({ x: 0, y: 0 });
-      }
-      return newZoom;
-    });
-  };
-
-  const handleMouseDown = (e: React.MouseEvent) => {
-    if (zoom > 1) {
-      setIsDragging(true);
-      setDragStart({
-        x: e.clientX - position.x,
-        y: e.clientY - position.y,
-      });
-    }
-  };
-
-  const handleMouseMove = (e: React.MouseEvent) => {
-    if (isDragging && zoom > 1) {
-      setPosition({
-        x: e.clientX - dragStart.x,
-        y: e.clientY - dragStart.y,
-      });
-    }
-  };
-
-  const handleMouseUp = () => {
-    setIsDragging(false);
+    const next = Math.max(zoom - ZOOM_STEP, MIN_ZOOM);
+    setZoom(next);
+    // di ukuran asli atau lebih kecil gambar kembali ke tengah
+    if (next <= 1) setPosition({ x: 0, y: 0 });
   };
 
   const fileNameForDownload = downloadName ?? name;
@@ -122,12 +140,53 @@ const ModalPreviewAttachment = ({
     setMounted(true);
   }, []);
 
+  // Zoom pakai scroll, berpusat di titik kursor. Listener native karena
+  // onWheel React pasif sehingga tidak bisa preventDefault.
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!open.isOpen || !isImage || root == null) return;
+
+    const handleWheel = (e: WheelEvent) => {
+      const image = imageRef.current;
+      if (image == null) return;
+      e.preventDefault();
+
+      const { zoom: current, position: pos } = viewRef.current;
+      const next = Math.min(
+        MAX_ZOOM,
+        Math.max(MIN_ZOOM, current * Math.exp(-e.deltaY * 0.0015))
+      );
+      if (next === current) return;
+
+      if (next <= 1) {
+        setZoom(next);
+        setPosition({ x: 0, y: 0 });
+        return;
+      }
+
+      // titik gambar di bawah kursor harus tetap di bawah kursor
+      const rect = image.getBoundingClientRect();
+      const dx = e.clientX - (rect.left + rect.width / 2);
+      const dy = e.clientY - (rect.top + rect.height / 2);
+      const ratio = 1 - next / current;
+      setZoom(next);
+      setPosition({ x: pos.x + dx * ratio, y: pos.y + dy * ratio });
+    };
+
+    root.addEventListener('wheel', handleWheel, { passive: false });
+    return () => root.removeEventListener('wheel', handleWheel);
+    // `mounted` wajib ikut: consumer yang me-mount modal ini hanya saat
+    // terbuka (InputFile) membuat render pertama mengembalikan null, jadi
+    // rootRef baru terisi setelah `mounted` berubah.
+  }, [open.isOpen, isImage, mounted]);
+
   // Reset zoom and position when modal closes
   useEffect(() => {
     if (open.isOpen === false) {
       setZoom(1);
       setPosition({ x: 0, y: 0 });
       setIsDragging(false);
+      dragRef.current = null;
     }
   }, [open.isOpen]);
 
@@ -143,7 +202,7 @@ const ModalPreviewAttachment = ({
   if (mounted === false || open.isOpen === false) return null;
 
   return createPortal(
-    <div className={cn('fixed inset-0 z-1000')}>
+    <div ref={rootRef} className={cn('fixed inset-0 z-1000')}>
       {/* overlay */}
       <div
         className={cn(
@@ -156,7 +215,10 @@ const ModalPreviewAttachment = ({
 
       <div
         className={cn(
-          'relative z-20 container mx-auto flex h-full flex-col items-center gap-6 px-4 py-10 transition-all',
+          // pointer-events-none: area kosong di sekitar konten meneruskan
+          // klik ke overlay di bawahnya, jadi klik di luar gambar menutup
+          // modal. Elemen interaktif menyalakan pointer-events-nya sendiri.
+          'pointer-events-none relative z-20 container mx-auto flex h-full flex-col items-center gap-6 px-4 py-10 transition-all',
           open.isVisible
             ? 'translate-y-0 opacity-100'
             : '-translate-y-10 opacity-0'
@@ -164,12 +226,13 @@ const ModalPreviewAttachment = ({
       >
         {/* Header */}
         {/* nama panjang turun baris; di layar sempit tombol aksi pindah
-            ke baris bawah, bukan terdorong keluar layar */}
-        <div className="flex w-full flex-wrap items-center justify-between gap-3">
+            ke baris bawah, bukan terdorong keluar layar. z-10 supaya gambar
+            yang di-zoom tidak menutupi tombol tutup/zoom/download */}
+        <div className="relative z-10 flex w-full flex-wrap items-center justify-between gap-3">
           <div className="flex min-w-0 flex-1 basis-60 items-center gap-3">
             <button
               onClick={onClose}
-              className="shrink-0 cursor-pointer"
+              className="pointer-events-auto shrink-0 cursor-pointer"
               type="button"
             >
               <Icon name="times" color="white" />
@@ -193,12 +256,10 @@ const ModalPreviewAttachment = ({
               onDownload={
                 onDownload
                   ? () => onDownload?.({ src, name: fileNameForDownload })
-                  : () => handleDownload()
+                  : () => void handleDownload()
               }
               onZoomIn={handleZoomIn}
               onZoomOut={handleZoomOut}
-              maxZoom={MAX_ZOOM}
-              minZoom={MIN_ZOOM}
               zoom={zoom}
               hideDownloadButton={hideDownloadButton}
             />
@@ -207,47 +268,47 @@ const ModalPreviewAttachment = ({
 
         {isImage && (
           <>
-            {/* Image Container */}
-            <div
-              className="scrollbar-hide relative flex size-full justify-center overflow-auto rounded-xl"
-              onMouseDown={handleMouseDown}
-              onMouseMove={handleMouseMove}
-              onMouseUp={handleMouseUp}
-              onMouseLeave={handleMouseUp}
-              style={{
-                cursor:
-                  zoom > 1 ? (isDragging ? 'grabbing' : 'grab') : 'default',
-              }}
-            >
+            {/* Image Container — selebar gambarnya sendiri (max-*), bukan
+                box penuh, supaya sisa area kosong tetap bisa diklik untuk
+                menutup. */}
+            <div className="flex min-h-0 w-full flex-1 items-center justify-center">
               <img
+                ref={imageRef}
                 src={src}
                 alt={name}
                 draggable={false}
-                className="h-full rounded-xl object-contain select-none"
+                onPointerDown={handlePointerDown}
+                onPointerMove={handlePointerMove}
+                onPointerUp={handlePointerUp}
+                onPointerCancel={handlePointerUp}
+                className="pointer-events-auto max-h-full max-w-full touch-none rounded-xl object-contain select-none"
                 style={{
-                  transform: `scale(${zoom}) translate(${position.x / zoom}px, ${position.y / zoom}px)`,
-                  transformOrigin: 'top left',
-                  transition: isDragging ? 'none' : 'transform 0.2s ease-out',
+                  transform: `translate(${position.x}px, ${position.y}px) scale(${zoom})`,
+                  transformOrigin: 'center',
+                  transition: isDragging ? 'none' : 'transform 0.12s ease-out',
+                  cursor:
+                    zoom > 1 ? (isDragging ? 'grabbing' : 'grab') : 'default',
                 }}
               />
             </div>
 
-            {/* Helper text when zoomed */}
-            {zoom > 1 && (
-              <div className="absolute bottom-14 left-1/2 -translate-x-1/2 rounded-lg bg-black/60 px-4 py-2 backdrop-blur-sm">
-                <Text
-                  value="Click and drag to pan • Scroll to zoom"
-                  variant="t3"
-                  className="text-white/80!"
-                />
-              </div>
-            )}
+            <div className="pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 rounded-lg bg-black/60 px-4 py-2 backdrop-blur-sm">
+              <Text
+                value={
+                  zoom > 1
+                    ? 'Scroll to zoom • Hold and drag to pan'
+                    : 'Scroll to zoom'
+                }
+                variant="t3"
+                className="whitespace-nowrap text-white/80!"
+              />
+            </div>
           </>
         )}
 
         {/* video player */}
         {isVideo && (
-          <div className="flex size-full overflow-auto">
+          <div className="pointer-events-auto flex size-full overflow-auto">
             <video
               src={src}
               controls
@@ -261,7 +322,7 @@ const ModalPreviewAttachment = ({
         )}
 
         {isPdf && (
-          <div className="flex size-full overflow-auto">
+          <div className="pointer-events-auto flex size-full overflow-auto">
             <iframe
               src={src}
               className={cn('h-full w-full', iframeProps?.className)}
@@ -275,7 +336,10 @@ const ModalPreviewAttachment = ({
             <audio
               src={src}
               controls
-              className={cn('h-full w-full', audioProps?.className)}
+              className={cn(
+                'pointer-events-auto h-full w-full',
+                audioProps?.className
+              )}
               {...audioProps}
             />
           </div>
@@ -291,30 +355,26 @@ const ZoomController = ({
   onZoomIn,
   onZoomOut,
   onDownload,
-  maxZoom,
-  minZoom,
   hideDownloadButton,
 }: {
   zoom: number;
   onZoomIn: () => void;
   onZoomOut: () => void;
   onDownload: () => void;
-  maxZoom: number;
-  minZoom: number;
   hideDownloadButton?: boolean;
 }) => {
   return (
-    <div className="flex shrink-0 items-center gap-2">
+    <div className="pointer-events-auto flex shrink-0 items-center gap-2">
       <ButtonIcon
         icon="search-plus-fill"
         onClick={onZoomIn}
-        disabled={zoom >= maxZoom}
+        disabled={zoom >= MAX_ZOOM}
         type="button"
       />
       <ButtonIcon
         icon="search-minus-fill"
         onClick={onZoomOut}
-        disabled={zoom <= minZoom}
+        disabled={zoom <= MIN_ZOOM}
         type="button"
       />
 

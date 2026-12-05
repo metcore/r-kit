@@ -31,6 +31,11 @@ dan dokumen. Berkas gambar menampilkan pratinjaunya langsung.
 <FileView src="foto-produk.jpg" size={1258291} />
 ```
 
+Di modal pratinjau gambar, zoom bisa lewat scroll (berpusat di posisi
+kursor) atau tombol zoom in/out. Saat diperbesar, tahan klik lalu geser
+untuk memindahkan gambar. Klik di area gelap mana pun di luar gambar
+menutup pratinjau.
+
 ## Varian Kecil
 
 ```tsx
