@@ -79,17 +79,24 @@ Nilai: `center` (bawaan), `top`, `bottom`.
 
 ## Mencegah Penutupan
 
-Untuk proses yang tidak boleh diputus di tengah jalan. `closable={false}`
-menyembunyikan tombol silang, `closeOnOverlayClick={false}` membuat klik di
-area gelap **dan tombol Esc** diabaikan, jadi satu-satunya jalan keluar adalah
-tombol yang kamu sediakan sendiri:
+Klik di area gelap **tidak** menutup modal secara bawaan. Aktifkan dengan
+`closeOnOverlayClick` bila memang diinginkan:
+
+```tsx
+<Modal isOpen={terbuka} onClose={tutup} closeOnOverlayClick>…</Modal>
+```
+
+Untuk proses yang tidak boleh diputus di tengah jalan, `closable={false}`
+menyembunyikan tombol silang dan `closeOnEsc={false}` membuat tombol Esc
+diabaikan, jadi satu-satunya jalan keluar adalah tombol yang kamu sediakan
+sendiri:
 
 ```tsx
 <Modal
   isOpen={terbuka}
   onClose={tutup}
   closable={false}
-  closeOnOverlayClick={false}
+  closeOnEsc={false}
 >
   …
 </Modal>
@@ -106,7 +113,8 @@ tombol yang kamu sediakan sendiri:
 | `description` | `string` | — | Keterangan di bawah judul |
 | `size` | `xs \| sm \| md \| lg \| full` | `md` | Lebar maksimum |
 | `position` | `center \| top \| bottom` | `center` | Posisi di layar |
-| `closeOnOverlayClick` | `boolean` | `true` | Menutup saat area gelap diklik atau Esc ditekan |
+| `closeOnOverlayClick` | `boolean` | `false` | Menutup saat area gelap diklik |
+| `closeOnEsc` | `boolean` | `true` | Menutup saat Esc ditekan |
 | `closable` | `boolean` | `true` | Menampilkan tombol silang |
 
 ## Catatan

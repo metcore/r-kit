@@ -15,7 +15,8 @@ export const Modal: React.FC<ModalProps> = ({
   title,
   description,
   closable = true,
-  closeOnOverlayClick = true,
+  closeOnOverlayClick = false,
+  closeOnEsc = true,
 }) => {
   const [mounted, setMounted] = React.useState<boolean>(false);
   const [isVisible, setIsVisible] = React.useState<boolean>(isOpen);
@@ -72,7 +73,7 @@ export const Modal: React.FC<ModalProps> = ({
       if (e.key === 'Escape') {
         // Komponen di dalam modal (mis. menu Select) yang sudah memakai Esc
         // untuk dirinya sendiri menandai event-nya, jadi modal tidak ikut tutup.
-        if (e.defaultPrevented || !closeOnOverlayClick) return;
+        if (e.defaultPrevented || !closeOnEsc) return;
         onClose?.();
         return;
       }
@@ -111,10 +112,12 @@ export const Modal: React.FC<ModalProps> = ({
 
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [isVisible, onClose, closeOnOverlayClick]);
+  }, [isVisible, onClose, closeOnEsc]);
 
   if (mounted === false || isVisible === false) return null;
 
+  // Opt-in: sebelum perbaikan backdrop, klik area gelap tidak pernah menutup
+  // modal dan consumer menulis `onClose` dengan anggapan itu.
   const handleBackdropClick = () => {
     if (closeOnOverlayClick) onClose?.();
   };

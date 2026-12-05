@@ -30,7 +30,8 @@ type ModalKey =
   | 'full'
   | 'konfirmasi'
   | 'form'
-  | 'takBisaTutup';
+  | 'takBisaTutup'
+  | 'overlay';
 
 const SIZES = ['xs', 'sm', 'md', 'lg', 'full'] as const;
 
@@ -122,13 +123,21 @@ const exampleForm = dedent(`
 
 const exampleNotClosable = dedent(`
   // Untuk proses yang tidak boleh diputus di tengah jalan:
-  // matikan tombol silang, klik di area gelap, dan Esc.
+  // matikan tombol silang dan Esc (klik area gelap sudah mati secara bawaan).
   <Modal
     isOpen={isOpen}
     onClose={close}
     closable={false}
-    closeOnOverlayClick={false}
+    closeOnEsc={false}
   >
+    ...
+  </Modal>
+`);
+
+const exampleOverlay = dedent(`
+  // Klik area gelap tidak menutup modal secara bawaan — aktifkan bila
+  // onClose aman dipanggil dari mana saja.
+  <Modal isOpen={isOpen} onClose={close} closeOnOverlayClick>
     ...
   </Modal>
 `);
@@ -327,7 +336,7 @@ export default function ModalPage() {
               isOpen={open === 'takBisaTutup'}
               onClose={close}
               closable={false}
-              closeOnOverlayClick={false}
+              closeOnEsc={false}
             >
               <ModalHeader>
                 <ModalTitle>Sedang Memproses</ModalTitle>
@@ -340,6 +349,32 @@ export default function ModalPage() {
               </ModalBody>
               <ModalFooter className="justify-end">
                 <Button onClick={close}>Selesai</Button>
+              </ModalFooter>
+            </Modal>
+          </MainSection>
+
+          <MainSection title="Tutup Lewat Area Gelap" code={exampleOverlay}>
+            <Button variant="outline" onClick={() => setOpen('overlay')}>
+              Buka Modal
+            </Button>
+
+            <Modal
+              size="sm"
+              isOpen={open === 'overlay'}
+              onClose={close}
+              closeOnOverlayClick
+            >
+              <ModalHeader>
+                <ModalTitle>Info Singkat</ModalTitle>
+              </ModalHeader>
+              <ModalBody>
+                <Text variant="t1" className="text-gray-800">
+                  Klik di area gelap untuk menutup. Tanpa `closeOnOverlayClick`
+                  klik itu diabaikan.
+                </Text>
+              </ModalBody>
+              <ModalFooter className="justify-end">
+                <Button onClick={close}>Mengerti</Button>
               </ModalFooter>
             </Modal>
           </MainSection>
