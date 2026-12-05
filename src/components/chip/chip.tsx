@@ -44,6 +44,7 @@ export const Chip: React.FC<ChipProps> = ({
   onDismiss: onDismissProp,
   dismissLabel: dismissLabelProp,
   hexColor: hexColorProp,
+  interactive: interactiveProp,
 }) => {
   const context = useContext(ChipContext);
 
@@ -99,10 +100,9 @@ export const Chip: React.FC<ChipProps> = ({
   const isHex = hexColor !== undefined && hexColor !== '';
   const [isHovered, setIsHovered] = useState(false);
 
-  // Tanpa onClick dan tanpa seleksi ChipGroup, chip cuma label: dirender
-  // sebagai <span> tanpa cursor pointer dan efek hover
-  const interactive =
-    onClick !== undefined || (context !== null && value !== undefined);
+  // interactive={false}: chip cuma label, dirender sebagai <span> tanpa
+  // cursor pointer dan efek hover
+  const interactive = interactiveProp !== false;
   const Root = interactive ? 'button' : 'span';
 
   return (

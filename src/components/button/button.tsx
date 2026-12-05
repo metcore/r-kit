@@ -34,6 +34,15 @@ export type ButtonAsAnchorProps = ButtonBaseProps &
 
 export type ButtonProps = ButtonAsButtonProps | ButtonAsAnchorProps;
 
+// Prop gaya milik Button (sudah jadi class); jangan bocor ke elemen DOM
+function stripStyleProps(props: Partial<ButtonBaseProps>) {
+  delete props.variant;
+  delete props.size;
+  delete props.color;
+  delete props.block;
+  delete props.tooltip;
+}
+
 function isAnchorButton(props: ButtonProps): props is ButtonAsAnchorProps {
   return 'href' in props;
 }
@@ -88,6 +97,7 @@ export const Button = (props: ButtonProps) => {
 
   if (isAnchorButton(props)) {
     const { href, disabled, children, ...anchorProps } = props;
+    stripStyleProps(anchorProps);
 
     buttonElement = (
       <BaseButton
@@ -103,6 +113,7 @@ export const Button = (props: ButtonProps) => {
     );
   } else {
     const { asChild = false, children, ...buttonProps } = props;
+    stripStyleProps(buttonProps);
 
     // slot mode
     if (asChild) {

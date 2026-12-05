@@ -11,6 +11,7 @@ import {
 import { Button } from '../../components/button';
 import { Icon } from '../../components/icons';
 import { Input } from '../../components/input';
+import { Select } from '../../components/select';
 import { Text } from '../../components/text';
 import illust from '../../assets/images/data-display.png';
 import GridWrapper from '../components/GridWrapper';
@@ -29,9 +30,16 @@ type ModalKey =
   | 'full'
   | 'konfirmasi'
   | 'form'
-  | 'takBisaTutup';
+  | 'takBisaTutup'
+  | 'overlay';
 
 const SIZES = ['xs', 'sm', 'md', 'lg', 'full'] as const;
+
+const ROLE_OPTIONS = [
+  { label: 'Admin', value: 'admin' },
+  { label: 'Editor', value: 'editor' },
+  { label: 'Viewer', value: 'viewer' },
+];
 
 const exampleBasic = dedent(`
   import {
@@ -102,6 +110,8 @@ const exampleForm = dedent(`
     <ModalBody className="flex flex-col gap-3">
       <Input label="Nama lengkap" placeholder="Herca Pratama" />
       <Input label="Email" placeholder="nama@herca.id" />
+      {/* Esc saat menu terbuka hanya menutup menu, modal tetap */}
+      <Select label="Peran" options={ROLE_OPTIONS} placeholder="Pilih peran" />
     </ModalBody>
 
     <ModalFooter className="justify-end gap-2">
@@ -113,13 +123,21 @@ const exampleForm = dedent(`
 
 const exampleNotClosable = dedent(`
   // Untuk proses yang tidak boleh diputus di tengah jalan:
-  // matikan tombol silang dan klik di area gelap.
+  // matikan tombol silang dan Esc (klik area gelap sudah mati secara bawaan).
   <Modal
     isOpen={isOpen}
     onClose={close}
-    showCloseButton={false}
-    closeOnOverlayClick={false}
+    closable={false}
+    closeOnEsc={false}
   >
+    ...
+  </Modal>
+`);
+
+const exampleOverlay = dedent(`
+  // Klik area gelap tidak menutup modal secara bawaan — aktifkan bila
+  // onClose aman dipanggil dari mana saja.
+  <Modal isOpen={isOpen} onClose={close} closeOnOverlayClick>
     ...
   </Modal>
 `);
@@ -288,6 +306,12 @@ export default function ModalPage() {
               <ModalBody className="flex flex-col gap-3">
                 <Input label="Nama lengkap" placeholder="Herca Pratama" />
                 <Input label="Email" placeholder="nama@herca.id" />
+                <Select
+                  label="Peran"
+                  className="w-full"
+                  options={ROLE_OPTIONS}
+                  placeholder="Pilih peran"
+                />
               </ModalBody>
 
               <ModalFooter className="justify-end gap-2">
@@ -311,20 +335,46 @@ export default function ModalPage() {
               size="sm"
               isOpen={open === 'takBisaTutup'}
               onClose={close}
-              showCloseButton={false}
-              closeOnOverlayClick={false}
+              closable={false}
+              closeOnEsc={false}
             >
               <ModalHeader>
                 <ModalTitle>Sedang Memproses</ModalTitle>
               </ModalHeader>
               <ModalBody>
                 <Text variant="t1" className="text-gray-800">
-                  Tidak ada tombol silang dan klik di area gelap diabaikan.
+                  Tidak ada tombol silang; klik di area gelap dan Esc diabaikan.
                   Satu-satunya jalan keluar adalah tombol di bawah.
                 </Text>
               </ModalBody>
               <ModalFooter className="justify-end">
                 <Button onClick={close}>Selesai</Button>
+              </ModalFooter>
+            </Modal>
+          </MainSection>
+
+          <MainSection title="Tutup Lewat Area Gelap" code={exampleOverlay}>
+            <Button variant="outline" onClick={() => setOpen('overlay')}>
+              Buka Modal
+            </Button>
+
+            <Modal
+              size="sm"
+              isOpen={open === 'overlay'}
+              onClose={close}
+              closeOnOverlayClick
+            >
+              <ModalHeader>
+                <ModalTitle>Info Singkat</ModalTitle>
+              </ModalHeader>
+              <ModalBody>
+                <Text variant="t1" className="text-gray-800">
+                  Klik di area gelap untuk menutup. Tanpa `closeOnOverlayClick`
+                  klik itu diabaikan.
+                </Text>
+              </ModalBody>
+              <ModalFooter className="justify-end">
+                <Button onClick={close}>Mengerti</Button>
               </ModalFooter>
             </Modal>
           </MainSection>

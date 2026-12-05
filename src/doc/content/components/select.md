@@ -154,6 +154,8 @@ mendekati ujung:
 | `color` | `BaseColor` | `primary` | Warna opsi yang disorot dan terpilih |
 | `isSearchable` | `boolean` | `false` | Menampilkan kolom pencarian |
 | `isClearable` | `boolean` | `false` | Menampilkan tombol hapus pilihan |
+| `creatable` | `boolean` | `false` | Menampilkan tombol Create saat pencarian tidak menemukan opsi |
+| `onCreate` | `(search: string) => void` | — | Dipanggil dari tombol Create, atau Enter di kolom cari saat tidak ada opsi. Selama masih ada opsi, Enter memilih opsi yang di-highlight |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Tinggi kontrol, ukuran teks, dan ukuran ikon awalan |
 | `icon` | `IconName` | — | Ikon awalan di kiri kontrol; ukurannya mengikuti `size` |
 | `placeholder` | `string` | — | Teks saat belum ada pilihan |

@@ -192,6 +192,11 @@ export type Plugins = {
    * seluruhnya; begitu juga kalau semua grupnya dimatikan.
    */
   showToolbar?: BaseToolbar | false;
+  /**
+   * `false` menyembunyikan ikon drag di samping blok, mis. untuk catatan
+   * singkat. Bawaan: tampil (selalu tersembunyi saat `disabled`).
+   */
+  dragHandle?: boolean;
   inputFile?: BaseInputFile;
   inputYoutube?: BaseInputYoutube;
   inputHtml?: BaseInputHtml;

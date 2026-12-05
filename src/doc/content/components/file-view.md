@@ -31,6 +31,11 @@ dan dokumen. Berkas gambar menampilkan pratinjaunya langsung.
 <FileView src="foto-produk.jpg" size={1258291} />
 ```
 
+Di modal pratinjau gambar, zoom bisa lewat scroll (berpusat di posisi
+kursor) atau tombol zoom in/out. Saat diperbesar, tahan klik lalu geser
+untuk memindahkan gambar. Klik di area gelap mana pun di luar gambar
+menutup pratinjau.
+
 ## Varian Kecil
 
 ```tsx
@@ -60,7 +65,7 @@ Cocok untuk daftar berkas yang padat.
 | Prop | Tipe | Bawaan | Keterangan |
 | --- | --- | --- | --- |
 | `src` | `string \| File` | — | Alamat berkas atau objek `File` |
-| `name` | `string` | — | Nama tampilan, menimpa nama dari `src` |
+| `name` | `string` | — | Nama tampilan di kartu dan judul modal pratinjau, menimpa nama dari `src`. Nama file unduhan memakai `name` ini; ekstensi dari `src` ditambahkan kalau `name` tidak memilikinya. Jenis berkas tetap dibaca dari `src` |
 | `size` | `number` | — | Ukuran dalam byte. Tanpa `size` (dan ukurannya tidak bisa dibaca dari sumbernya), baris ukuran tidak ditampilkan |
 | `kind` | `FileKind` | — | Memaksa jenis berkas |
 | `variant` | `large \| small` | `large` | Kerapatan kartu |

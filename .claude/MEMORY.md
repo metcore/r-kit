@@ -33,6 +33,8 @@ isi. `metadata.type: project` = fakta/konvensi soal codebase ini.
 - [Spacer toolbar TextEditor](memory/toolbar-spacer-tied-to-toolbar-margin.md) — `-mt-30` mengimbangi `mb-30` toolbar; toolbar disembunyikan tanpa spacer = isi editor naik 120px
 - [DropdownItem asChild dicabut](memory/dropdown-item-aschild-drops-props.md) — cabang `asChild` (1.0.20–1.0.22) memecah consumer (onClick hilang, `*:p-0`, ref); kembali ke perilaku 1.0.19, jangan dihidupkan lagi di rilis patch
 - [Mode InputFile menyaring uploadConfig](memory/input-file-mode-gates-upload-config.md) — InputFile typed membuang uploadConfig kalau mode bukan `uploadFile`; komponen internal pakai InputFileRaw; `accept` dicek di processFiles
+- [Backdrop Modal menelan klik overlay](memory/modal-backdrop-swallows-overlay-click.md) — klik area gelap dulu tidak pernah menutup modal; tombol silang ikut `closable` saja (dipakai modal TextEditor); klik area gelap opt-in lewat `closeOnOverlayClick` (bawaan false, consumer mengandalkan perilaku lama); Esc lewat `closeOnEsc` dan mengabaikan event yang sudah di-`preventDefault` (Select)
+- [Box konten pratinjau menutupi overlay](memory/preview-attachment-content-box-blocks-overlay.md) — pembungkus full-size + img object-contain menelan klik di area kosong; pakai pointer-events-none + header z-10 di atas gambar yang di-zoom
 
 ## Cara nambah entri baru
 

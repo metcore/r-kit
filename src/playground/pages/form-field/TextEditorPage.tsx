@@ -29,13 +29,22 @@ const richTextContentDemo = `<style>body{background:#fee2e2}</style>
 const richTextContentExample = dedent`
   import { RichTextContent } from '@herca/r-kit/clients';
 
+  // bawaan: isi tampil sama dengan di TextEditor
   <RichTextContent
     title="Tentang Kami"
     html={data.content}
-    className="prose"
-    stylesheets={['/build/content.css']}
     onHeightChange={(h) => setTinggi(h)}
   />
+
+  // konten dengan CSS sendiri: CSS editor tidak dipakai (editorCss="auto"),
+  // kecuali dipaksa dengan editorCss
+  <RichTextContent
+    html={data.content}
+    stylesheets={['/build/content.css']}
+  />
+
+  // tombol layar penuh di pojok kanan atas, muncul saat di-hover
+  <RichTextContent html={data.content} fullscreen />
 `;
 
 export default function TextEditorPage() {
@@ -459,11 +468,13 @@ export default function TextEditorPage() {
               <div className="rounded-xl border border-dashed border-gray-300 p-4">
                 <p className="mb-2 text-sm text-gray-500">
                   Hasil getHTML() ditampilkan lewat RichTextContent (paragraf
-                  ini tidak ikut kena CSS blok):
+                  ini tidak ikut kena CSS blok). Arahkan kursor ke hasilnya
+                  untuk tombol layar penuh:
                 </p>
                 <RichTextContent
                   title="Hasil blok HTML"
                   html={htmlBlockOutput}
+                  fullscreen
                 />
               </div>
             </div>

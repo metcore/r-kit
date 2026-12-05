@@ -39,7 +39,6 @@ import { PreserveAttributes } from './extension/preserve-attributes';
 import TableNode from './extension/table-node';
 import YoutubeNode from './extension/youtube-node';
 import formatHtml from './helpers/format-html';
-import handleResizeTable from './helpers/handle-resize-table';
 import { wrapLooseStyles } from './helpers/html-block-content';
 import AdvanceGroup from './partials/advance-group';
 import AlignmentGroup from './partials/alignment-group';
@@ -149,7 +148,11 @@ const TextEditor = forwardRef<TextEditorRef, TextEditorProps>(
     onFullscreenChangeRef.current = onFullscreenChange;
     const [htmlValue, setHtmlValue] = useState('');
 
-    const toolbarGroupsRef = useRef<HTMLDivElement>(null);
+    // State callback ref, bukan useRef: elemen toolbar baru ada setelah
+    // instance editor siap (di Next/SSR editor null di render pertama), jadi
+    // effect pengukur harus jalan ulang begitu elemennya terpasang
+    const [toolbarGroupsEl, setToolbarGroupsEl] =
+      useState<HTMLDivElement | null>(null);
     const [isToolbarExpanded, setIsToolbarExpanded] = useState(false);
     const [toolbarRowHeight, setToolbarRowHeight] = useState<number>();
     // jumlah tombol di luar baris pertama; 0 = semua muat satu baris dan
@@ -161,7 +164,7 @@ const TextEditor = forwardRef<TextEditorRef, TextEditorProps>(
     const isToolbarCollapsed = toolbarCollapsible && !isToolbarExpanded;
 
     useEffect(() => {
-      const container = toolbarGroupsRef.current;
+      const container = toolbarGroupsEl;
       if (container === null) return;
 
       // Pemisah antargrup cuma tampil kalau grup di kiri dan kanannya ada
@@ -265,7 +268,7 @@ const TextEditor = forwardRef<TextEditorRef, TextEditorProps>(
       const observer = new ResizeObserver(measure);
       observer.observe(container);
       return () => observer.disconnect();
-    }, [toolbarCollapsible, hasToolbar]);
+    }, [toolbarCollapsible, hasToolbar, toolbarGroupsEl]);
 
     // Toolbar sticky: dianggap menempel kalau penanda tepat di atasnya sudah
     // tergulir lewat, sementara toolbar-nya tertahan. Dicek di semua scroll
@@ -360,7 +363,6 @@ const TextEditor = forwardRef<TextEditorRef, TextEditorProps>(
         },
       },
       onUpdate: ({ editor }) => {
-        handleResizeTable(editor);
         setHtmlValue(editor.getHTML());
 
         if (!isHtmlMode) {
@@ -368,6 +370,14 @@ const TextEditor = forwardRef<TextEditorRef, TextEditorProps>(
         }
       },
     });
+
+    // useEditor hanya membaca `editable` saat dibuat; ikuti perubahan
+    // `disabled` sesudahnya (mis. form yang aktif setelah data dimuat).
+    // emitUpdate false supaya tidak memicu onChange.
+    useEffect(() => {
+      if (editor === null || editor.isEditable === !resolvedDisabled) return;
+      editor.setEditable(!resolvedDisabled, false);
+    }, [editor, resolvedDisabled]);
 
     const enterHtmlMode = async () => {
       if (editor === null) return;
@@ -382,7 +392,6 @@ const TextEditor = forwardRef<TextEditorRef, TextEditorProps>(
       editor?.commands.setContent(wrapLooseStyles(htmlValue));
 
       requestAnimationFrame(() => {
-        handleResizeTable(editor);
         setHtmlValue(editor?.getHTML());
       });
 
@@ -578,7 +587,7 @@ const TextEditor = forwardRef<TextEditorRef, TextEditorProps>(
                             />
                           ))}
                         <div
-                          ref={toolbarGroupsRef}
+                          ref={setToolbarGroupsEl}
                           className={clsx(
                             'flex min-w-0 flex-1 flex-wrap items-center gap-x-1 gap-y-3 px-2 py-1.5',
                             // jarak antargrup: jarak di awal baris toolbar tidak perlu
@@ -593,7 +602,7 @@ const TextEditor = forwardRef<TextEditorRef, TextEditorProps>(
                         >
                           {resolvedToolbar?.formatting && (
                             <FormattingGroup
-                              disabled={isHtmlMode}
+                              disabled={isHtmlMode || resolvedDisabled}
                               editor={editor}
                               paragrapghLabel={
                                 plugins?.inputParagraph?.labelParagraph
@@ -601,7 +610,7 @@ const TextEditor = forwardRef<TextEditorRef, TextEditorProps>(
                             />
                           )}
                           <AlignmentGroup
-                            disabled={isHtmlMode}
+                            disabled={isHtmlMode || resolvedDisabled}
                             editor={editor}
                             isAlignmentActive={resolvedToolbar?.alignment}
                             isListActive={resolvedToolbar?.list}
@@ -612,13 +621,13 @@ const TextEditor = forwardRef<TextEditorRef, TextEditorProps>(
                           />
                           {resolvedToolbar?.indent && (
                             <IndentGroup
-                              disabled={isHtmlMode}
+                              disabled={isHtmlMode || resolvedDisabled}
                               editor={editor}
                             />
                           )}
                           {resolvedToolbar?.insert && (
                             <InsertGroup
-                              disabled={isHtmlMode}
+                              disabled={isHtmlMode || resolvedDisabled}
                               editor={editor}
                               attachmentField={attachmentField}
                               onDownload={onDownload}
@@ -631,11 +640,15 @@ const TextEditor = forwardRef<TextEditorRef, TextEditorProps>(
                             />
                           )}
                           {resolvedToolbar?.table && (
-                            <TableGroup disabled={isHtmlMode} editor={editor} />
+                            <TableGroup
+                              disabled={isHtmlMode || resolvedDisabled}
+                              editor={editor}
+                            />
                           )}
                           {resolvedToolbar?.advance && (
                             <AdvanceGroup
                               editor={editor}
+                              disabled={resolvedDisabled}
                               onModeChange={async (nextMode) => {
                                 if (nextMode) {
                                   await enterHtmlMode();
@@ -717,9 +730,20 @@ const TextEditor = forwardRef<TextEditorRef, TextEditorProps>(
                   </>
                 )}
 
+                {/*
+                 * Disabled atau `plugins.dragHandle: false`: pegangan drag
+                 * disembunyikan, bukan di-unmount.
+                 * Plugin drag handle memindahkan elemen ini di DOM, jadi
+                 * unmount bikin React gagal removeChild dan seluruh root crash.
+                 */}
                 <DragHandleComponent
                   editor={editor}
-                  className={clsx('relative z-20', dragHandleClassName)}
+                  className={clsx(
+                    'relative z-20',
+                    (resolvedDisabled || plugins?.dragHandle === false) &&
+                      'hidden!',
+                    dragHandleClassName
+                  )}
                   {...dragHandleProps}
                 >
                   <div className="custom-drag-handle absolute left-0" />
@@ -740,6 +764,9 @@ const TextEditor = forwardRef<TextEditorRef, TextEditorProps>(
                     });
                     resolvedOnChange?.(editor);
                   }}
+                  // disabled: panel kode cuma bisa dibaca
+                  editable={!resolvedDisabled}
+                  readOnly={resolvedDisabled}
                   theme={dracula}
                   height={isFullscreen ? '100%' : undefined}
                   className={clsx(

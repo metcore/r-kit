@@ -5,6 +5,7 @@ import React, {
   useLayoutEffect,
   useMemo,
   useCallback,
+  useId,
   type CSSProperties,
   type KeyboardEvent,
   type MouseEvent as RMouseEvent,
@@ -132,9 +133,13 @@ export function Select<Extra extends object = object>({
   isLoading?: boolean;
   defaultValue?: SelectValue<Extra>;
 }) {
-  const [isOpen, setIsOpen] = useState(false);
+  // Mulai dari isSelectOpen: kalau selalu false, saat mount effect di bawah
+  // melapor false ke parent sementara prop membuka true -> saling balas
+  // tanpa henti (Maximum update depth)
+  const [isOpen, setIsOpen] = useState(isSelectOpen ?? false);
   const [searchTerm, setSearchTerm] = useState('');
   const [highlightedIndex, setHighlightedIndex] = useState(0);
+  const listboxId = useId();
   const [menuStyle, setMenuStyle] = useState<CSSProperties>({
     position: 'fixed',
     top: -9999,
@@ -372,6 +377,9 @@ export function Select<Extra extends object = object>({
 
   const handleKeyDown = useCallback(
     (e: KeyboardEvent<HTMLDivElement>) => {
+      // container tetap bisa fokus lewat klik (tabIndex -1), jadi keyboard
+      // juga harus dikunci saat disabled
+      if (isDisabledMode) return;
       if (!isOpen) {
         if (['Enter', ' ', 'ArrowDown'].includes(e.key)) {
           e.preventDefault();
@@ -399,6 +407,9 @@ export function Select<Extra extends object = object>({
         }
 
         case 'Escape':
+          // Tandai supaya Modal di atasnya tidak ikut tertutup — Esc pertama
+          // hanya menutup menu ini.
+          e.preventDefault();
           setIsOpen(false);
           setSearchTerm('');
           break;
@@ -407,7 +418,14 @@ export function Select<Extra extends object = object>({
           break;
       }
     },
-    [isOpen, filteredOptions, highlightedIndex, handleSelect, nextEnabledIndex]
+    [
+      isDisabledMode,
+      isOpen,
+      filteredOptions,
+      highlightedIndex,
+      handleSelect,
+      nextEnabledIndex,
+    ]
   );
   function getFontSize(size: SelectSize, multiple?: boolean) {
     const currentSize = size ?? 'md';
@@ -482,7 +500,11 @@ export function Select<Extra extends object = object>({
     }
   }, [isSelectOpen]);
 
+  // Lapor hanya saat status buka benar-benar berubah (tidak saat mount)
+  const reportedOpenRef = useRef(isOpen);
   useEffect(() => {
+    if (reportedOpenRef.current === isOpen) return;
+    reportedOpenRef.current = isOpen;
     onOpenChangeRef.current?.(isOpen);
   }, [isOpen]);
 
@@ -552,6 +574,18 @@ export function Select<Extra extends object = object>({
     );
   };
 
+  const comboboxProps = {
+    'role': 'combobox' as const,
+    'aria-haspopup': 'listbox' as const,
+    'aria-expanded': isOpen,
+    'aria-controls': isOpen ? listboxId : undefined,
+    'aria-activedescendant':
+      isOpen && filteredOptions[highlightedIndex] !== undefined
+        ? `${listboxId}-opt-${highlightedIndex}`
+        : undefined,
+    'aria-disabled': isDisabledMode ? true : undefined,
+  };
+
   const showClearButton = isClearable && selectedOptions.length > 0;
   const hasError = fieldHasError(errorMessages);
 
@@ -564,6 +598,9 @@ export function Select<Extra extends object = object>({
         ref={(el) => {
           optionRefs.current[index] = el;
         }}
+        id={`${listboxId}-opt-${index}`}
+        role="option"
+        aria-selected={selected}
         aria-disabled={option.disabled === true ? true : undefined}
         className={cn(option.disabled === true && 'cursor-not-allowed')}
         onMouseEnter={() => setHighlightedIndex(index)}
@@ -624,8 +661,15 @@ export function Select<Extra extends object = object>({
     onCreate?.(searchTerm);
   };
 
+  // Enter memilih opsi yang di-highlight (lewat handleKeyDown menu); create
+  // hanya saat tombol Create yang tampil, yaitu ketika tidak ada opsi
   const handleInputSearchKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter') {
+    if (
+      e.key === 'Enter' &&
+      creatable &&
+      !isLoading &&
+      filteredOptions.length === 0
+    ) {
       onCreate?.(searchTerm);
     }
   };
@@ -683,6 +727,9 @@ export function Select<Extra extends object = object>({
       )}
 
       <div
+        id={listboxId}
+        role="listbox"
+        aria-multiselectable={isMultiMode ? true : undefined}
         className="max-h-62.5 space-y-2 overflow-y-auto focus:outline-none"
         ref={listContainerRef}
         onScroll={onLoadMore !== undefined ? handleScroll : undefined}
@@ -761,7 +808,7 @@ export function Select<Extra extends object = object>({
     >
       {trigger !== undefined && (
         <div
-          aria-selected={isOpen}
+          {...comboboxProps}
           onClick={handleClickInput}
           tabIndex={isDisabledMode ? -1 : 0}
           className={triggerClassName}
@@ -772,7 +819,7 @@ export function Select<Extra extends object = object>({
 
       {trigger === undefined && (
         <div
-          aria-selected={isOpen}
+          {...comboboxProps}
           className={cn(
             'flex cursor-pointer text-gray-900 transition-all focus-within:outline-none',
             inGroup
@@ -812,6 +859,7 @@ export function Select<Extra extends object = object>({
               {showClearButton && isDisabledMode == false && (
                 <button
                   type="button"
+                  aria-label="Clear"
                   onClick={handleClear}
                   className="cursor-pointer items-center rounded text-center text-gray-700"
                 >

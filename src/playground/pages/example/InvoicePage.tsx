@@ -197,13 +197,13 @@ export default function InvoicePage() {
       </CardBody>
 
       <CardFooter divider className="flex flex-col gap-4">
-        {/* catatan singkat: cukup teks, jadi toolbar tidak ditampilkan */}
+        {/* catatan singkat: cukup teks, jadi toolbar dan ikon drag tidak ditampilkan */}
         <TextEditor
           label="Catatan untuk pelanggan"
           height="fit-content"
           value={note}
           onChange={(editor) => setNote(editor.getHTML())}
-          plugins={{ showToolbar: false }}
+          plugins={{ showToolbar: false, dragHandle: false }}
         />
         <div className="flex flex-col gap-1">
           <Text

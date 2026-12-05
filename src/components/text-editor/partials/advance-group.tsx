@@ -5,9 +5,11 @@ import { useState } from 'react';
 
 export default function AdvanceGroup({
   onModeChange,
+  disabled = false,
 }: {
   editor: Editor;
   onModeChange: (isHtmlMode: boolean) => void;
+  disabled?: boolean;
 }) {
   const [isHtmlMode, setIsHtmlMode] = useState(false);
   return (
@@ -16,6 +18,7 @@ export default function AdvanceGroup({
         title="Edit HTML"
         icon="code"
         active={isHtmlMode}
+        disabled={disabled}
         // Ganti mode hanya dari klik. Dulu lewat useEffect, sehingga saat
         // mount (dan putaran kedua StrictMode) keluar mode kode jalan dan
         // menimpa isi editor dengan panel kode yang masih kosong.

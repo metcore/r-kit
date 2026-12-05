@@ -91,6 +91,9 @@ seperti pencarian dan penyaring ikut terbawa. Untuk bentuk URL lain,
 pakai `setNumberLink(url, page)`; kalau prop itu diisi, nilainya dipakai
 apa adanya.
 
+Tombol maju/mundur memakai `type="button"`, jadi aman diletakkan di dalam
+`<form>` (misalnya form penyaring) — menekannya tidak ikut men-submit form.
+
 ## Props — TableCell & TableCellHead
 
 | Prop | Tipe | Keterangan |

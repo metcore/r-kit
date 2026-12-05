@@ -1,5 +1,28 @@
 import type { CommandProps } from '@tiptap/core';
 import { Table } from '@tiptap/extension-table';
+import { Plugin, PluginKey } from '@tiptap/pm/state';
+import type { EditorView } from '@tiptap/pm/view';
+
+// TableView (tabel resizable) tidak merender atribut node ke <table>, jadi
+// `data-bordered` dipasang manual. Dijalankan tiap view berubah, termasuk
+// saat editor dibuat dan setContent dari `value` (yang tidak memicu onUpdate).
+const syncBorderedAttr = (view: EditorView) => {
+  view.state.doc.descendants((node, pos) => {
+    if (node.type.name !== 'table') return true;
+    const dom = view.nodeDOM(pos);
+    const table =
+      dom instanceof HTMLTableElement
+        ? dom
+        : dom instanceof HTMLElement
+          ? dom.querySelector('table')
+          : null;
+    const bordered = (node.attrs['bordered'] as string | null) ?? 'true';
+    if (table !== null && table.getAttribute('data-bordered') !== bordered) {
+      table.setAttribute('data-bordered', bordered);
+    }
+    return false; // isi sel tidak perlu ditelusuri
+  });
+};
 
 declare module '@tiptap/core' {
   interface Commands<ReturnType> {
@@ -21,6 +44,19 @@ const TableNode = Table.extend({
         }),
       },
     };
+  },
+
+  addProseMirrorPlugins() {
+    return [
+      ...(this.parent?.() ?? []),
+      new Plugin({
+        key: new PluginKey('tableBorderedAttr'),
+        view: (view) => {
+          syncBorderedAttr(view);
+          return { update: syncBorderedAttr };
+        },
+      }),
+    ];
   },
 
   addCommands() {
