@@ -357,6 +357,7 @@ export function TablePagination({
       {showNumber && totalPage > 0 && (
         <div className="flex items-center gap-2">
           <button
+            type="button"
             disabled={currentPage <= 1}
             className="cursor-pointer disabled:opacity-40"
             onClick={() => prevOnClick?.()}
@@ -423,6 +424,7 @@ export function TablePagination({
           </div>
 
           <button
+            type="button"
             disabled={currentPage >= totalPage}
             className="cursor-pointer disabled:opacity-40"
             onClick={() => nextOnClick?.()}
