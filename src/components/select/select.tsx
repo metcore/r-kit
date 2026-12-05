@@ -407,6 +407,9 @@ export function Select<Extra extends object = object>({
         }
 
         case 'Escape':
+          // Tandai supaya Modal di atasnya tidak ikut tertutup — Esc pertama
+          // hanya menutup menu ini.
+          e.preventDefault();
           setIsOpen(false);
           setSearchTerm('');
           break;

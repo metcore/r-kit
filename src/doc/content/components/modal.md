@@ -79,13 +79,16 @@ Nilai: `center` (bawaan), `top`, `bottom`.
 
 ## Mencegah Penutupan
 
-Untuk proses yang tidak boleh diputus di tengah jalan:
+Untuk proses yang tidak boleh diputus di tengah jalan. `closable={false}`
+menyembunyikan tombol silang, `closeOnOverlayClick={false}` membuat klik di
+area gelap **dan tombol Esc** diabaikan, jadi satu-satunya jalan keluar adalah
+tombol yang kamu sediakan sendiri:
 
 ```tsx
 <Modal
   isOpen={terbuka}
   onClose={tutup}
-  showCloseButton={false}
+  closable={false}
   closeOnOverlayClick={false}
 >
   …
@@ -103,11 +106,13 @@ Untuk proses yang tidak boleh diputus di tengah jalan:
 | `description` | `string` | — | Keterangan di bawah judul |
 | `size` | `xs \| sm \| md \| lg \| full` | `md` | Lebar maksimum |
 | `position` | `center \| top \| bottom` | `center` | Posisi di layar |
-| `showCloseButton` | `boolean` | `true` | Menampilkan tombol silang |
-| `closeOnOverlayClick` | `boolean` | `true` | Menutup saat area gelap diklik |
-| `closable` | `boolean` | — | Mengizinkan modal ditutup |
+| `closeOnOverlayClick` | `boolean` | `true` | Menutup saat area gelap diklik atau Esc ditekan |
+| `closable` | `boolean` | `true` | Menampilkan tombol silang |
 
 ## Catatan
+
+Esc pertama saat menu `Select` di dalam modal sedang terbuka hanya menutup
+menu itu; modal baru tertutup di Esc berikutnya.
 
 Saat modal terbuka, scroll halaman dikunci lewat `overflow: hidden` pada
 `body`. Bila header aplikasimu memakai `position: sticky` dan halaman
