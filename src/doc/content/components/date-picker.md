@@ -62,6 +62,21 @@ bawah, sama seperti `Input`:
 />
 ```
 
+## Dikunci
+
+`disabled` mengunci picker untuk mode `single` maupun `range`: kalender tidak
+bisa dibuka lewat klik, ikon, atau keyboard, dan tombol hapus `isClearable`
+disembunyikan. Trigger kustom (`trigger`) ikut terkunci.
+
+```tsx
+<DatePicker
+  label="Tanggal mulai"
+  value={tanggal}
+  onChange={setTanggal}
+  disabled={!bolehUbah}
+/>
+```
+
 ## Props
 
 | Prop | Tipe | Bawaan | Keterangan |
@@ -75,6 +90,7 @@ bawah, sama seperti `Input`:
 | `minDate` | `Date` | — | Tanggal paling awal yang bisa dipilih |
 | `maxDate` | `Date` | — | Tanggal paling akhir yang bisa dipilih |
 | `isClearable` | `boolean` | `false` | Menampilkan tombol hapus pilihan |
+| `disabled` | `boolean` | `false` | Mengunci picker: kalender tidak bisa dibuka dan tombol hapus disembunyikan |
 | `open` | `boolean` | — | Mengendalikan buka tutup panel |
 | `onOpenChange` | `(open: boolean) => void` | — | Dipanggil saat panel dibuka atau ditutup |
 | `align` | `start \| center \| end` | — | Perataan panel terhadap isian |

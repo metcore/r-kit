@@ -73,6 +73,8 @@ interface DatePickerBaseProps {
   containerClassName?: string;
   placeholder?: string;
   isClearable?: boolean;
+  /** Mengunci picker: kalender tidak bisa dibuka dan tombol hapus disembunyikan. */
+  disabled?: boolean;
   autoWidth?: boolean;
   label?: string;
   hint?: string;
