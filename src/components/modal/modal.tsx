@@ -59,7 +59,11 @@ export const Modal: React.FC<ModalProps> = ({
   }, [isVisible]);
 
   useEffect(() => {
-    if (isVisible === false || !modalRef.current) return;
+    // Modal yang dirender dengan isOpen=true sejak awal: render pertama masih
+    // mengembalikan null (belum mounted) sehingga ref kosong. Tanpa `mounted`
+    // di dependensi, efek ini tidak pernah jalan ulang dan Esc tidak berfungsi.
+    if (mounted === false || isVisible === false || modalRef.current === null)
+      return;
 
     const focusableSelector =
       'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])';
@@ -112,7 +116,7 @@ export const Modal: React.FC<ModalProps> = ({
 
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [isVisible, onClose, closeOnEsc]);
+  }, [mounted, isVisible, onClose, closeOnEsc]);
 
   if (mounted === false || isVisible === false) return null;
 
