@@ -50,6 +50,13 @@ export default function DatePickerPage() {
       />
     `);
 
+  const disabledExample = dedent(`
+      // Kalender tidak bisa dibuka dan tombol hapus disembunyikan.
+      <DatePicker label="Tanggal mulai" value={value} disabled isClearable />
+      <DatePicker mode="range" label="Periode" rangeValue={range} disabled />
+      <DatePicker disabled trigger={<Button>Pick a deadline</Button>} />
+    `);
+
   const insideModalExample = dedent(`
       // Kalender tampil di atas Modal beserta overlay-nya.
       <Modal isOpen={open} onClose={() => setOpen(false)} title="Jadwalkan">
@@ -257,6 +264,36 @@ export default function DatePickerPage() {
               value={errorValue}
               onChange={setErrorValue}
             />
+          </MainSection>
+        </GridWrapper>
+
+        <GridWrapper>
+          <MainSection title="Disabled" code={disabledExample}>
+            <div className="flex flex-col gap-4">
+              <DatePicker
+                label="Tanggal mulai"
+                value={singleValue}
+                onChange={setSingleValue}
+                disabled
+                isClearable
+              />
+              <DatePicker
+                mode="range"
+                label="Periode"
+                rangeValue={rangeValue}
+                onRangeChange={setRangeValue}
+                disabled
+              />
+              <DatePicker
+                disabled
+                trigger={
+                  <Button variant="outline" color="gray" className="w-full">
+                    <Icon name="calendar" />
+                    Pick a deadline
+                  </Button>
+                }
+              />
+            </div>
           </MainSection>
         </GridWrapper>
 

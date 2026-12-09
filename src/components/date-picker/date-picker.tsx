@@ -34,6 +34,7 @@ const DatePicker = ({
   containerClassName,
   placeholder,
   isClearable = false,
+  disabled = false,
   autoWidth = false,
   label,
   hint,
@@ -347,6 +348,12 @@ const DatePicker = ({
     }
   }, [open]);
 
+  // Dikunci saat kalender sedang terbuka: tutup, supaya tidak ada pilihan
+  // yang masih bisa diterapkan.
+  useEffect(() => {
+    if (disabled) setIsCalendarShow(false);
+  }, [disabled]);
+
   return (
     <FormField
       label={label}
@@ -362,8 +369,10 @@ const DatePicker = ({
         className={clsx('relative flex max-w-sm flex-col', containerClassName)}
       >
         <Dropdown
-          open={isCalendarShow}
+          // `open` controlled tetap tidak bisa membuka picker yang dikunci
+          open={isCalendarShow && !disabled}
           onOpenChange={(open) => {
+            if (open && disabled) return;
             setIsCalendarShow(open);
             onOpenChange?.(open);
 
@@ -376,7 +385,8 @@ const DatePicker = ({
             }
           }}
         >
-          <DropdownTrigger asChild={true}>
+          {/* disabled di Trigger juga mengunci trigger kustom (klik & keyboard) */}
+          <DropdownTrigger asChild={true} disabled={disabled}>
             {Boolean(trigger) === false ? (
               <Input
                 mergedAddon
@@ -388,12 +398,18 @@ const DatePicker = ({
                 onChange={handleInputChange}
                 value={inputValue}
                 readOnly={mode === 'range'}
+                disabled={disabled}
                 rightAddonClassName="shrink-0 pl-1!"
                 leftAddon={
-                  <Icon name="calendar" className="text-gray-900" size={24} />
+                  <Icon
+                    name="calendar"
+                    className={disabled ? 'text-gray-400' : 'text-gray-900'}
+                    size={24}
+                  />
                 }
                 rightAddon={
                   isClearable &&
+                  !disabled &&
                   inputValue && (
                     <button
                       type="button"

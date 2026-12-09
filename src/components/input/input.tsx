@@ -160,13 +160,20 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
                 inputVariants({ size: resolvedSize }),
                 hasError
                   ? 'border-danger-500 focus-within:border-danger-500'
-                  : 'focus-within:border-primary-300 border-gray-200'
+                  : 'focus-within:border-primary-300 border-gray-200',
+                // abu-abu di seluruh kotak, bukan cuma <input>, supaya ikon &
+                // addon ikut tampak terkunci
+                isDisabled && 'cursor-not-allowed bg-gray-300'
               )
         )}
       >
         {icon && (
           <div className="flex items-center border-r border-gray-200 px-3 py-1">
-            <Icon name={icon} size={22} className="text-gray-600" />
+            <Icon
+              name={icon}
+              size={22}
+              className={isDisabled ? 'text-gray-400' : 'text-gray-600'}
+            />
           </div>
         )}
 
@@ -178,7 +185,8 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
               Boolean(mergedAddon) && 'border-r-0',
               hasError
                 ? 'text-danger-500 border-danger-500'
-                : 'border-gray-200 text-gray-600'
+                : 'border-gray-200 text-gray-600',
+              isDisabled && 'text-gray-400'
             )}
           >
             {leftAddon}
@@ -228,6 +236,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
               rightAddonClassName,
               'flex items-center justify-center border-l border-gray-200 px-3',
               hasError ? 'text-danger-500' : 'text-gray-600',
+              isDisabled && 'text-gray-400',
               Boolean(mergedAddon) && 'border-l-0'
             )}
           >
