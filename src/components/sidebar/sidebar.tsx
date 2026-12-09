@@ -1,4 +1,5 @@
 import React from 'react';
+import { getRKitMessages, type RKitLanguage } from '../../lib/locale';
 import { cn } from '../../lib/utils';
 import { Input } from '../input';
 import { useIsMobile } from '../../hooks/use-mobile';
@@ -141,6 +142,7 @@ type SidebarProps = React.ComponentProps<'div'> & {
   side?: 'left' | 'right';
   variant?: 'sidebar' | 'floating' | 'inset';
   collapsible?: 'offcanvas' | 'icon' | 'none';
+  language?: RKitLanguage;
 };
 
 function Sidebar({
@@ -149,8 +151,10 @@ function Sidebar({
   collapsible = 'icon',
   className,
   children,
+  language,
   ...props
 }: SidebarProps) {
+  const t = getRKitMessages(language).sidebar;
   const {
     isMobile,
     state,
@@ -221,8 +225,8 @@ function Sidebar({
           side={side}
         >
           <SheetHeader className="sr-only">
-            <SheetTitle>Sidebar</SheetTitle>
-            <SheetDescription>Menampilkan sidebar mobile.</SheetDescription>
+            <SheetTitle>{t.title}</SheetTitle>
+            <SheetDescription>{t.description}</SheetDescription>
           </SheetHeader>
           <div className="flex h-full w-full flex-col">{children}</div>
         </SheetContent>
@@ -278,18 +282,24 @@ function Sidebar({
   );
 }
 
+type SidebarTriggerProps = React.ComponentProps<'button'> & {
+  language?: RKitLanguage;
+};
+
 function SidebarTrigger({
   className,
   onClick,
+  language,
   ...props
-}: React.ComponentProps<'button'>) {
+}: SidebarTriggerProps) {
   const { toggleSidebar, state } = useSidebar();
+  const t = getRKitMessages(language).sidebar;
 
   return (
     <button
       type="button"
       data-sidebar="trigger"
-      aria-label="Toggle Sidebar"
+      aria-label={t.toggle}
       aria-expanded={state === 'expanded'}
       className={cn(
         'inline-flex size-7 cursor-pointer items-center justify-center rounded-md text-gray-700',
@@ -303,7 +313,7 @@ function SidebarTrigger({
       {...props}
     >
       <Icon name="layout-web" />
-      <span className="sr-only">Toggle Sidebar</span>
+      <span className="sr-only">{t.toggle}</span>
     </button>
   );
 }

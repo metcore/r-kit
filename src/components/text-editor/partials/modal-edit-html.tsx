@@ -8,6 +8,7 @@ import { Kbd } from '../../kbd';
 import { Modal, ModalBody, ModalFooter, ModalHeader } from '../../modal';
 import { Text } from '../../text/text';
 import type { BaseInputHtml } from '../type';
+import { getRKitMessages, type RKitLanguage } from '../../../lib/locale';
 
 interface Props extends BaseInputHtml {
   isOpen: boolean;
@@ -15,6 +16,7 @@ interface Props extends BaseInputHtml {
   onSubmit: (html: string) => void;
   /** Isi blok HTML yang sedang diedit. */
   initialValue?: string;
+  language?: RKitLanguage;
 }
 
 /** Modal edit isi Blok HTML; dibuka dengan klik dua kali di blok. */
@@ -25,7 +27,9 @@ export default function ModalEditHtml({
   initialValue,
   modal,
   hint,
+  language,
 }: Props) {
+  const t = getRKitMessages(language).textEditor;
   const [value, setValue] = useState('');
 
   useEffect(() => {
@@ -54,7 +58,7 @@ export default function ModalEditHtml({
       >
         <ModalHeader className="flex-row! items-center justify-between border-b border-gray-200">
           <Text variant="t1" weight="medium" className="mb-0! text-gray-900">
-            {modal?.title ?? 'Edit HTML'}
+            {modal?.title ?? t.editHtml}
           </Text>
           <div className="flex items-center">
             <Kbd>ESC</Kbd>
@@ -69,8 +73,7 @@ export default function ModalEditHtml({
 
         <ModalBody className="space-y-2 pb-5">
           <Text variant="t2" className="text-gray-600">
-            {hint ??
-              'HTML with <style> is kept as one block. Its CSS only applies inside the block. Scripts and on* handlers are removed.'}
+            {hint ?? t.htmlHint}
           </Text>
           <CodeMirror
             value={value}
@@ -89,10 +92,10 @@ export default function ModalEditHtml({
             type="button"
             onClick={() => onClose(false)}
           >
-            {modal?.labelButtonCancel ?? 'Cancel'}
+            {modal?.labelButtonCancel ?? t.cancel}
           </Button>
           <Button color="primary" disabled={value.trim() === ''}>
-            {modal?.labelButtonSave ?? 'Save'}
+            {modal?.labelButtonSave ?? t.save}
           </Button>
         </ModalFooter>
       </form>

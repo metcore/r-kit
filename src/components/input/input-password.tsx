@@ -2,7 +2,12 @@ import { useState } from 'react';
 import { Button } from '../button';
 import { Icon } from '../icons';
 import { InputGroup, InputGroupControl, InputGroupText } from '../input-group';
+import { getRKitMessages, type RKitLanguage } from '../../lib/locale';
 import { Input, type InputProps } from './input';
+
+export type InputPasswordProps = Omit<InputProps, 'language'> & {
+  language?: RKitLanguage;
+};
 
 export function InputPassword({
   label,
@@ -14,7 +19,10 @@ export function InputPassword({
   tooltip,
   required,
   disabled,
-}: InputProps): React.ReactElement {
+  placeholder,
+  language,
+}: InputPasswordProps): React.ReactElement {
+  const t = getRKitMessages(language).inputPassword;
   const [showPassword, setShowPassword] = useState<boolean>(false);
   return (
     <InputGroup
@@ -32,7 +40,7 @@ export function InputPassword({
       <InputGroupControl>
         <Input
           type={showPassword ? 'text' : 'password'}
-          placeholder="Enter password"
+          placeholder={placeholder ?? t.placeholder}
           value={value}
           onChange={onChange}
         />

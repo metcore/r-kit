@@ -6,7 +6,7 @@ import { Icon } from '../../icons';
 import { Input } from '../../input';
 import { Kbd } from '../../kbd';
 import { HTML_BLOCK_EDIT_EVENT } from '../extension/html-block-node';
-import objectfitOptions from '../constants/object-fit-options';
+import { getObjectFitOptions } from '../constants/object-fit-options';
 import toEmbedUrl from '../helpers/yt-url-to-embed';
 import useLinkHandler from '../hooks/use-link-handler';
 import type {
@@ -18,8 +18,10 @@ import type {
 import ModalEditHtml from './modal-edit-html';
 import ModalInsertImage from './modal-insert-image';
 import ModalInsertYoutube from './modal-insert-youtube';
+import type { ToolbarLabels } from '../type';
 import ToolbarButton from './toolbar-button';
 import ToolbarGroup from './toolbar-group';
+import { getRKitMessages, type RKitLanguage } from '../../../lib/locale';
 
 interface Props {
   editor: Editor;
@@ -30,6 +32,8 @@ interface Props {
   insertYoutube?: BaseInputYoutube;
   modalImage?: BaseInputFile;
   insertHtml?: BaseInputHtml;
+  labels?: ToolbarLabels;
+  language?: RKitLanguage;
 }
 
 export function InsertGroup({
@@ -41,7 +45,10 @@ export function InsertGroup({
   modalImage,
   insertYoutube,
   insertHtml,
+  labels,
+  language,
 }: Props) {
+  const t = getRKitMessages(language).textEditor;
   const [isModalImageOpen, setIsModalImageOpen] = useState(false);
   const [isModalYoutubeOpen, setIsModalYoutubeOpen] = useState(false);
   const [isModalHtmlOpen, setIsModalHtmlOpen] = useState(false);
@@ -88,7 +95,7 @@ export function InsertGroup({
         <DropdownTrigger asChild>
           <div>
             <ToolbarButton
-              title="Insert Link"
+              title={labels?.insertLink ?? t.insertLink}
               icon="link"
               active={isLink}
               disabled={disabled}
@@ -102,7 +109,7 @@ export function InsertGroup({
               rightAddonClassName="pl-0!"
               value={url}
               onChange={(e) => setUrl(e.target.value)}
-              placeholder={insertLinkPlaceholder ?? 'Paste URL here...'}
+              placeholder={insertLinkPlaceholder ?? t.linkPlaceholder}
               onKeyDown={(e) => {
                 if (e.key === 'Enter') {
                   e.preventDefault();
@@ -141,7 +148,7 @@ export function InsertGroup({
       {/* image */}
       <ToolbarButton
         disabled={disabled}
-        title="Image"
+        title={labels?.image ?? t.image}
         icon="image"
         active={isInImage}
         onClick={() => setIsModalImageOpen(true)}
@@ -150,7 +157,7 @@ export function InsertGroup({
       {/* youtube */}
       <ToolbarButton
         disabled={disabled}
-        title="Insert youtube"
+        title={labels?.insertYoutube ?? t.insertYoutube}
         icon="youtube"
         active={isInYoutube}
         onClick={() => setIsModalYoutubeOpen(true)}
@@ -162,6 +169,7 @@ export function InsertGroup({
         initialValue={editingHtml}
         modal={insertHtml?.modal}
         hint={insertHtml?.hint}
+        language={language}
         onSubmit={(html) => {
           if (editor.isActive('htmlBlock')) {
             editor.chain().focus().updateHtmlBlock(html).run();
@@ -177,6 +185,7 @@ export function InsertGroup({
         width={insertYoutube?.width}
         labelPreviewTitle={insertYoutube?.labelPreviewTitle}
         modal={insertYoutube?.modal}
+        language={language}
         initialValues={
           isInYoutube
             ? {
@@ -215,6 +224,7 @@ export function InsertGroup({
         imageDetail={modalImage?.imageDetail}
         link={modalImage?.link}
         upload={modalImage?.upload}
+        language={language}
         initialValues={
           isInImage
             ? {
@@ -225,11 +235,11 @@ export function InsertGroup({
                   height: editor.getAttributes('image')['height'] as string,
                   objectFit: {
                     label:
-                      objectfitOptions.find(
+                      getObjectFitOptions(t).find(
                         (objectFit) =>
                           objectFit.value ===
                           editor.getAttributes('image')['objectFit']
-                      )?.label ?? 'Contain (No Cropping)',
+                      )?.label ?? t.objectFit.contain,
                     value: editor.getAttributes('image')['objectFit'] as string,
                   },
                 },
@@ -238,8 +248,8 @@ export function InsertGroup({
                   target: {
                     label:
                       editor.getAttributes('image')['urlTarget'] === '_blank'
-                        ? 'New Tab'
-                        : 'Current Tab',
+                        ? t.linkTarget.newTab
+                        : t.linkTarget.currentTab,
                     value: editor.getAttributes('image')['urlTarget'] as string,
                   },
                 },

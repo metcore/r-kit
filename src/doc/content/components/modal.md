@@ -116,6 +116,7 @@ sendiri:
 | `closeOnOverlayClick` | `boolean` | `false` | Menutup saat area gelap diklik |
 | `closeOnEsc` | `boolean` | `true` | Menutup saat Esc ditekan |
 | `closable` | `boolean` | `true` | Menampilkan tombol silang |
+| `language` | `'en' \| 'id'` | — | Bahasa teks statis bawaan; prop label spesifik tetap menang |
 
 ## Catatan
 

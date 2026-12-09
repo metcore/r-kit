@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import type { BaseColor } from '../base/type/base-color';
 import type { IconNameProps } from '../icons';
 import type { SelectSize } from './selectSize';
+import type { RKitLanguage } from '../../lib/locale';
 
 export type SelectRawValue = string | number;
 
@@ -112,6 +113,7 @@ type BaseSelectProps<Extra extends object = object> = {
    * `document.body` kalau gak ada — biar gak lolos dari focus trap dialog.
    */
   portalContainer?: HTMLElement | null;
+  language?: RKitLanguage;
 };
 
 type SelectPropsWithCustomRender<Extra extends object = EmptyObject> = {

@@ -5,6 +5,7 @@ import { Icon } from '../icons';
 import { Input, type InputSize } from '../input';
 import { InputGroup, InputGroupControl, InputGroupText } from '../input-group';
 import { RollerColumn } from './roller-column';
+import { getRKitMessages, type RKitLanguage } from '../../lib/locale';
 
 const pad2 = (n: number) => String(n).padStart(2, '0');
 
@@ -42,6 +43,7 @@ interface TimePickerProps {
   size?: InputSize;
   cancelLabel?: string;
   confirmLabel?: string;
+  language?: RKitLanguage;
 }
 
 export function TimePicker({
@@ -55,7 +57,7 @@ export function TimePicker({
   initialPosition,
   onChange,
   onApply,
-  placeholder = 'Pilih waktu',
+  placeholder: placeholderProp,
   disabled = false,
   label,
   hint,
@@ -63,9 +65,14 @@ export function TimePicker({
   errorMessages,
   required,
   size,
-  cancelLabel = 'Batalkan',
-  confirmLabel = 'Terapkan',
+  cancelLabel: cancelLabelProp,
+  confirmLabel: confirmLabelProp,
+  language,
 }: TimePickerProps) {
+  const t = getRKitMessages(language);
+  const placeholder = placeholderProp ?? t.picker.timePlaceholder;
+  const cancelLabel = cancelLabelProp ?? t.picker.cancel;
+  const confirmLabel = confirmLabelProp ?? t.picker.apply;
   const hourOpts = use12Hour ? HOURS_12 : HOURS_24;
 
   const parseVal = (val?: string | null): TimeState => {

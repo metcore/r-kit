@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type { Calendar } from '../calendar';
+import type { RKitLanguage } from '../../lib/locale';
 
 export type DatePickerMode = 'single' | 'range';
 
@@ -89,6 +90,7 @@ interface DatePickerBaseProps {
   startDatePlaceholder?: string;
   endDatePlaceholder?: string;
   shortcutLabels?: Partial<Record<DatePickerShortcut, string>>;
+  language?: RKitLanguage;
 }
 
 export type DatePickerProps = DatePickerBaseProps &

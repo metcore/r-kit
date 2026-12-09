@@ -7,9 +7,14 @@ import { Input } from '../input';
 import { formatDateToString, getFormatConfig, parseMonthName } from './helpers';
 import { Button } from '../button';
 import { ChipGroup, type ChipOptionProps, type ChipValue } from '../chip';
-import { type DatePickerProps, type DateRange } from './type';
+import {
+  DATE_PICKER_SHORTCUT_ORDER,
+  type DatePickerProps,
+  type DateRange,
+} from './type';
 import clsx from 'clsx';
 import { FormField } from '../form';
+import { getRKitMessages } from '../../lib/locale';
 
 const DatePicker = ({
   format = 'DD-MM-YYYY',
@@ -42,12 +47,29 @@ const DatePicker = ({
   description,
   errorMessages,
   required,
-  resetLabel = 'Reset',
-  cancelLabel = 'Cancel',
-  confirmLabel = 'Apply',
-  startDatePlaceholder = 'Start Date',
-  endDatePlaceholder = 'End Date',
+  resetLabel: resetLabelProp,
+  cancelLabel: cancelLabelProp,
+  confirmLabel: confirmLabelProp,
+  startDatePlaceholder: startDatePlaceholderProp,
+  endDatePlaceholder: endDatePlaceholderProp,
+  shortcutLabels,
+  language,
 }: DatePickerProps) => {
+  const t = getRKitMessages(language);
+  const resetLabel = resetLabelProp ?? t.datePicker.reset;
+  const cancelLabel = cancelLabelProp ?? t.datePicker.cancel;
+  const confirmLabel = confirmLabelProp ?? t.datePicker.apply;
+  const startDatePlaceholder =
+    startDatePlaceholderProp ?? t.datePicker.startDate;
+  const endDatePlaceholder = endDatePlaceholderProp ?? t.datePicker.endDate;
+  // Format & parse nama bulan ikut bahasa yang dipilih.
+  const formatDate = (date: Date | null, dateFormat: typeof format) =>
+    formatDateToString(
+      date,
+      dateFormat,
+      t.datePicker.monthsShort,
+      t.datePicker.monthsFull
+    );
   // Helper untuk menentukan initial value pada mode range
   const getInitialRange = (): DateRangeProps => {
     if (mode === 'range') {
@@ -74,28 +96,14 @@ const DatePicker = ({
   const [selectedFilter, setSelectedFilter] = useState<ChipValue[]>([]);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const filterCalendar: ChipOptionProps[] = [
-    {
-      label: 'Last Week',
-      value: 0,
-    },
-    {
-      label: 'Last 7 Days',
-      value: 1,
-    },
-    {
-      label: 'Last 30 Days',
-      value: 2,
-    },
-    {
-      label: 'Current Month',
-      value: 3,
-    },
-    {
-      label: 'Last Year',
-      value: 4,
-    },
-  ];
+  // Nilai chip = indeks di DATE_PICKER_SHORTCUT_ORDER; handler onSelect di
+  // bawah menghitung rentang berdasarkan indeks itu.
+  const filterCalendar: ChipOptionProps[] = DATE_PICKER_SHORTCUT_ORDER.map(
+    (key, index) => ({
+      label: shortcutLabels?.[key] ?? t.datePicker.shortcuts[key],
+      value: index,
+    })
+  );
 
   const usesMonthName = format.includes('MMM');
   const formatConfig = getFormatConfig(format);
@@ -104,10 +112,9 @@ const DatePicker = ({
 
   const formatRangeToString = (range: DateRangeProps): string => {
     if (!range.start && !range.end) return '';
-    if (range.start && !range.end)
-      return formatDateToString(range.start, format);
-    if (!range.start && range.end) return formatDateToString(range.end, format);
-    return `${formatDateToString(range.start, format)} - ${formatDateToString(range.end, format)}`;
+    if (range.start && !range.end) return formatDate(range.start, format);
+    if (!range.start && range.end) return formatDate(range.end, format);
+    return `${formatDate(range.start, format)} - ${formatDate(range.end, format)}`;
   };
 
   const parseStringToDate = (dateString: string): Date | null => {
@@ -138,7 +145,11 @@ const DatePicker = ({
           const parts = dateString.split(' ');
           if (parts.length !== 3) return null;
           day = parseInt(parts[0], 10);
-          const monthNum = parseMonthName(parts[1]);
+          const monthNum = parseMonthName(
+            parts[1],
+            t.datePicker.monthsShort,
+            t.datePicker.monthsFull
+          );
           if (monthNum === null) return null;
           month = monthNum;
           year = parseInt(parts[2], 10);
@@ -268,7 +279,7 @@ const DatePicker = ({
 
   const handleCalendarChange = (date: Date) => {
     setSelectedDate(date);
-    setInputValue(formatDateToString(date, format));
+    setInputValue(formatDate(date, format));
     (controlledOnChange as (date: Date | null) => void)?.(date);
 
     setIsCalendarShow(false);
@@ -320,7 +331,7 @@ const DatePicker = ({
       const val = controlledValue as Date | null;
       if (val instanceof Date || val === null) {
         setSelectedDate(val);
-        setInputValue(val ? formatDateToString(val, format) : '');
+        setInputValue(val ? formatDate(val, format) : '');
       }
     } else if (mode === 'range') {
       const activeRange =
@@ -330,7 +341,7 @@ const DatePicker = ({
         setInputValue(formatRangeToString(activeRange));
       }
     }
-  }, [controlledValue, controlledRangeValue, mode, format]);
+  }, [controlledValue, controlledRangeValue, mode, format, language]);
 
   useEffect(() => {
     const checkMobile = () => {
@@ -482,6 +493,7 @@ const DatePicker = ({
                     return false;
                   }}
                   disabledDateClassName={disabledDateClassName}
+                  language={language}
                   {...calendarProps}
                 />
               ) : (
@@ -596,6 +608,7 @@ const DatePicker = ({
                           return false;
                         }}
                         disabledDateClassName={disabledDateClassName}
+                        language={language}
                         {...startDateCalendarProps}
                       />
                       {/* Second Calendar (desktop only) */}
@@ -622,6 +635,7 @@ const DatePicker = ({
                             return false;
                           }}
                           disabledDateClassName={disabledDateClassName}
+                          language={language}
                           {...endDateCalendarProps}
                         />
                       )}
@@ -633,10 +647,7 @@ const DatePicker = ({
                           readOnly
                           className="w-30 truncate"
                           placeholder={startDatePlaceholder}
-                          value={formatDateToString(
-                            dateRange.start,
-                            'DD MMM YYYY'
-                          )}
+                          value={formatDate(dateRange.start, 'DD MMM YYYY')}
                         />
                         <Icon name="minus" size={16} />
                         <Input
@@ -644,10 +655,7 @@ const DatePicker = ({
                           readOnly
                           placeholder={endDatePlaceholder}
                           className="w-30 truncate"
-                          value={formatDateToString(
-                            dateRange.end,
-                            'DD MMM YYYY'
-                          )}
+                          value={formatDate(dateRange.end, 'DD MMM YYYY')}
                         />
                       </div>
 

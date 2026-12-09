@@ -67,6 +67,8 @@ const InputFile = forwardRef<InputFileRef, InputFileTypedProps>(
       allowCustomName,
       onRemoveFile,
       onClear,
+      labels,
+      language,
       ...visualProps
     } = props as ReadProps;
 
@@ -105,6 +107,8 @@ const InputFile = forwardRef<InputFileRef, InputFileTypedProps>(
       onRemoveFile,
       onClear,
       onUploadSuccess,
+      labels,
+      language,
       uploadConfig: isUploadMode ? uploadConfig : undefined,
     });
 
@@ -187,6 +191,8 @@ const InputFile = forwardRef<InputFileRef, InputFileTypedProps>(
         {...visualProps}
         standalone
         multiple={multiple}
+        labels={labels}
+        language={language}
         inputFile={hook}
       />
     );

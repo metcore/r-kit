@@ -3,6 +3,7 @@ import { InputGroup, InputGroupControl } from '../input-group';
 import { Input, type InputProps } from './input';
 import { Select, type SelectGroup, type SelectOption } from '../select';
 import countries from '../../assets/countries.json';
+import { getRKitMessages, type RKitLanguage } from '../../lib/locale';
 import { Text } from '../text';
 import { Chip } from '../chip';
 
@@ -28,25 +29,34 @@ const otherCountries = countries.map((country) => ({
   flag: country.flag,
 }));
 
-const dataGroup: (SelectOption<Country> | SelectGroup<Country>)[] = [
-  {
-    label: 'Favorite',
-    options: favoriteCountries,
-  },
-  {
-    label: 'All Country',
-    options: otherCountries,
-  },
-];
+const buildDataGroup = (
+  language?: RKitLanguage
+): (SelectOption<Country> | SelectGroup<Country>)[] => {
+  const t = getRKitMessages(language).inputPhoneNumber;
+  return [
+    {
+      label: t.favorite,
+      options: favoriteCountries,
+    },
+    {
+      label: t.allCountry,
+      options: otherCountries,
+    },
+  ];
+};
 
 export type PhoneNumberValue = {
   dialCode?: string;
   value?: string;
 };
 
-export type InputPhoneNumberProps = Omit<InputProps, 'value' | 'onChange'> & {
+export type InputPhoneNumberProps = Omit<
+  InputProps,
+  'value' | 'onChange' | 'language'
+> & {
   value?: PhoneNumberValue;
   onChange?: (value: PhoneNumberValue) => void;
+  language?: RKitLanguage;
 };
 
 const CountryOption = memo(function CountryOption({
@@ -113,7 +123,9 @@ export function InputPhoneNumber({
   disabled,
   clearAble = true,
   placeholder,
+  language,
 }: InputPhoneNumberProps): React.ReactElement {
+  const dataGroup = useMemo(() => buildDataGroup(language), [language]);
   const [internalValue, setInternalValue] = useState<PhoneNumberValue>({});
   const isControlled = value !== undefined;
   const currentValue = isControlled ? value : internalValue;
@@ -165,6 +177,7 @@ export function InputPhoneNumber({
         onChange={(v) => handleCodeChange(v as SelectOption | null)}
         renderOption={UserOptionRenderer}
         renderValue={renderValue}
+        language={language}
       />
       <InputGroupControl>
         <Input

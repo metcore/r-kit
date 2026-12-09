@@ -84,6 +84,7 @@ diletakkan di luar tabel.
 | `bordered` | `boolean` | `true` | Garis pembatas antar kolom/baris + border card di luar |
 | `striped` | `boolean` | `false` | Warna selang-seling baris genap |
 | `hoverable` | `boolean` | `false` | Highlight baris saat hover |
+| `language` | `'en' \| 'id'` | — | Bahasa teks statis bawaan; prop label spesifik tetap menang |
 
 ## Pilihan Jumlah Baris
 

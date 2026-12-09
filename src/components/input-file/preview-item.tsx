@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { getRKitMessages } from '../../lib/locale';
 import { formatFileSize } from '../../lib/utils';
 import { FormLabel } from '../form';
 import { Icon } from '../icons';
@@ -16,9 +17,9 @@ const PreviewItem = ({
   onReplace,
   disabled = false,
   mode = 'detailed',
-  labelCustomName = 'Attachment File',
+  labelCustomName: labelCustomNameProp,
   onCustomNameChange,
-  customNamePlaceholder = 'Name Attachment',
+  customNamePlaceholder: customNamePlaceholderProp,
   customName,
   audioPlayerProps,
   pdfViewerProps,
@@ -26,7 +27,13 @@ const PreviewItem = ({
   onDownload,
   progress,
   hideDownloadButton = false,
+  labels,
+  language,
 }: PreviewItemProps) => {
+  const t = getRKitMessages(language).inputFile;
+  const labelCustomName = labelCustomNameProp ?? t.attachmentLabel;
+  const customNamePlaceholder =
+    customNamePlaceholderProp ?? t.attachmentPlaceholder;
   const [previewShow, setPreviewShow] = useState({
     isOpen: false,
     isVisible: false,
@@ -108,7 +115,7 @@ const PreviewItem = ({
                 type="button"
                 onClick={onReplace}
                 disabled={disabled}
-                title="Replace file"
+                title={labels?.replaceFile ?? t.replaceFile}
                 aria-label={`Replace ${data.name}`}
                 className="absolute inset-0 flex cursor-pointer items-center justify-center bg-black/30 transition-colors hover:bg-black/40 disabled:cursor-not-allowed disabled:opacity-50"
               >
@@ -123,7 +130,7 @@ const PreviewItem = ({
                 <button
                   type="button"
                   onClick={handleOpenPreview}
-                  title="Preview"
+                  title={labels?.preview ?? t.preview}
                   aria-label={`Preview ${data.name}`}
                   className="absolute inset-0 cursor-pointer"
                 />
@@ -135,7 +142,7 @@ const PreviewItem = ({
             type="button"
             onClick={onRemove}
             disabled={disabled}
-            title="Remove file"
+            title={labels?.removeFile ?? t.removeFile}
             aria-label={`Remove ${data.name}`}
             className={clsx(
               'absolute -top-1 -right-1 z-10 flex size-6 items-center justify-center rounded-full text-white shadow-sm disabled:cursor-not-allowed disabled:opacity-50',
@@ -168,7 +175,9 @@ const PreviewItem = ({
                   className="cursor-pointer disabled:cursor-not-allowed"
                   onClick={handleOpenPreview}
                   disabled={isNotViewable}
-                  title={isNotViewable ? undefined : 'Preview'}
+                  title={
+                    isNotViewable ? undefined : (labels?.preview ?? t.preview)
+                  }
                   aria-label={`Preview ${data.name}`}
                 >
                   {showImage ? (
@@ -229,7 +238,7 @@ const PreviewItem = ({
                       onClick={onReplace}
                       disabled={disabled}
                       className="cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
-                      title="Replace file"
+                      title={labels?.replaceFile ?? t.replaceFile}
                       aria-label={`Replace ${data.name}`}
                     >
                       <Icon
@@ -248,7 +257,7 @@ const PreviewItem = ({
                   onClick={onRemove}
                   disabled={disabled}
                   className="cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
-                  title="Remove file"
+                  title={labels?.removeFile ?? t.removeFile}
                   aria-label={`Remove ${data.name}`}
                 >
                   <Icon name="times" className="size-4 text-gray-700" />
@@ -298,6 +307,7 @@ const PreviewItem = ({
           videoProps={videoPlayerProps}
           iframeProps={pdfViewerProps}
           hideDownloadButton={hideDownloadButton}
+          language={language}
         />
       )}
     </>

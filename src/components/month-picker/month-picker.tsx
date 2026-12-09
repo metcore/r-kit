@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { Chip } from '../chip';
 import { type InputSize } from '../input';
-import { generateMonthOptions } from './helpers';
+import { getRKitMessages, type RKitLanguage } from '../../lib/locale';
 import {
   PickerBase,
   PickerFooter,
@@ -11,8 +11,6 @@ import {
   type PickerModeValueProps,
   type PickerValue,
 } from '../base/components/picker-base';
-
-type MonthPickerLanguage = 'en' | 'id';
 
 type MonthPickerProps = PickerModeValueProps & {
   placeholder?: string;
@@ -28,16 +26,7 @@ type MonthPickerProps = PickerModeValueProps & {
   cancelLabel?: string;
   confirmLabel?: string;
   title?: string;
-  /** Bahasa nama bulan & label tombol default (cancel/confirm). Default `'id'`. */
-  language?: MonthPickerLanguage;
-};
-
-const DEFAULT_LABELS: Record<
-  MonthPickerLanguage,
-  { cancel: string; confirm: string }
-> = {
-  id: { cancel: 'Batalkan', confirm: 'Terapkan' },
-  en: { cancel: 'Cancel', confirm: 'Apply' },
+  language?: RKitLanguage;
 };
 
 export const MonthPicker: React.FC<MonthPickerProps> = ({
@@ -54,14 +43,17 @@ export const MonthPicker: React.FC<MonthPickerProps> = ({
   hint,
   errorMessages,
   tooltip,
-  language = 'id',
+  language,
   cancelLabel,
   confirmLabel,
-  title = 'Month',
+  title: titleProp,
 }) => {
+  const t = getRKitMessages(language);
+  const title = titleProp ?? t.picker.monthTitle;
+  const monthNames = t.picker.monthsShort;
   const monthOptions = useMemo(
-    () => generateMonthOptions(language),
-    [language]
+    () => monthNames.map((name, index) => ({ label: name, value: index })),
+    [monthNames]
   );
 
   const monthLabelMap = useMemo<Record<number, string>>(
@@ -72,8 +64,8 @@ export const MonthPicker: React.FC<MonthPickerProps> = ({
     [monthOptions]
   );
 
-  const resolvedCancelLabel = cancelLabel ?? DEFAULT_LABELS[language].cancel;
-  const resolvedConfirmLabel = confirmLabel ?? DEFAULT_LABELS[language].confirm;
+  const resolvedCancelLabel = cancelLabel ?? t.picker.cancel;
+  const resolvedConfirmLabel = confirmLabel ?? t.picker.apply;
 
   const {
     open,

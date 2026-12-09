@@ -1,5 +1,6 @@
 import clsx from 'clsx';
 import { createContext, useContext, useState } from 'react';
+import { getRKitMessages } from '../../lib/locale';
 import { cn } from '../../lib/utils';
 import {
   Dropdown,
@@ -252,7 +253,9 @@ export function TablePagination({
   dropdownContentClassName,
   dropdownTriggerClassName,
   dropdownItemClassName,
+  language,
 }: TablePaginationProps) {
+  const t = getRKitMessages(language).table;
   const isControlled = selectedPerpage !== undefined;
 
   const [internalPerpage, setInternalPerpage] =
@@ -286,7 +289,7 @@ export function TablePagination({
         <div className="flex items-center gap-3">
           <Text
             as="h5"
-            value="Showing"
+            value={t.showing}
             variant="t1"
             weight="medium"
             className="text-gray-700"
@@ -345,7 +348,7 @@ export function TablePagination({
           {currentPage && totalPage && (
             <Text
               as="h5"
-              value={`Page ${currentPage} of ${totalPage}`}
+              value={t.pageOf(currentPage, totalPage)}
               variant="t1"
               weight="medium"
               className="text-gray-700"

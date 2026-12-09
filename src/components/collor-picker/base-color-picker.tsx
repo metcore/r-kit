@@ -9,6 +9,7 @@ export function BaseColorPicker({
   defaultColor = '',
   onChange,
   children,
+  language,
 }: BaseColorPickerProps): React.ReactElement {
   const initialInput = typeof value === 'string' ? value : defaultColor;
   const init = parseColor(initialInput);
@@ -117,6 +118,7 @@ export function BaseColorPicker({
             alpha={alpha}
             onHsv={applyHsv}
             onAlpha={applyAlpha}
+            language={language}
           />
         </DropdownContent>
       </Dropdown>

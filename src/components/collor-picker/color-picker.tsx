@@ -15,9 +15,10 @@ export function ColorInput({
   placeholder,
   onChange,
   value,
+  language,
 }: ColorInputProps) {
   return (
-    <BaseColorPicker onChange={onChange} value={value}>
+    <BaseColorPicker onChange={onChange} value={value} language={language}>
       {({ toggle, rgb, alpha, display, hasValue }) => {
         const InputColorDisplay = (): React.ReactElement => (
           <button

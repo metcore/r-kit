@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { getRKitMessages, type RKitLanguage } from '../../lib/locale';
 import { cn } from '../../lib/utils';
 import { lockBodyScroll, unlockBodyScroll } from './scroll-lock';
 import { Button } from '../button';
@@ -29,6 +30,7 @@ interface ModalPreviewProps {
     isVisible: boolean;
   };
   hideDownloadButton?: boolean;
+  language?: RKitLanguage;
 }
 
 const ModalPreviewAttachment = ({
@@ -43,7 +45,9 @@ const ModalPreviewAttachment = ({
   videoProps,
   onDownload,
   hideDownloadButton = false,
+  language,
 }: ModalPreviewProps) => {
+  const t = getRKitMessages(language).modal;
   const [mounted, setMounted] = useState(false);
   const [zoom, setZoom] = useState(1);
   const [isDragging, setIsDragging] = useState(false);
@@ -262,6 +266,7 @@ const ModalPreviewAttachment = ({
               onZoomOut={handleZoomOut}
               zoom={zoom}
               hideDownloadButton={hideDownloadButton}
+              downloadLabel={t.download}
             />
           )}
         </div>
@@ -294,11 +299,7 @@ const ModalPreviewAttachment = ({
 
             <div className="pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 rounded-lg bg-black/60 px-4 py-2 backdrop-blur-sm">
               <Text
-                value={
-                  zoom > 1
-                    ? 'Scroll to zoom • Hold and drag to pan'
-                    : 'Scroll to zoom'
-                }
+                value={zoom > 1 ? t.zoomHint : t.zoomHintShort}
                 variant="t3"
                 className="whitespace-nowrap text-white/80!"
               />
@@ -356,12 +357,14 @@ const ZoomController = ({
   onZoomOut,
   onDownload,
   hideDownloadButton,
+  downloadLabel,
 }: {
   zoom: number;
   onZoomIn: () => void;
   onZoomOut: () => void;
   onDownload: () => void;
   hideDownloadButton?: boolean;
+  downloadLabel: string;
 }) => {
   return (
     <div className="pointer-events-auto flex shrink-0 items-center gap-2">
@@ -383,7 +386,7 @@ const ZoomController = ({
           <Icon name="download" />
           <Text
             as={'span'}
-            value={'Download'}
+            value={downloadLabel}
             weight="medium"
             className="text-primary-1000!"
           />

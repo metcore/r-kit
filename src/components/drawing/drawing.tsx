@@ -7,6 +7,7 @@ import {
   useState,
   type PointerEvent as ReactPointerEvent,
 } from 'react';
+import { getRKitMessages } from '../../lib/locale';
 import { cn, fieldHasError } from '../../lib/utils';
 import { FormField, FormHint, FormErrorMessages } from '../form';
 import { Icon } from '../icons';
@@ -41,9 +42,11 @@ const Drawing = forwardRef<DrawingRef, DrawingProps>(
       required,
       size,
       tooltip,
+      language,
     },
     ref
   ) => {
+    const t = getRKitMessages(language).drawing;
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const ctxRef = useRef<CanvasRenderingContext2D | null>(null);
     const isDrawingRef = useRef(false);
@@ -347,7 +350,7 @@ const Drawing = forwardRef<DrawingRef, DrawingProps>(
                 type="button"
                 onClick={undo}
                 disabled={!canUndoNow}
-                aria-label="Undo"
+                aria-label={t.undo}
                 className={cn('w-8 p-2', actionButtonCn(canUndoNow))}
               >
                 <Icon name="arrow-back-alt" size={20} />
@@ -358,7 +361,7 @@ const Drawing = forwardRef<DrawingRef, DrawingProps>(
                 onClick={redo}
                 color="primary"
                 disabled={!canRedoNow}
-                aria-label="Redo"
+                aria-label={t.redo}
                 className={cn('w-8 p-2', actionButtonCn(canRedoNow))}
               >
                 <Icon name="arrow-forward-alt" size={20} />
@@ -375,7 +378,7 @@ const Drawing = forwardRef<DrawingRef, DrawingProps>(
               color={canClearNow ? 'primary' : 'gray'}
               disabled={!canClearNow}
             >
-              Clear
+              {t.clear}
             </Button>
           </div>
         )}

@@ -73,6 +73,7 @@ Metode yang tersedia: `clear`, `undo`, `redo`, `canUndo`, `canRedo`,
 | `readOnly` | `boolean` | `false` | Hanya bisa dilihat |
 | `disabled` | `boolean` | `false` | Menonaktifkan |
 | `size` | `FormSizeType` | — | Ukuran kanvas |
+| `language` | `'en' \| 'id'` | — | Bahasa teks statis bawaan; prop label spesifik tetap menang |
 
 ## Catatan
 

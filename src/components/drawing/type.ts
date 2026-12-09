@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 import type { FormSizeType } from '../form/type';
+import type { RKitLanguage } from '../../lib/locale';
 
 export interface DrawingUploadConfig {
   url: string;
@@ -35,6 +36,7 @@ export interface DrawingRef {
 }
 
 export interface DrawingProps {
+  language?: RKitLanguage;
   strokeColor?: string;
   strokeWidth?: number;
   backgroundColor?: string;

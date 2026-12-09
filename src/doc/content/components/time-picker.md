@@ -76,6 +76,7 @@ yang tersimpan begitu panel dibuka lagi:
 | `errorMessages` | `string` | — | Mengaktifkan keadaan salah |
 | `required` | `boolean` | `false` | Menandai wajib diisi |
 | `disabled` | `boolean` | `false` | Menonaktifkan |
+| `language` | `'en' \| 'id'` | — | Bahasa teks statis bawaan; prop label spesifik tetap menang |
 
 ## Catatan
 

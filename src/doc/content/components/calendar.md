@@ -204,6 +204,7 @@ minggu dan hari, tampilan tahun hanya berlaku untuk `variant="default"` pada
 | `showHeader` | `boolean` | — | Menampilkan kepala kalender |
 | `daysOfWeek`, `months` | `string[]` | — | Nama hari dan bulan kustom |
 | `onMonthChange`, `onYearChange` | `(n: number) => void` | — | Dipanggil saat periode berpindah |
+| `language` | `'en' \| 'id'` | — | Bahasa teks statis bawaan; prop label spesifik tetap menang |
 
 ## Catatan
 

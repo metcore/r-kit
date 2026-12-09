@@ -69,6 +69,7 @@ dipisahkan tanda yang kamu tentukan.
 | `disabled` | `boolean` | `false` | Menonaktifkan |
 | `readOnly` | `boolean` | `false` | Hanya bisa dibaca |
 | `required` | `boolean` | `false` | Menandai wajib diisi |
+| `language` | `'en' \| 'id'` | — | Bahasa teks statis bawaan; prop label spesifik tetap menang |
 
 ## Catatan
 

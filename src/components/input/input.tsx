@@ -206,7 +206,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
           required={false}
           style={mergedStyle}
           className={cn(
-            'w-full min-w-0 rounded-lg border bg-transparent px-2 text-base font-medium text-gray-800 transition outline-none placeholder:text-gray-500',
+            'w-full min-w-0 rounded-lg border bg-transparent pr-0 pl-2 text-base font-medium text-gray-800 transition outline-none placeholder:text-gray-500',
             inputVariants({ size: resolvedSize }),
             'font-metropolis min-w-0! rounded-none border-none focus-visible:outline-none',
             !inGroup && 'h-full',
@@ -224,7 +224,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             type="button"
             variant="tertiary"
             onClick={handleClear}
-            className="cursor-pointer rounded text-center text-gray-700"
+            className="cursor-pointer rounded px-1.5! text-center text-gray-700"
           >
             <Icon name="times-circle" size={20} />
           </Button>

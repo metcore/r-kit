@@ -2,6 +2,7 @@ import type { VariantProps } from 'class-variance-authority';
 import type { ReactNode } from 'react';
 import type { chipVariants } from './chip-variants';
 import type { BaseColor } from '../base/type/base-color';
+import type { RKitLanguage } from '../../lib/locale';
 
 export type ChipValue = string | number;
 
@@ -15,6 +16,7 @@ export interface ChipContextValue {
   dismissible?: boolean;
   onDismiss?: (value: ChipValue) => void;
   dismissLabel?: ChipDismissLabel;
+  language?: RKitLanguage;
 }
 
 /**
@@ -37,6 +39,7 @@ export interface ChipProps extends Omit<
   onDismiss?: (value?: ChipValue) => void;
   /** aria-label tombol silang. Bawaan: "Hapus". */
   dismissLabel?: ChipDismissLabel;
+  language?: RKitLanguage;
   hexColor?: string;
   /**
    * `false` untuk chip yang cuma label: dirender sebagai `<span>` tanpa
@@ -76,5 +79,6 @@ export interface ChipArrayProps {
   onDismiss?: (value: ChipValue) => void;
   /** aria-label tombol silang tiap chip. Bawaan: "Hapus". */
   dismissLabel?: ChipDismissLabel;
+  language?: RKitLanguage;
   onReorder?: (options: ChipOptionProps[]) => void;
 }

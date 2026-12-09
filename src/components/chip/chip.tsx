@@ -2,6 +2,7 @@ import React, { useContext, useState } from 'react';
 import { chipVariants } from './chip-variants';
 import { ChipContext } from './context';
 import type { ChipProps } from './type';
+import { getRKitMessages } from '../../lib/locale';
 import { cn, hexToRgba } from '../../lib/utils';
 
 function getHexStyle(
@@ -45,6 +46,7 @@ export const Chip: React.FC<ChipProps> = ({
   dismissLabel: dismissLabelProp,
   hexColor: hexColorProp,
   interactive: interactiveProp,
+  language: langProp,
 }) => {
   const context = useContext(ChipContext);
 
@@ -55,7 +57,9 @@ export const Chip: React.FC<ChipProps> = ({
   const dismissible = dismissibleProp ?? context?.dismissible ?? false;
   const hexColor = hexColorProp ?? context?.hexColor;
   const dismissLabelSource =
-    dismissLabelProp ?? context?.dismissLabel ?? 'Hapus';
+    dismissLabelProp ??
+    context?.dismissLabel ??
+    getRKitMessages(langProp ?? context?.language).chip.dismiss;
   const dismissLabel =
     typeof dismissLabelSource === 'function'
       ? dismissLabelSource(value)

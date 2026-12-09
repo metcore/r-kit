@@ -1,4 +1,5 @@
 import React from 'react';
+import { getRKitMessages, type RKitLanguage } from '../../lib/locale';
 import { cn } from '../../lib/utils';
 import { Icon } from '../icons';
 import { Input } from '../input';
@@ -121,14 +122,17 @@ function HeaderDivider({ className, ...props }: React.ComponentProps<'div'>) {
 
 type HeaderSearchProps = React.ComponentProps<typeof Input> & {
   containerClassName?: string;
+  language?: RKitLanguage;
 };
 
 function HeaderSearch({
   className,
   containerClassName,
-  placeholder = 'Cari...',
+  placeholder,
+  language,
   ...props
 }: HeaderSearchProps) {
+  const t = getRKitMessages(language).header;
   return (
     <div
       data-slot="header-search"
@@ -143,7 +147,7 @@ function HeaderSearch({
         className="pointer-events-none absolute left-3 text-gray-500"
       />
       <Input
-        placeholder={placeholder}
+        placeholder={placeholder ?? t.searchPlaceholder}
         aria-label="Search"
         className={cn('pl-9', className)}
         {...props}

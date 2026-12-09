@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ChangeEvent, DragEvent } from 'react';
+import { getRKitMessages } from '../../lib/locale';
 import { formatFileSize } from '../../lib/utils';
 import { isLocalFile } from './type';
 import type {
@@ -39,6 +40,8 @@ export type UseInputFileOptions = Pick<
   | 'acceptErrorMessage'
   | 'useCustomName'
   | 'allowCustomName'
+  | 'labels'
+  | 'language'
 >;
 
 /**
@@ -106,7 +109,16 @@ export function useInputFile(opts: UseInputFileOptions = {}) {
     acceptErrorMessage,
     useCustomName,
     allowCustomName,
+    labels,
+    language,
   } = opts;
+  // Dibaca lewat ref di callback xhr supaya objek label inline dari consumer
+  // tidak perlu masuk dependensi apa pun.
+  const labelsRef = useRef(labels);
+  labelsRef.current = labels;
+  // Kamus juga lewat ref: tidak boleh masuk dependensi efek mana pun.
+  const messagesRef = useRef(getRKitMessages(language));
+  messagesRef.current = getRKitMessages(language);
 
   // `multiple` sengaja tri-state: undefined = tidak dibatasi (dipakai hook standalone),
   // false = benar-benar single file.
@@ -269,7 +281,11 @@ export function useInputFile(opts: UseInputFileOptions = {}) {
 
     xhr.upload.onprogress = (event) => {
       if (isStale() || !event.lengthComputable) return;
-      patchUploadState(id, { hint: 'Uploading...' });
+      patchUploadState(id, {
+        hint:
+          labelsRef.current?.uploading ??
+          messagesRef.current.inputFile.uploading,
+      });
       setUploadProgress((prev) => ({
         ...prev,
         [id]: event.loaded / event.total, // 0–1
@@ -287,7 +303,10 @@ export function useInputFile(opts: UseInputFileOptions = {}) {
       if (isStale()) return;
 
       if (xhr.status < 200 || xhr.status >= 300) {
-        fail(`Server error: ${xhr.status}`);
+        fail(
+          labelsRef.current?.serverError?.(xhr.status) ??
+            messagesRef.current.inputFile.serverError(xhr.status)
+        );
         return;
       }
 
@@ -311,7 +330,9 @@ export function useInputFile(opts: UseInputFileOptions = {}) {
 
       patchUploadState(id, {
         uploadStatus: 'success',
-        hint: 'Completed',
+        hint:
+          labelsRef.current?.completed ??
+          messagesRef.current.inputFile.completed,
         uploadedUrl,
       });
       schedule(() => setUploadProgress((prev) => dropKey(prev, id)), 800);
@@ -339,12 +360,16 @@ export function useInputFile(opts: UseInputFileOptions = {}) {
 
     xhr.onerror = () => {
       if (isStale()) return;
-      fail(uploadConfig.errorMessage ?? 'Failed Try Again');
+      fail(
+        uploadConfig.errorMessage ?? messagesRef.current.inputFile.uploadFailed
+      );
     };
 
     xhr.ontimeout = () => {
       if (isStale()) return;
-      fail(uploadConfig.errorMessage ?? 'Failed Try Again');
+      fail(
+        uploadConfig.errorMessage ?? messagesRef.current.inputFile.uploadFailed
+      );
     };
 
     xhr.onabort = () => {
@@ -368,10 +393,8 @@ export function useInputFile(opts: UseInputFileOptions = {}) {
     if (accepted.length === candidates.length) return { accepted };
     return {
       accepted,
-      // bawaan berbahasa Indonesia, sama seperti pesan ukuran/jumlah
       typeError:
-        acceptErrorMessage ??
-        `Tipe file tidak sesuai. Tipe yang diizinkan: ${accept}`,
+        acceptErrorMessage ?? messagesRef.current.inputFile.acceptError(accept),
     };
   };
 
@@ -392,7 +415,10 @@ export function useInputFile(opts: UseInputFileOptions = {}) {
     const base = replaceExisting ? [] : filesRef.current;
 
     if (maxFiles !== undefined && base.length + incoming.length > maxFiles) {
-      setInternalError(maxFilesErrorMessage ?? `Maksimal ${maxFiles} file`);
+      setInternalError(
+        maxFilesErrorMessage ??
+          messagesRef.current.inputFile.maxFilesError(maxFiles)
+      );
       return;
     }
 
@@ -401,7 +427,10 @@ export function useInputFile(opts: UseInputFileOptions = {}) {
       if (oversized.length > 0) {
         setInternalError(
           maxSizeErrorMessage ??
-            `File ${oversized.map((f) => f.name).join(', ')} melebihi ukuran maksimal ${formatFileSize(maxSize)}`
+            messagesRef.current.inputFile.maxSizeError(
+              oversized.map((f) => f.name).join(', '),
+              formatFileSize(maxSize)
+            )
         );
         return;
       }
@@ -476,7 +505,10 @@ export function useInputFile(opts: UseInputFileOptions = {}) {
     if (maxSize !== undefined && selected.size > maxSize) {
       setInternalError(
         maxSizeErrorMessage ??
-          `File ${selected.name} melebihi ukuran maksimal ${formatFileSize(maxSize)}`
+          messagesRef.current.inputFile.maxSizeError(
+            selected.name,
+            formatFileSize(maxSize)
+          )
       );
       return;
     }

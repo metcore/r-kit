@@ -101,8 +101,22 @@ disembunyikan. Trigger kustom (`trigger`) ikut terkunci.
 | `calendarProps` | `CalendarOverrideProps` | — | Meneruskan prop ke kalender di dalamnya |
 | `autoWidth` | `boolean` | — | Lebar mengikuti isi |
 | `showController` | `boolean` | — | Menampilkan tombol navigasi bulan |
+| `resetLabel`, `cancelLabel`, `confirmLabel` | `string` | `Reset` / `Cancel` / `Apply` | Teks tombol panel |
+| `startDatePlaceholder`, `endDatePlaceholder` | `string` | `Start Date` / `End Date` | Placeholder isian mode `range` |
+| `shortcutLabels` | `Partial<Record<DatePickerShortcut, string>>` | `Last Week`, `Last 7 Days`, dst. | Teks pintasan rentang mode `range` (`lastWeek`, `last7Days`, `last30Days`, `currentMonth`, `lastYear`) |
+| `language` | `'en' \| 'id'` | — | Bahasa teks statis bawaan; prop label spesifik tetap menang |
 
 ## Catatan
+
+Teks pintasan rentang ("Last 7 Days" dan kawan-kawan) diganti lewat
+`shortcutLabels`. Kunci yang tidak diisi tetap memakai teks bawaan.
+
+```tsx
+<DatePicker
+  mode="range"
+  shortcutLabels={{ last7Days: '7 hari terakhir', lastYear: 'Tahun lalu' }}
+/>
+```
 
 Memakai `value` pada mode `range` — atau sebaliknya — membuat pilihan
 tidak pernah tampil. Pastikan pasangan propnya sesuai modenya.

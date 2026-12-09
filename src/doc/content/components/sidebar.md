@@ -105,6 +105,7 @@ const terbuka = state === 'expanded' || isHovered;
 | `side` | `left \| right` | `left` | Sisi penempatan |
 | `variant` | `sidebar \| floating \| inset` | `sidebar` | Gaya panel |
 | `collapsible` | `offcanvas \| icon \| none` | `icon` | Cara menciut |
+| `language` | `'en' \| 'id'` | — | Bahasa teks statis bawaan; prop label spesifik tetap menang |
 
 ## Props — SidebarProvider
 

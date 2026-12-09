@@ -1,5 +1,6 @@
 import type { Key, ReactNode } from 'react';
 import type { AxiosInstance } from 'axios';
+import type { RKitLanguage } from '../../lib/locale';
 
 export type SortOrder = 'asc' | 'desc' | null;
 export type PageMode = 'page' | 'offset';
@@ -193,4 +194,5 @@ export interface ApiTableProps<
   bordered?: boolean;
   striped?: boolean;
   hoverable?: boolean;
+  language?: RKitLanguage;
 }

@@ -80,7 +80,7 @@ bawaan ikut menyesuaikan kecuali kamu set sendiri:
 | `tooltip` | `string` | — | Keterangan saat disentuh |
 | `required` | `boolean` | `false` | Menandai wajib diisi |
 | `disabled` | `boolean` | `false` | Menonaktifkan |
-| `language` | `en \| id` | `id` | Bahasa nama bulan serta `cancelLabel`/`confirmLabel` bawaan |
+| `language` | `'en' \| 'id'` | — | Bahasa teks statis bawaan; prop label spesifik tetap menang |
 
 ## Catatan
 

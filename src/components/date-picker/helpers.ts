@@ -50,13 +50,19 @@ const getFormatConfig = (format: DateFormat) => {
 };
 
 // Format Date to custom format
-const formatDateToString = (date: Date | null, format: DateFormat): string => {
+// Nama bulan bisa diganti lewat parameter; bawaannya daftar lama di atas.
+const formatDateToString = (
+  date: Date | null,
+  format: DateFormat,
+  shortMonths: readonly string[] = monthsShort,
+  fullMonths: readonly string[] = monthsFull
+): string => {
   if (!date) return '';
 
   const day = String(date.getDate()).padStart(2, '0');
   const month = String(date.getMonth() + 1).padStart(2, '0');
-  const monthShort = monthsShort[date.getMonth()];
-  const monthFull = monthsFull[date.getMonth()];
+  const monthShort = shortMonths[date.getMonth()];
+  const monthFull = fullMonths[date.getMonth()];
   const year = date.getFullYear();
 
   const hours = String(date.getHours()).padStart(2, '0');
@@ -117,15 +123,19 @@ function formatDateLocal(date: Date) {
   return `${y}-${m}-${d}`;
 }
 
-const parseMonthName = (monthStr: string): number | null => {
+const parseMonthName = (
+  monthStr: string,
+  shortMonths: readonly string[] = monthsShort,
+  fullMonths: readonly string[] = monthsFull
+): number | null => {
   const monthLower = monthStr.toLowerCase();
 
-  const shortIndex = monthsShort.findIndex(
+  const shortIndex = shortMonths.findIndex(
     (m) => m.toLowerCase() === monthLower
   );
   if (shortIndex !== -1) return shortIndex + 1;
 
-  const fullIndex = monthsFull.findIndex((m) => m.toLowerCase() === monthLower);
+  const fullIndex = fullMonths.findIndex((m) => m.toLowerCase() === monthLower);
   if (fullIndex !== -1) return fullIndex + 1;
 
   return null;

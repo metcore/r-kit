@@ -12,6 +12,7 @@ import {
 import { Text } from '../text';
 import type { ApiTableProps, Filters, HideBelow, RowLike } from './types';
 import { getPath } from './utils';
+import { getRKitMessages } from '../../lib/locale';
 import { cn } from '../../lib/utils';
 
 function defaultRowKey(row: RowLike, index: number): Key {
@@ -38,7 +39,7 @@ export const ApiTable = <
 >({
   t,
   columns,
-  emptyText = 'No data found.',
+  emptyText: emptyTextProp,
   rowKey,
   onRowClick,
   renderEmptyData,
@@ -50,7 +51,11 @@ export const ApiTable = <
   bordered = true,
   striped = false,
   hoverable = false,
+  language,
 }: ApiTableProps<T, F>): ReactElement => {
+  const msg = getRKitMessages(language).apiTable;
+  // `null` eksplisit tetap dihormati, sama seperti default parameter.
+  const emptyText = emptyTextProp === undefined ? msg.empty : emptyTextProp;
   const colCount = columns.length;
   const skeletonCount = loadingRowCount ?? Math.min(t.pageSize, 8);
 
@@ -70,7 +75,7 @@ export const ApiTable = <
           className="pointer-events-none absolute top-3 right-3 z-10 flex items-center gap-1.5 rounded-full border border-slate-100 bg-white px-3 py-1"
         >
           <div className="h-3 w-3 animate-spin rounded-full border-2 border-slate-400 border-t-transparent" />
-          <span className="text-xs text-slate-500">Loading…</span>
+          <span className="text-xs text-slate-500">{msg.loading}</span>
         </div>
       )}
 
@@ -176,7 +181,7 @@ export const ApiTable = <
                     <div className="mx-auto flex max-w-sm flex-col items-center gap-1 py-8 text-center">
                       <Icon name="info-circle-fill" />
                       <p className="text-sm font-medium text-slate-700">
-                        Failed to load data
+                        {msg.loadFailed}
                       </p>
                       <p className="text-xs text-slate-500">
                         {t.error.message}
@@ -186,7 +191,7 @@ export const ApiTable = <
                         onClick={t.refetch}
                         className="mt-3 rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-slate-700 active:scale-95"
                       >
-                        Try again
+                        {msg.tryAgain}
                       </button>
                     </div>
                   </TableCell>
@@ -284,6 +289,7 @@ export const ApiTable = <
               numberOnClick={(p) => t.setPage(p)}
               prevOnClick={() => t.setPage(Math.max(t.page - 1, 1))}
               nextOnClick={() => t.setPage(Math.min(t.page + 1, t.totalPages))}
+              language={language}
             />
           </div>
         )}

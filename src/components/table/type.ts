@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import type { RKitLanguage } from '../../lib/locale';
 
 export interface TableRootProps {
   className?: string;
@@ -73,4 +74,5 @@ export type TablePaginationProps = {
   dropdownTriggerClassName?: string;
   dropdownContentClassName?: string;
   dropdownItemClassName?: string;
+  language?: RKitLanguage;
 };

@@ -5,6 +5,7 @@ import {
   type CSSProperties,
   type ReactElement,
 } from 'react';
+import { getRKitMessages } from '../../lib/locale';
 import type { ImageProps, ImageLoader } from './type';
 import { Modal, ModalBody } from '../modal';
 import { Text } from '../text';
@@ -57,8 +58,10 @@ function Image({
   className,
   style,
   onLoad,
+  language,
   ...rest
 }: ImageProps): ReactElement {
+  const t = getRKitMessages(language).image;
   const [loaded, setLoaded] = useState(false);
 
   const [openImageModal, setOpenImageModal] = useState(false);
@@ -175,10 +178,15 @@ function Image({
         {...rest}
       />
 
-      <Modal position="top" isOpen={openImageModal} onClose={handleCloseImage}>
+      <Modal
+        position="top"
+        isOpen={openImageModal}
+        onClose={handleCloseImage}
+        language={language}
+      >
         <ModalBody>
           <div className="flex min-h-[300px] items-center justify-center">
-            {!modalLoaded && <Text> Loading image...</Text>}
+            {!modalLoaded && <Text>{` ${t.loading}`}</Text>}
 
             {openImageModal && (
               <img

@@ -1,20 +1,26 @@
+import type { RKitMessages } from '../../lib/locale';
 import type { CalendarTypes } from './type';
 
-export const typeOptions: { label: string; value: CalendarTypes }[] = [
+type ViewLabels = RKitMessages['calendar']['views'];
+
+// Label tampilan diambil dari kamus bahasa.
+export const getTypeOptions = (
+  views: ViewLabels
+): { label: string; value: CalendarTypes }[] => [
   {
-    label: 'Year',
+    label: views.year,
     value: 'year',
   },
   {
-    label: 'Month',
+    label: views.month,
     value: 'month',
   },
   {
-    label: 'Week',
+    label: views.week,
     value: 'week',
   },
   {
-    label: 'Day',
+    label: views.day,
     value: 'day',
   },
   // {

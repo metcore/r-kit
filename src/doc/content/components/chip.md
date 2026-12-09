@@ -91,6 +91,7 @@ const OPSI: ChipOptionProps[] = [
 | `hexColor` | `string` | — | Warna bebas |
 | `interactive` | `boolean` | `true` | `false` untuk chip yang cuma label: dirender sebagai `<span>` tanpa kursor pointer dan efek hover |
 | `disabled` | `boolean` | `false` | Menonaktifkan |
+| `language` | `'en' \| 'id'` | — | Bahasa teks statis bawaan; prop label spesifik tetap menang |
 
 ## Props — ChipGroup
 
@@ -110,6 +111,7 @@ const OPSI: ChipOptionProps[] = [
 | `onReorder` | `(options) => void` | — | Dipanggil saat urutan berubah |
 | `scrollable` | `boolean` | `false` | Membuat daftar bisa digulir |
 | `header`, `footer` | `ReactNode` | — | Konten di atas dan bawah daftar |
+| `language` | `'en' \| 'id'` | — | Bahasa teks statis bawaan; prop label spesifik tetap menang |
 
 ## Catatan
 

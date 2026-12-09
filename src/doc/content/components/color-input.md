@@ -71,6 +71,7 @@ diperbarui dari parent.
 | `errorMessages` | `string \| string[]` | — | Mengaktifkan keadaan salah |
 | `required` | `boolean` | `false` | Menandai wajib diisi |
 | `disabled` | `boolean` | `false` | Menonaktifkan |
+| `language` | `'en' \| 'id'` | — | Bahasa teks statis bawaan; prop label spesifik tetap menang |
 
 Prop `Input` lain diteruskan, kecuali `value`, `onChange`, dan
 `children` yang dipakai ulang dengan makna berbeda.

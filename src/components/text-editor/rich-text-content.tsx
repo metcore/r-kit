@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { Button } from '../button';
 import { Icon } from '../icons';
 import { lockBodyScroll, unlockBodyScroll } from '../modal/scroll-lock';
+import { getRKitMessages, type RKitLanguage } from '../../lib/locale';
 import { RICH_TEXT_CONTENT_CSS } from './helpers/rich-text-content-css.generated';
 import { addTrailingBreaks } from './helpers/trailing-breaks';
 
@@ -66,6 +67,7 @@ export interface RichTextContentProps {
   onFullscreenChange?: (isFullscreen: boolean) => void;
   /** Teks tombol layar penuh. Bawaan: "Layar penuh" / "Keluar layar penuh". */
   fullscreenLabels?: { enter?: string; exit?: string };
+  language?: RKitLanguage;
 }
 
 const SANDBOX = 'allow-scripts allow-popups allow-popups-to-escape-sandbox';
@@ -417,7 +419,7 @@ function ContentFrame({
 
 export function RichTextContent({
   html,
-  title = 'Konten',
+  title: titleProp,
   className,
   baseCss,
   stylesheets,
@@ -429,7 +431,10 @@ export function RichTextContent({
   onFullscreenChange,
   fullscreenLabels,
   editorCss = 'auto',
+  language,
 }: RichTextContentProps) {
+  const t = getRKitMessages(language).textEditor;
+  const title = titleProp ?? t.contentTitle;
   const wrapperRef = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
   // Dibaca sekali tepat sebelum iframe dibuat, supaya srcdoc tidak berubah
@@ -538,8 +543,8 @@ export function RichTextContent({
     };
   }, [isFullscreen]);
 
-  const labelEnter = fullscreenLabels?.enter ?? 'Layar penuh';
-  const labelExit = fullscreenLabels?.exit ?? 'Keluar layar penuh';
+  const labelEnter = fullscreenLabels?.enter ?? t.fullscreenEnter;
+  const labelExit = fullscreenLabels?.exit ?? t.fullscreenExit;
 
   return (
     <div

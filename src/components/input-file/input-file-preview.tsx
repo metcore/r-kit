@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import clsx from 'clsx';
+import { getRKitMessages } from '../../lib/locale';
 import { Text } from '../text';
 import { PreviewItem } from './preview-item';
 import type { FileItem, InputFilePreviewProps } from './type';
@@ -13,7 +14,9 @@ export function InputFilePreview({
   videoPlayerProps,
   onDownload,
   mode,
-  title = 'Selected Files',
+  title,
+  labels,
+  language,
   onLoadMore,
   hasMore = false,
   isLoadingMore = false,
@@ -74,6 +77,8 @@ export function InputFilePreview({
 
   if (files.length === 0) return null;
 
+  const t = getRKitMessages(language).inputFile;
+
   const list = (
     <div
       className={`flex ${mode === 'compact' ? 'flex-wrap' : 'flex-col'} gap-3`}
@@ -91,7 +96,9 @@ export function InputFilePreview({
             videoPlayerProps={videoPlayerProps}
             onRemove={() => removeFile(i)}
             onReplace={() => triggerReplace(i)}
-            labelCustomName={item?.label}
+            labelCustomName={item?.label ?? labels?.customName}
+            labels={labels}
+            language={language}
             customNamePlaceholder={customNamePlaceholder}
             progress={uploadProgress[item.id]}
             customName={customNames[item.id] ?? item.customName ?? item.name}
@@ -121,14 +128,23 @@ export function InputFilePreview({
       />
 
       <div className="flex items-center justify-between">
-        <Text value={title} variant="t1" weight="semibold" as="h1" />
+        <Text
+          value={title ?? labels?.selectedFiles ?? t.selectedFiles}
+          variant="t1"
+          weight="semibold"
+          as="h1"
+        />
         <button
           type="button"
           onClick={clearAll}
           disabled={disabled}
           className="cursor-pointer disabled:opacity-50"
         >
-          <Text value="Clear" weight="semibold" color="danger" />
+          <Text
+            value={labels?.clear ?? t.clear}
+            weight="semibold"
+            color="danger"
+          />
         </button>
       </div>
 
@@ -143,7 +159,7 @@ export function InputFilePreview({
             <div className="flex items-center justify-center gap-2 py-3">
               <span className="border-t-success-500 size-5 animate-spin rounded-full border-2 border-gray-200" />
               <Text
-                value="Loading..."
+                value={labels?.loadingMore ?? t.loading}
                 variant="t3"
                 className="text-gray-600!"
               />

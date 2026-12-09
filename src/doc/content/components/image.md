@@ -91,6 +91,7 @@ const loaderSaya = ({ src, width, quality }) =>
 | `placeholder` | `empty \| blur` | `empty` | Tampilan selagi memuat |
 | `blurDataURL` | `string` | — | Wajib bila `placeholder="blur"` |
 | `loader` | `ImageLoader` | — | Membangun URL tiap kandidat srcSet |
+| `language` | `'en' \| 'id'` | — | Bahasa teks statis bawaan; prop label spesifik tetap menang |
 
 ## Catatan
 

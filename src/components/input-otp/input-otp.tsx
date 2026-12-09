@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { Input } from '../input';
+import { getRKitMessages, type RKitLanguage } from '../../lib/locale';
 import { cn } from '../../lib/utils';
 import { FormField } from '../form';
 
@@ -31,6 +32,7 @@ export interface InputOTPProps {
   className?: string;
   size?: InputOTPSize;
   tooltip?: string;
+  language?: RKitLanguage;
 }
 
 const PATTERNS: Record<InputOTPType, RegExp> = {
@@ -70,6 +72,7 @@ export const InputOTP = ({
   className,
   size = 'md',
   tooltip,
+  language,
 }: InputOTPProps): React.ReactElement => {
   const inputsRef = React.useRef<Array<HTMLInputElement | null>>([]);
   const generatedId = React.useId();
@@ -255,7 +258,7 @@ export const InputOTP = ({
       <div
         className="flex items-center gap-2"
         role="group"
-        aria-label={label ?? 'Verification code'}
+        aria-label={label ?? getRKitMessages(language).inputOtp.label}
       >
         {name !== undefined && name.length > 0 && (
           <input type="hidden" name={name} value={value} required={required} />

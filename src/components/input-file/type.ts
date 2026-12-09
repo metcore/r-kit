@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import type { ButtonVariantProps } from '../button';
 import type { UseInputFileReturn } from './use-input-file';
 import type { BaseColor } from '../base/type/base-color';
+import type { RKitLanguage } from '../../lib/locale';
 
 export type UploadStatus = 'idle' | 'uploading' | 'success' | 'error';
 
@@ -54,7 +55,34 @@ export const isRemoteFile = (i: FileItem): i is RemoteFileItem =>
 
 export type InputFileValue = File | RemoteFile | FileItem;
 
+/** Teks bawaan InputFile yang bisa diganti, mis. untuk UI berbahasa Indonesia. */
+export interface InputFileLabels {
+  /** Judul daftar file. Bawaan: "Selected Files". */
+  selectedFiles?: string;
+  /** Tombol hapus semua file. Bawaan: "Clear". */
+  clear?: string;
+  /** Saat memuat file berikutnya (infinite). Bawaan: "Loading...". */
+  loadingMore?: string;
+  /** Label isian nama file (`allowCustomName`). Bawaan: "Attachment File". */
+  customName?: string;
+  /** Tooltip tombol ganti file. Bawaan: "Replace file". */
+  replaceFile?: string;
+  /** Tooltip tombol pratinjau. Bawaan: "Preview". */
+  preview?: string;
+  /** Tooltip tombol hapus file. Bawaan: "Remove file". */
+  removeFile?: string;
+  /** Keterangan saat file sedang diunggah. Bawaan: "Uploading...". */
+  uploading?: string;
+  /** Keterangan setelah unggah berhasil. Bawaan: "Completed". */
+  completed?: string;
+  /** Pesan saat server membalas status non-2xx. Bawaan: `Server error: <status>`. */
+  serverError?: (status: number) => string;
+}
+
 export interface InputFileProps extends PlayerProps {
+  /** Mengganti teks bawaan di daftar file dan status unggah. */
+  labels?: InputFileLabels;
+  language?: RKitLanguage;
   value?: InputFileValue[];
   onChange?: (files: FileItem[]) => void;
   multiple?: boolean;
@@ -121,6 +149,8 @@ export interface PreviewItemProps extends PlayerProps {
   progress?: number;
   mode?: PreviewMode;
   hideDownloadButton?: boolean;
+  labels?: InputFileLabels;
+  language?: RKitLanguage;
 }
 
 export type PreviewMode = 'detailed' | 'compact';
@@ -159,7 +189,10 @@ export interface UploadedFile<UploadedData> {
 export interface InputFilePreviewProps
   extends
     PlayerProps,
-    Pick<InputFileProps, 'customNamePlaceholder' | 'onDownload'> {
+    Pick<
+      InputFileProps,
+      'customNamePlaceholder' | 'onDownload' | 'labels' | 'language'
+    > {
   inputFile: UseInputFileReturn;
   className?: string;
   mode?: PreviewMode;
@@ -219,6 +252,9 @@ export type UploadFileValueInput = string | UploadFileEntry;
 
 /** Props yang sama untuk kedua mode (visual + batasan). */
 export interface InputFileCommonProps extends PlayerProps {
+  /** Mengganti teks bawaan di daftar file dan status unggah. */
+  labels?: InputFileLabels;
+  language?: RKitLanguage;
   accept?: string;
   maxSize?: number;
   maxFiles?: number;

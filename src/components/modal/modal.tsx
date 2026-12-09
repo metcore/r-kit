@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from '../icons';
+import { getRKitMessages } from '../../lib/locale';
 import { cn } from '../../lib/utils';
 import type { ModalComponentProps, ModalProps } from './type';
 import { modalOverlayVariants, modalVariants } from './modal-variants';
@@ -17,7 +18,9 @@ export const Modal: React.FC<ModalProps> = ({
   closable = true,
   closeOnOverlayClick = false,
   closeOnEsc = true,
+  language,
 }) => {
+  const t = getRKitMessages(language).modal;
   const [mounted, setMounted] = React.useState<boolean>(false);
   const [isVisible, setIsVisible] = React.useState<boolean>(isOpen);
   const [animationState, setAnimationState] = React.useState<'open' | 'closed'>(
@@ -152,7 +155,7 @@ export const Modal: React.FC<ModalProps> = ({
               type="button"
               onClick={onClose}
               className="focus:ring-primary-300 absolute top-4 right-4 cursor-pointer rounded-sm p-1 text-gray-900 opacity-70 transition hover:opacity-100 focus:ring-2 focus:outline-none"
-              aria-label="Close"
+              aria-label={t.close}
             >
               <Icon name="times" size={24} />
             </button>
@@ -172,7 +175,7 @@ export const Modal: React.FC<ModalProps> = ({
                     type="button"
                     onClick={onClose}
                     className="focus:ring-primary-300 mt-0.5 shrink-0 cursor-pointer rounded-sm p-1 text-gray-900 opacity-70 transition hover:opacity-100 focus:ring-2 focus:outline-none"
-                    aria-label="Close"
+                    aria-label={t.close}
                   >
                     <Icon name="times" size={20} />
                   </button>

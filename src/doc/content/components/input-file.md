@@ -172,7 +172,9 @@ const berkas = useInputFile({
 | `onDownload` | `({ src, name }) => void` | — | Dipanggil saat tombol unduh ditekan |
 | `previewMode` | `detailed \| compact` | — | Kerapatan daftar pratinjau |
 | `hideDownloadButton` | `boolean` | `false` | Menyembunyikan tombol unduh |
+| `labels` | `InputFileLabels` | — | Mengganti teks bawaan: judul daftar (`selectedFiles`), `clear`, `loadingMore`, `customName`, tooltip `replaceFile`/`preview`/`removeFile`, status `uploading`/`completed`, dan `serverError(status)` |
 | `disabled` | `boolean` | `false` | Menonaktifkan |
+| `language` | `'en' \| 'id'` | — | Bahasa teks statis bawaan; prop label spesifik tetap menang |
 
 ## Catatan
 
