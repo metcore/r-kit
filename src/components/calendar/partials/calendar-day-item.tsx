@@ -1,6 +1,7 @@
 import clsx from 'clsx';
 import { formatDateLocal } from '../../date-picker';
 import { Icon } from '../../icons';
+import { getRKitMessages } from '../../../lib/locale';
 import createDateStyleHelpers from '../helpers/create-date-style-helpers';
 import type { CalendarDayItemProps } from '../type';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../tooltip';
@@ -22,7 +23,9 @@ export default function CalendarDayItem({
   events,
   backdropOnClick,
   disabledDateClassName,
+  language,
 }: CalendarDayItemProps) {
+  const t = getRKitMessages(language);
   const dayConfig = helpers.getDayConfig(day);
   const isSelected = helpers.isDateSelected(day);
   const dots = dayConfig?.dots || [];
@@ -92,7 +95,9 @@ export default function CalendarDayItem({
                   size={20}
                 />
               </TooltipTrigger>
-              <TooltipContent side="bottom">Add Schedule</TooltipContent>
+              <TooltipContent side="bottom">
+                {t.calendar.addSchedule}
+              </TooltipContent>
             </Tooltip>
           </div>
         )}

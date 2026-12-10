@@ -27,6 +27,7 @@ import { Button } from '../button';
 import { FormField } from '../form';
 import { Icon } from '../icons';
 import { lockBodyScroll, unlockBodyScroll } from '../modal/scroll-lock';
+import { getRKitMessages } from '../../lib/locale';
 import ButtonNode from './extension/button-node';
 import HighlightMark from './extension/highlight-mark';
 import HtmlBlockNode from './extension/html-block-node';
@@ -43,6 +44,7 @@ import { wrapLooseStyles } from './helpers/html-block-content';
 import AdvanceGroup from './partials/advance-group';
 import AlignmentGroup from './partials/alignment-group';
 import FormattingGroup from './partials/formatting-group';
+import HistoryGroup from './partials/history-group';
 import IndentGroup from './partials/indent-group';
 import { InsertGroup } from './partials/insert-group';
 import TableGroup from './partials/table-group';
@@ -72,9 +74,11 @@ const TextEditor = forwardRef<TextEditorRef, TextEditorProps>(
       fullscreen = true,
       onFullscreenChange,
       plugins,
+      language,
     },
     ref
   ) {
+    const t = getRKitMessages(language).textEditor;
     // props
     const {
       disabled: uiDisabled = false,
@@ -127,7 +131,7 @@ const TextEditor = forwardRef<TextEditorRef, TextEditorProps>(
     const showToolbar = plugins?.showToolbar;
     const isToolbarOff = showToolbar === false;
     const pluginToolbar = showToolbar === false ? undefined : showToolbar;
-    const resolvedToolbar = {
+    const contentGroups = {
       formatting: pluginToolbar?.formatting ?? toolbarFormatting ?? true,
       alignment: pluginToolbar?.alignment ?? toolbarAlignment ?? true,
       list: pluginToolbar?.list ?? toolbarList ?? true,
@@ -135,6 +139,15 @@ const TextEditor = forwardRef<TextEditorRef, TextEditorProps>(
       table: pluginToolbar?.table ?? toolbarTable ?? true,
       indent: pluginToolbar?.indent ?? toolbarIndent ?? true,
       advance: pluginToolbar?.advance ?? toolbarAdvance ?? false,
+    };
+    const toolbarLabels = plugins?.toolbarLabels;
+    // Undo/redo baru ditambahkan belakangan: consumer yang mematikan semua
+    // grup lain untuk menyembunyikan toolbar tidak boleh tiba-tiba melihat
+    // toolbar berisi undo/redo saja, kecuali `history: true` diminta eksplisit.
+    const resolvedToolbar = {
+      history:
+        pluginToolbar?.history ?? Object.values(contentGroups).some(Boolean),
+      ...contentGroups,
     };
     // Tanpa grup apa pun, batang toolbar (dan spacer pengimbang margin-nya)
     // tidak di-render sama sekali, bukan cuma jadi strip kosong.
@@ -327,11 +340,9 @@ const TextEditor = forwardRef<TextEditorRef, TextEditorProps>(
         Subscript,
         ButtonNode,
         DivNode,
-        HtmlBlockNode.configure(
-          plugins?.inputHtml?.tooltip !== undefined
-            ? { editTooltip: plugins.inputHtml.tooltip }
-            : {}
-        ),
+        HtmlBlockNode.configure({
+          editTooltip: plugins?.inputHtml?.tooltip ?? t.htmlTooltip,
+        }),
         FontSize,
         TextStyle,
         LineHeight,
@@ -500,8 +511,8 @@ const TextEditor = forwardRef<TextEditorRef, TextEditorProps>(
     if (editor === undefined || editor === null) return null;
 
     const fullscreenLabel = isFullscreen
-      ? (plugins?.inputFullscreen?.labelExit ?? 'Keluar layar penuh')
-      : (plugins?.inputFullscreen?.labelEnter ?? 'Layar penuh');
+      ? (plugins?.inputFullscreen?.labelExit ?? t.fullscreenExit)
+      : (plugins?.inputFullscreen?.labelEnter ?? t.fullscreenEnter);
 
     return (
       <FormField
@@ -600,8 +611,19 @@ const TextEditor = forwardRef<TextEditorRef, TextEditorProps>(
                               : undefined
                           }
                         >
+                          {resolvedToolbar.history === true && (
+                            <HistoryGroup
+                              language={language}
+                              disabled={isHtmlMode || resolvedDisabled}
+                              editor={editor}
+                              labelUndo={toolbarLabels?.undo}
+                              labelRedo={toolbarLabels?.redo}
+                            />
+                          )}
                           {resolvedToolbar?.formatting && (
                             <FormattingGroup
+                              language={language}
+                              labels={toolbarLabels}
                               disabled={isHtmlMode || resolvedDisabled}
                               editor={editor}
                               paragrapghLabel={
@@ -610,6 +632,8 @@ const TextEditor = forwardRef<TextEditorRef, TextEditorProps>(
                             />
                           )}
                           <AlignmentGroup
+                            language={language}
+                            labels={toolbarLabels}
                             disabled={isHtmlMode || resolvedDisabled}
                             editor={editor}
                             isAlignmentActive={resolvedToolbar?.alignment}
@@ -618,15 +642,22 @@ const TextEditor = forwardRef<TextEditorRef, TextEditorProps>(
                             labelRight={plugins?.inputAlignment?.labelRight}
                             labelCenter={plugins?.inputAlignment?.labelCenter}
                             labelJustify={plugins?.inputAlignment?.labelJustify}
+                            labelAlignment={
+                              plugins?.inputAlignment?.labelAlignment
+                            }
                           />
                           {resolvedToolbar?.indent && (
                             <IndentGroup
+                              language={language}
+                              labels={toolbarLabels}
                               disabled={isHtmlMode || resolvedDisabled}
                               editor={editor}
                             />
                           )}
                           {resolvedToolbar?.insert && (
                             <InsertGroup
+                              language={language}
+                              labels={toolbarLabels}
                               disabled={isHtmlMode || resolvedDisabled}
                               editor={editor}
                               attachmentField={attachmentField}
@@ -641,13 +672,17 @@ const TextEditor = forwardRef<TextEditorRef, TextEditorProps>(
                           )}
                           {resolvedToolbar?.table && (
                             <TableGroup
+                              language={language}
                               disabled={isHtmlMode || resolvedDisabled}
                               editor={editor}
+                              labels={plugins?.inputTable}
                             />
                           )}
                           {resolvedToolbar?.advance && (
                             <AdvanceGroup
+                              language={language}
                               editor={editor}
+                              labels={toolbarLabels}
                               disabled={resolvedDisabled}
                               onModeChange={async (nextMode) => {
                                 if (nextMode) {
@@ -674,13 +709,17 @@ const TextEditor = forwardRef<TextEditorRef, TextEditorProps>(
                               aria-expanded={isToolbarExpanded}
                               title={
                                 isToolbarExpanded
-                                  ? 'Show fewer tools'
-                                  : 'Show all tools'
+                                  ? (toolbarLabels?.showFewerTools ??
+                                    t.showFewerTools)
+                                  : (toolbarLabels?.showAllTools ??
+                                    t.showAllTools)
                               }
                               aria-label={
                                 isToolbarExpanded
-                                  ? 'Show fewer tools'
-                                  : 'Show all tools'
+                                  ? (toolbarLabels?.showFewerTools ??
+                                    t.showFewerTools)
+                                  : (toolbarLabels?.showAllTools ??
+                                    t.showAllTools)
                               }
                               onClick={() =>
                                 setIsToolbarExpanded((prev) => !prev)

@@ -115,6 +115,22 @@ export default function TextEditorPage() {
     />
   `);
 
+  const languageExample = dedent(`
+    // Tooltip toolbar, menu, dan modal bawaan berbahasa Indonesia
+    <TextEditor label="Deskripsi" language="id" />
+  `);
+
+  const customLabelsExample = dedent(`
+    <TextEditor
+      label="Deskripsi"
+      plugins={{
+        toolbarLabels: { undo: 'Urungkan', redo: 'Ulangi', bold: 'Tebal' },
+        inputTable: { labelTable: 'Tabel', labelAddTable: 'Tambah tabel' },
+        inputAlignment: { labelAlignment: 'Perataan' },
+      }}
+    />
+  `);
+
   const defaultExample = dedent(`
     <TextEditor
       label="Description"
@@ -510,6 +526,36 @@ export default function TextEditorPage() {
               label="Description"
               value={disabledValue}
               onChange={(v) => setDisabledValue(v.getHTML())}
+            />
+          </MainSection>
+
+          <MainSection
+            title="Text Editor Bahasa Indonesia"
+            code={languageExample}
+            className="col-span-2"
+          >
+            <TextEditor label="Deskripsi" language="id" />
+          </MainSection>
+
+          <MainSection
+            title="Text Editor Label Kustom"
+            code={customLabelsExample}
+            className="col-span-2"
+          >
+            <TextEditor
+              label="Deskripsi"
+              plugins={{
+                toolbarLabels: {
+                  undo: 'Urungkan',
+                  redo: 'Ulangi',
+                  bold: 'Tebal',
+                },
+                inputTable: {
+                  labelTable: 'Tabel',
+                  labelAddTable: 'Tambah tabel',
+                },
+                inputAlignment: { labelAlignment: 'Perataan' },
+              }}
             />
           </MainSection>
         </GridWrapper>

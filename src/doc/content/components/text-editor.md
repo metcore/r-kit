@@ -83,6 +83,46 @@ sama, klik latar, atau `Esc`; kalau ada menu atau modal lain yang terbuka,
 <TextEditor fullscreen={false} />
 ```
 
+## Undo dan Redo
+
+Tombol undo/redo tampil di awal bilah alat (pintasan `Ctrl/Cmd+Z` dan
+`Ctrl/Cmd+Shift+Z` tetap berfungsi). Matikan lewat
+`plugins.showToolbar.history`. Kalau semua grup lain dimatikan, undo/redo
+ikut tersembunyi kecuali `history: true` diisi eksplisit.
+
+```tsx
+<TextEditor plugins={{ showToolbar: { history: false } }} />
+```
+
+## Teks Bilah Alat
+
+Teks bawaan bilah alat berbahasa Inggris. Tooltip tombol diganti lewat
+`plugins.toolbarLabels` (`undo`, `redo`, `bold`, `italic`, `fontSize`,
+`heading`, `bulletList`, `insertLink`, `showAllTools`, dan seterusnya; lihat
+tipe `ToolbarLabels`). Menu tabel lewat `plugins.inputTable`, menu perataan
+lewat `plugins.inputAlignment`, tombol layar penuh lewat
+`plugins.inputFullscreen`.
+
+`language="id"` (atau `"en"`) mengganti semua teks bawaan bilah alat dan modal
+(gambar, YouTube, blok HTML) sekaligus. Label di `plugins.toolbarLabels`,
+`plugins.inputTable`, `plugins.inputAlignment`, `plugins.inputFullscreen`,
+dan label modal tetap menang atas `language`. Tanpa `language`, teks bawaan lama
+dipakai.
+
+```tsx
+<TextEditor language="id" plugins={{ toolbarLabels: { bold: 'Tebalkan' } }} />
+```
+
+```tsx
+<TextEditor
+  plugins={{
+    toolbarLabels: { undo: 'Urungkan', redo: 'Ulangi', bold: 'Tebal' },
+    inputTable: { labelTable: 'Tabel', labelAddTable: 'Tambah tabel' },
+    inputAlignment: { labelAlignment: 'Perataan' },
+  }}
+/>
+```
+
 ## Tanpa Bilah Alat
 
 Untuk penyunting tanpa tombol apa pun, isi `plugins.showToolbar` dengan
@@ -183,6 +223,7 @@ import { RichTextContent } from '@herca/r-kit/clients';
 | `fullscreen` | `boolean` | Tombol layar penuh di pojok kanan atas, muncul saat konten di-hover (selalu tampil di perangkat sentuh). Bawaan: `false` |
 | `onFullscreenChange` | `(aktif: boolean) => void` | Dipanggil saat masuk/keluar layar penuh |
 | `fullscreenLabels` | `{ enter?: string; exit?: string }` | Teks tombol. Bawaan: `Layar penuh` / `Keluar layar penuh` |
+| `language` | `'en' \| 'id'` | Bahasa teks bawaan (judul iframe, tombol layar penuh). `title` dan `fullscreenLabels` tetap menang |
 
 Sandbox tidak memuat `allow-same-origin`: script konten tetap jalan, tapi
 tidak bisa membaca cookie, storage, atau DOM halaman. CSS halaman tidak
@@ -215,6 +256,7 @@ Tutup lewat tombol yang sama, klik latar, atau `Esc`.
 | `value` | `string` | — | Isi awal dalam bentuk HTML |
 | `onChange` | `(editor: Editor) => void` | — | Dipanggil saat pengguna mengubah isi; tidak dipanggil waktu `value` dimuat |
 | `plugins` | `Plugins` | — | Mengatur fitur yang aktif di bilah alat; `showToolbar: false` menghilangkan bilah alat |
+| `language` | `'en' \| 'id'` | — | Bahasa teks statis bawaan bilah alat dan modal. Tanpa `language`, teks bawaan lama dipakai; label di `plugins` tetap menang |
 | `height` | `number \| 'fit-content'` | — | Tinggi area sunting |
 | `toolbarCollapsible` | `boolean` | `true` | Melipat bilah alat jadi satu baris |
 | `fullscreen` | `boolean` | `true` | Menampilkan tombol layar penuh |

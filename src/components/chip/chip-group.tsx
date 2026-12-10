@@ -30,6 +30,7 @@ export const ChipGroup: React.FC<ChipArrayProps> = ({
   reorderable = false,
   onDismiss,
   dismissLabel,
+  language,
   onReorder,
 }) => {
   const isHorizontal = direction === 'horizontal';
@@ -119,6 +120,7 @@ export const ChipGroup: React.FC<ChipArrayProps> = ({
     dismissible,
     onDismiss: optionsProp !== undefined ? handleDismiss : onDismiss,
     dismissLabel,
+    language,
   };
 
   const renderChip = (option: ChipOption, index: number) => (

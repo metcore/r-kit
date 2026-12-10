@@ -1,4 +1,5 @@
 import { forwardRef, useImperativeHandle } from 'react';
+import { getRKitMessages } from '../../lib/locale';
 import { cn } from '../../lib/utils';
 import { Button } from '../button';
 import { Text } from '../text';
@@ -10,8 +11,6 @@ import {
   type UseInputFileOptions,
   type UseInputFileReturn,
 } from './use-input-file';
-
-const DEFAULT_DROPZONE_HINT = 'Klik atau drag & drop file di sini';
 
 const EMPTY_HOOK_OPTIONS: UseInputFileOptions = {};
 
@@ -25,10 +24,10 @@ const InputFileRaw = forwardRef<InputFileRef, InputFileComponentProps>(
     const {
       inputFile: external,
       variant = 'primary',
-      label = 'Choose File',
+      label: labelProp,
       required = false,
-      hint = 'JPG, PNG, dan PDF (Max. 5MB)',
-      buttonLabel = 'Choose File',
+      hint: hintProp,
+      buttonLabel: buttonLabelProp,
       buttonVariant,
       buttonColor,
       multiple = false,
@@ -41,10 +40,24 @@ const InputFileRaw = forwardRef<InputFileRef, InputFileComponentProps>(
       previewMode,
       hideDownloadButton,
       standalone: standaloneProp,
+      labels,
+      language,
       ...restProps
     } = props;
 
-    const hookOptions: UseInputFileOptions = { ...restProps, multiple };
+    const t = getRKitMessages(language).inputFile;
+    const label = labelProp ?? t.chooseFile;
+    const hint = hintProp ?? t.hint;
+    // `null` eksplisit tetap dihormati, sama seperti default parameter.
+    const buttonLabel =
+      buttonLabelProp === undefined ? t.chooseFile : buttonLabelProp;
+
+    const hookOptions: UseInputFileOptions = {
+      ...restProps,
+      multiple,
+      labels,
+      language,
+    };
 
     const ownHook = useInputFile(external ? EMPTY_HOOK_OPTIONS : hookOptions);
     const fileInput = external ?? ownHook;
@@ -147,7 +160,7 @@ const InputFileRaw = forwardRef<InputFileRef, InputFileComponentProps>(
               {isSized && (
                 <Text
                   as="p"
-                  value={hint || DEFAULT_DROPZONE_HINT}
+                  value={hint || t.dropzoneHint}
                   className="text-gray-600!"
                 />
               )}
@@ -187,6 +200,8 @@ const InputFileRaw = forwardRef<InputFileRef, InputFileComponentProps>(
           inputFile={fileInput}
           className={selectedFilesClassName}
           customNamePlaceholder={customNamePlaceholder}
+          labels={labels}
+          language={language}
           pdfViewerProps={pdfViewerProps}
           audioPlayerProps={audioPlayerProps}
           videoPlayerProps={videoPlayerProps}

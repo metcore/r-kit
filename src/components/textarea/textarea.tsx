@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { getRKitMessages, type RKitLanguage } from '../../lib/locale';
 import { cn, fieldHasError } from '../../lib/utils';
 import { FormField } from '../form';
 import { Icon } from '../icons';
@@ -12,6 +13,7 @@ export interface TextareaProps extends React.ComponentProps<'textarea'> {
   clearAble?: boolean;
   onClear?: () => void;
   clearLabel?: string;
+  language?: RKitLanguage;
 }
 
 const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
@@ -26,7 +28,8 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
       required = false,
       clearAble = false,
       onClear,
-      clearLabel = 'Kosongkan isian',
+      clearLabel: clearLabelProp,
+      language,
       id,
       value,
       defaultValue,
@@ -37,6 +40,8 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
     },
     ref
   ) {
+    const clearLabel =
+      clearLabelProp ?? getRKitMessages(language).textarea.clear;
     const hasError = fieldHasError(errorMessages);
 
     const generatedId = React.useId();

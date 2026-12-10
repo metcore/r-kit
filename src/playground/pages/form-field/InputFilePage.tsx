@@ -85,6 +85,32 @@ export default function InputFilePage() {
     />
   `);
 
+  const exampleLanguage = dedent(`
+    // Teks tombol, petunjuk, daftar file, dan pesan error berbahasa Inggris
+    <InputFile language="en" variant="medium" multiple maxSize={5 * 1024 * 1024} />
+  `);
+
+  const exampleLabels = dedent(`
+    // Semua teks bawaan bisa diganti, mis. untuk UI berbahasa Indonesia.
+    <InputFile
+      multiple
+      label="Pilih file"
+      buttonLabel="Pilih file"
+      maxSize={5 * 1024 * 1024}
+      maxSizeErrorMessage="Ukuran file maksimal 5 MB"
+      labels={{
+        selectedFiles: 'File terpilih',
+        clear: 'Hapus semua',
+        replaceFile: 'Ganti file',
+        preview: 'Pratinjau',
+        removeFile: 'Hapus file',
+        uploading: 'Mengunggah...',
+        completed: 'Selesai',
+        serverError: (status) => \`Server menolak (\${status})\`,
+      }}
+    />
+  `);
+
   const exampleMedium = dedent(`
     // variant="medium" menampilkan area unggah berukuran sedang.
     <InputFile variant="medium" value={files} onChange={setFiles} accept="*" />
@@ -255,6 +281,33 @@ export default function InputFilePage() {
           </MainSection>
           <MainSection title="Multiple Select" code={multipleSelect}>
             <InputFile multiple value={files} onChange={setFiles} />
+          </MainSection>
+          <MainSection title="Bahasa (language)" code={exampleLanguage}>
+            <InputFile
+              language="en"
+              variant="medium"
+              multiple
+              maxSize={5 * 1024 * 1024}
+            />
+          </MainSection>
+          <MainSection title="Label Kustom" code={exampleLabels}>
+            <InputFile
+              multiple
+              label="Pilih file"
+              buttonLabel="Pilih file"
+              maxSize={5 * 1024 * 1024}
+              maxSizeErrorMessage="Ukuran file maksimal 5 MB"
+              labels={{
+                selectedFiles: 'File terpilih',
+                clear: 'Hapus semua',
+                replaceFile: 'Ganti file',
+                preview: 'Pratinjau',
+                removeFile: 'Hapus file',
+                uploading: 'Mengunggah...',
+                completed: 'Selesai',
+                serverError: (status) => `Server menolak (${status})`,
+              }}
+            />
           </MainSection>
           <MainSection title="Input File Medium" code={exampleMedium}>
             <InputFile

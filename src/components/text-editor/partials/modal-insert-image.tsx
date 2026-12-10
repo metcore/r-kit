@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Button } from '../../button';
 import { Icon } from '../../icons';
 import { Input } from '../../input';
@@ -12,9 +12,10 @@ import { Select } from '../../select';
 import type { BaseOption } from '../../select/type';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../tabs';
 import { Text } from '../../text/text';
-import objectfitOptions from '../constants/object-fit-options';
-import targetOptions from '../constants/target-link-options';
+import { getObjectFitOptions } from '../constants/object-fit-options';
+import { getTargetOptions } from '../constants/target-link-options';
 import type { AttachmentField, BaseInputFile, ImageForm } from '../type';
+import { getRKitMessages, type RKitLanguage } from '../../../lib/locale';
 
 interface Props extends BaseInputFile {
   isOpen: boolean;
@@ -27,12 +28,15 @@ interface Props extends BaseInputFile {
    * @deprecated Use top-level `upload` instead
    */
   attachmentField?: AttachmentField;
+  language?: RKitLanguage;
 }
 
-const createDefaultImageForm = (): ImageForm => ({
+const createDefaultImageForm = (
+  objectFitOptions: ReturnType<typeof getObjectFitOptions>
+): ImageForm => ({
   url: null,
   image: {
-    objectFit: objectfitOptions[0],
+    objectFit: objectFitOptions[0],
     source: '',
     altText: '',
     width: '200',
@@ -50,10 +54,17 @@ export default function ModalInsertImage({
   modal,
   upload,
   onDownload,
-  attachmentField = {
-    label: 'Send File To Server',
+  attachmentField: attachmentFieldProp,
+  language,
+}: Props) {
+  const t = getRKitMessages(language).textEditor;
+  // `t` stabil per bahasa, jadi opsi baru dibuat ulang hanya saat `language` berubah
+  const objectFitOptions = useMemo(() => getObjectFitOptions(t), [t]);
+  const targetOptions = useMemo(() => getTargetOptions(t), [t]);
+  const attachmentField: AttachmentField = attachmentFieldProp ?? {
+    label: t.imageModal.uploadLabel,
     accept: '.jpg,.jpeg,.png,.webp',
-    hint: 'JPG, PNG, WEBP dan JPEG',
+    hint: t.imageModal.uploadHint,
     maxSize: 5,
     variant: 'medium',
     extractUploadResult: (results) => {
@@ -66,8 +77,8 @@ export default function ModalInsertImage({
         altText: data[0].uploadedData?.data.name ?? '',
       };
     },
-  },
-}: Props) {
+  };
+
   const resolvedUpladLabel = upload?.label ?? attachmentField.label;
   const resolvedAccept = upload?.config?.accept ?? attachmentField.accept;
   const resolvedMaxSize = upload?.config?.maxSize ?? attachmentField.maxSize;
@@ -82,13 +93,13 @@ export default function ModalInsertImage({
     {}
   );
   const [imageForm, setImageForm] = useState<ImageForm | null>(
-    createDefaultImageForm()
+    createDefaultImageForm(objectFitOptions)
   );
 
   const resetFormState = () => {
     setCurrentTabImage('0');
     setErrors({});
-    setImageForm(createDefaultImageForm());
+    setImageForm(createDefaultImageForm(objectFitOptions));
     setUploadFiles([]);
     setUploadInputKey((prev) => prev + 1);
   };
@@ -101,12 +112,12 @@ export default function ModalInsertImage({
       imageForm?.image?.source === null ||
       imageForm?.image?.source === undefined
     ) {
-      newErrors.source = 'URI is required';
+      newErrors.source = t.imageModal.uriRequired;
     } else {
       try {
         new URL(imageForm.image.source);
       } catch {
-        newErrors.source = 'URI is not a valid URL';
+        newErrors.source = t.imageModal.uriInvalid;
       }
     }
 
@@ -115,7 +126,7 @@ export default function ModalInsertImage({
       imageForm?.image?.altText === null ||
       imageForm?.image?.altText === undefined
     ) {
-      newErrors.altText = 'Alt text is required';
+      newErrors.altText = t.imageModal.altTextRequired;
     }
 
     setErrors(newErrors);
@@ -139,14 +150,14 @@ export default function ModalInsertImage({
       return;
     }
 
-    setImageForm(createDefaultImageForm());
-  }, [isOpen, initialValues]);
+    setImageForm(createDefaultImageForm(objectFitOptions));
+  }, [isOpen, initialValues, objectFitOptions]);
 
   return (
     <Modal isOpen={isOpen} onClose={() => onClose(false)} closable={false}>
       <ModalHeader className="flex-row! items-center justify-between border-b border-gray-200">
         <Text variant="t1" weight="medium" className="mb-0! text-gray-900">
-          {modal?.title ?? 'Image Properties'}
+          {modal?.title ?? t.imageModal.title}
         </Text>
         <Button
           size={'xs'}
@@ -186,15 +197,19 @@ export default function ModalInsertImage({
           >
             <TabsList className="w-full">
               <TabsTrigger value="0">
-                {imageDetail?.label ?? 'Image Detail'}
+                {imageDetail?.label ?? t.imageModal.detailTab}
               </TabsTrigger>
-              <TabsTrigger value="1">{link?.label ?? 'Link'}</TabsTrigger>
-              <TabsTrigger value="2">{upload?.label ?? 'Upload'}</TabsTrigger>
+              <TabsTrigger value="1">
+                {link?.label ?? t.imageModal.linkTab}
+              </TabsTrigger>
+              <TabsTrigger value="2">
+                {upload?.label ?? t.imageModal.uploadTab}
+              </TabsTrigger>
             </TabsList>
             <TabsContent value="0" className="space-y-3">
               <Input
                 required
-                label={imageDetail?.uri?.label ?? 'Image Properties'}
+                label={imageDetail?.uri?.label ?? t.imageModal.uri}
                 placeholder={
                   imageDetail?.uri?.placeholder ??
                   'e.g https://www.herca.id/xxxx'
@@ -218,9 +233,10 @@ export default function ModalInsertImage({
               />
               <Input
                 required
-                label={imageDetail?.altText?.label ?? 'Image Alt Text'}
+                label={imageDetail?.altText?.label ?? t.imageModal.altText}
                 placeholder={
-                  imageDetail?.altText?.placeholder ?? 'Image Alternative Text'
+                  imageDetail?.altText?.placeholder ??
+                  t.imageModal.altTextPlaceholder
                 }
                 className="w-full"
                 value={imageForm?.image?.altText}
@@ -241,7 +257,7 @@ export default function ModalInsertImage({
               />
               <div className="flex items-center gap-3 *:flex-1">
                 <Input
-                  label={imageDetail?.width?.label ?? 'Width'}
+                  label={imageDetail?.width?.label ?? t.imageModal.width}
                   type="number"
                   placeholder={imageDetail?.width?.placeholder ?? '0'}
                   rightAddon={<Text>px</Text>}
@@ -261,7 +277,7 @@ export default function ModalInsertImage({
                   }
                 />
                 <Input
-                  label={imageDetail?.height?.label ?? 'Height'}
+                  label={imageDetail?.height?.label ?? t.imageModal.height}
                   type="number"
                   placeholder={imageDetail?.height?.placeholder ?? '0'}
                   value={imageForm?.image?.height}
@@ -281,10 +297,13 @@ export default function ModalInsertImage({
                   }
                 />
                 <Select
-                  label={imageDetail?.objectFit?.label ?? 'Object Fit'}
-                  options={objectfitOptions}
+                  label={
+                    imageDetail?.objectFit?.label ?? t.imageModal.objectFit
+                  }
+                  options={objectFitOptions}
                   placeholder={
-                    imageDetail?.objectFit?.placeholder ?? 'Select Object Fit'
+                    imageDetail?.objectFit?.placeholder ??
+                    t.imageModal.objectFitPlaceholder
                   }
                   value={imageForm?.image?.objectFit}
                   onChange={(value) =>
@@ -326,7 +345,7 @@ export default function ModalInsertImage({
             </TabsContent>
             <TabsContent value="1" className="space-y-3">
               <Input
-                label={link?.url?.label ?? 'URL'}
+                label={link?.url?.label ?? t.imageModal.url}
                 placeholder={link?.url?.placeholder ?? 'https://google.com'}
                 value={imageForm?.url?.source ?? ''}
                 onChange={(e) =>
@@ -343,9 +362,9 @@ export default function ModalInsertImage({
                 }
               />
               <Select
-                label={link?.target?.label ?? 'Target'}
+                label={link?.target?.label ?? t.imageModal.target}
                 placeholder={
-                  link?.target?.placeholder ?? 'Select target URL...'
+                  link?.target?.placeholder ?? t.imageModal.targetPlaceholder
                 }
                 options={targetOptions}
                 value={imageForm?.url?.target}
@@ -370,7 +389,9 @@ export default function ModalInsertImage({
                 label={resolvedUpladLabel}
                 accept={resolvedAccept}
                 hint={resolvedHint}
-                buttonLabel={upload?.labelButtonChooseFile ?? 'Choose File'}
+                buttonLabel={
+                  upload?.labelButtonChooseFile ?? t.imageModal.chooseFile
+                }
                 maxSize={(resolvedMaxSize ?? 0) * 1024 * 1024}
                 variant={attachmentField?.variant ?? 'medium'}
                 value={uploadFiles}
@@ -413,9 +434,9 @@ export default function ModalInsertImage({
               resetFormState();
             }}
           >
-            {modal?.labelButtonCancel ?? 'Cancel'}
+            {modal?.labelButtonCancel ?? t.cancel}
           </Button>
-          <Button color="primary">{modal?.labelButtonSave ?? 'Save'}</Button>
+          <Button color="primary">{modal?.labelButtonSave ?? t.save}</Button>
         </ModalFooter>
       </form>
     </Modal>

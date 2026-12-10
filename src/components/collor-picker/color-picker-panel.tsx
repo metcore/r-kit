@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { getRKitMessages } from '../../lib/locale';
 import type { ColorPickerPanelProps, HSL, HSV, RGB } from './type';
 import { boxBaseCls, CHECKER, DEFAULT_SAVED, HUE_GRADIENT } from './constants';
 import {
@@ -26,7 +27,9 @@ export default function ColorPickerPanel({
   onHsv,
   onAlpha,
   savedColors = DEFAULT_SAVED,
+  language,
 }: ColorPickerPanelProps): React.ReactElement {
+  const t = getRKitMessages(language).colorPicker;
   const [format, setFormat] = useState<Format>('HSL');
   const [fmtOpen, setFmtOpen] = useState<boolean>(false);
 
@@ -178,11 +181,7 @@ export default function ColorPickerPanel({
           onClick={() => {
             void pickWithEyedropper();
           }}
-          title={
-            eyedropperSupported
-              ? 'Pick a color from screen'
-              : 'EyeDropper not supported in this browser'
-          }
+          title={eyedropperSupported ? t.eyeDropper : t.eyeDropperUnsupported}
           className={`flex h-7.5 w-7.5 shrink-0 items-center justify-center rounded-lg border border-[#E4E6EB] bg-white ${
             eyedropperSupported
               ? 'cursor-pointer text-[#4b5563]'
@@ -259,7 +258,7 @@ export default function ColorPickerPanel({
 
       {/* saved colors (swatch fill is dynamic -> inline) */}
       <div className="mt-4 text-sm font-semibold text-[#1f2430]">
-        Saved Colors
+        {t.savedColors}
       </div>
       <div className="mt-2.5 flex flex-wrap gap-1.5">
         {savedColors.map((c) => (

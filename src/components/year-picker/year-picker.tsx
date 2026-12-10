@@ -4,6 +4,7 @@ import { Chip } from '../chip';
 import { type InputSize } from '../input';
 import { Text } from '../text';
 import { cn } from '../../lib/utils';
+import { getRKitMessages, type RKitLanguage } from '../../lib/locale';
 import { ButtonNavigator } from '../calendar';
 import {
   PickerBase,
@@ -29,6 +30,7 @@ type YearPickerProps = PickerModeValueProps & {
   nowLabel?: string;
   confirmLabel?: string;
   title?: string;
+  language?: RKitLanguage;
 };
 
 const PAGE_SIZE = 12;
@@ -46,7 +48,7 @@ export const YearPicker: React.FC<YearPickerProps> = ({
   onApply,
   minYear,
   maxYear,
-  placeholder = 'Pilih tahun',
+  placeholder: placeholderProp,
   disabled = false,
   required = false,
   size = 'md',
@@ -54,10 +56,16 @@ export const YearPicker: React.FC<YearPickerProps> = ({
   hint,
   errorMessages,
   tooltip,
-  nowLabel = 'Now',
-  confirmLabel = 'Terapkan',
-  title = 'Year',
+  nowLabel: nowLabelProp,
+  confirmLabel: confirmLabelProp,
+  title: titleProp,
+  language,
 }) => {
+  const t = getRKitMessages(language);
+  const placeholder = placeholderProp ?? t.picker.yearPlaceholder;
+  const nowLabel = nowLabelProp ?? t.picker.now;
+  const confirmLabel = confirmLabelProp ?? t.picker.apply;
+  const title = titleProp ?? t.picker.yearTitle;
   const [pageStart, setPageStart] = useState(() => getPageStart(CURRENT_YEAR));
 
   const isYearDisabled = useCallback(

@@ -1,10 +1,12 @@
 import type { Axios, AxiosResponse } from 'axios';
 import { useToast } from '../toast';
+import { getRKitMessages, type RKitLanguage } from '../../lib/locale';
 import type { SelectOption } from './type';
 import type { PaginatedResponse } from '../../types/api-response';
 
 interface Props {
   axios: Axios;
+  language?: RKitLanguage;
 }
 
 interface AsyncLoaderProps<Data> {
@@ -17,7 +19,7 @@ interface AsyncLoaderProps<Data> {
   };
 }
 
-export const useAsyncLoader = ({ axios }: Props) => {
+export const useAsyncLoader = ({ axios, language }: Props) => {
   const toast = useToast();
 
   const createAsyncLoader = <Data>({
@@ -51,7 +53,8 @@ export const useAsyncLoader = ({ axios }: Props) => {
         console.error(err);
 
         toast.show({
-          title: failedMessage?.title ?? 'Something Went Wrong',
+          title:
+            failedMessage?.title ?? getRKitMessages(language).select.loadFailed,
           description: failedMessage.description,
           color: 'danger',
         });

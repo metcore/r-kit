@@ -142,9 +142,20 @@ const exampleOverlay = dedent(`
   </Modal>
 `);
 
+const exampleMountedOpen = dedent(`
+  // Modal yang langsung terbuka begitu di-mount (dirender bersyarat dengan
+  // isOpen tetap true) tetap bisa ditutup dengan Esc.
+  {isShown && (
+    <Modal isOpen onClose={() => setIsShown(false)}>
+      ...
+    </Modal>
+  )}
+`);
+
 export default function ModalPage() {
   const [open, setOpen] = useState<ModalKey | null>(null);
   const close = () => setOpen(null);
+  const [isMountedOpenShown, setIsMountedOpenShown] = useState(false);
 
   return (
     <>
@@ -377,6 +388,33 @@ export default function ModalPage() {
                 <Button onClick={close}>Mengerti</Button>
               </ModalFooter>
             </Modal>
+          </MainSection>
+
+          <MainSection title="Terbuka Sejak Mount" code={exampleMountedOpen}>
+            <Button
+              variant="outline"
+              onClick={() => setIsMountedOpenShown(true)}
+            >
+              Render Modal
+            </Button>
+
+            {isMountedOpenShown && (
+              <Modal
+                size="sm"
+                isOpen
+                onClose={() => setIsMountedOpenShown(false)}
+              >
+                <ModalHeader>
+                  <ModalTitle>Langsung Terbuka</ModalTitle>
+                </ModalHeader>
+                <ModalBody>
+                  <Text variant="t1" className="text-gray-800">
+                    Modal ini dirender dengan `isOpen` sudah `true`. Tekan Esc
+                    untuk menutup.
+                  </Text>
+                </ModalBody>
+              </Modal>
+            )}
           </MainSection>
         </GridWrapper>
 

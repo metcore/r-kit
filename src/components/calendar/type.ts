@@ -1,3 +1,4 @@
+import type { RKitLanguage } from '../../lib/locale';
 import type { createCalendarHelpers } from './helpers/create-calendar-helpers';
 
 export interface GetCalendarDaysProps {
@@ -77,6 +78,7 @@ export interface CalendarProps {
   useLimitEvent?: boolean;
   disabled?: (date: Date) => boolean;
   disabledDateClassName?: string;
+  language?: RKitLanguage;
 }
 
 export type CalendarState = {
@@ -108,6 +110,7 @@ export interface CalendarGridProps {
   onEventClick?: (event?: CalendarEvent) => void;
   useLimitEvent?: boolean;
   disabledDateClassName?: string;
+  language?: RKitLanguage;
 }
 
 export interface CalendarDayItemProps {
@@ -121,6 +124,7 @@ export interface CalendarDayItemProps {
   events?: CalendarEvent[];
   backdropOnClick?: (day?: CalendarDay) => void;
   disabledDateClassName?: string;
+  language?: RKitLanguage;
 }
 
 export interface CalendarEvent {
@@ -171,6 +175,7 @@ export interface TimeGridProps {
   onEventClick?: (event?: CalendarEvent) => void;
   useLimitEvent?: boolean;
   wrapperClassName?: string;
+  language?: RKitLanguage;
 }
 
 export interface YearGridProps {

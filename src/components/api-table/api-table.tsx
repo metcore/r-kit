@@ -1,4 +1,4 @@
-import { type Key, type ReactElement } from 'react';
+import { type CSSProperties, type Key, type ReactElement } from 'react';
 import { Icon } from '../icons';
 import {
   Table,
@@ -10,8 +10,15 @@ import {
   TableRow,
 } from '../table';
 import { Text } from '../text';
-import type { ApiTableProps, Filters, HideBelow, RowLike } from './types';
+import type {
+  ApiTableColumn,
+  ApiTableProps,
+  Filters,
+  HideBelow,
+  RowLike,
+} from './types';
 import { getPath } from './utils';
+import { getRKitMessages } from '../../lib/locale';
 import { cn } from '../../lib/utils';
 
 function defaultRowKey(row: RowLike, index: number): Key {
@@ -26,6 +33,11 @@ const hideBelowCls: Record<HideBelow, string> = {
   xl: 'hidden xl:table-cell',
 };
 
+// Sengaja tidak memakai cn/tailwind-merge: class kolom dari consumer (mis.
+// `flex` untuk layout kartu) tidak boleh menghapus `hidden` dari hideBelow.
+const joinCls = (...cls: (string | undefined)[]) =>
+  cls.filter(Boolean).join(' ');
+
 const alignCls = {
   left: 'text-left',
   center: 'text-center',
@@ -38,7 +50,7 @@ export const ApiTable = <
 >({
   t,
   columns,
-  emptyText = 'No data found.',
+  emptyText: emptyTextProp,
   rowKey,
   onRowClick,
   renderEmptyData,
@@ -50,9 +62,28 @@ export const ApiTable = <
   bordered = true,
   striped = false,
   hoverable = false,
+  language,
 }: ApiTableProps<T, F>): ReactElement => {
+  const msg = getRKitMessages(language).apiTable;
+  // `null` eksplisit tetap dihormati, sama seperti default parameter.
+  const emptyText = emptyTextProp === undefined ? msg.empty : emptyTextProp;
   const colCount = columns.length;
   const skeletonCount = loadingRowCount ?? Math.min(t.pageSize, 8);
+
+  // Lewat CSS variable supaya di mode responsive lebar hanya berlaku mulai md.
+  const widthStyle = (col: ApiTableColumn<T>): CSSProperties | undefined =>
+    col.width == null
+      ? undefined
+      : ({
+          '--rk-col-w':
+            typeof col.width === 'number' ? `${col.width}px` : col.width,
+        } as CSSProperties);
+  const widthCls = (col: ApiTableColumn<T>) =>
+    col.width == null
+      ? undefined
+      : responsive
+        ? 'md:w-(--rk-col-w)'
+        : 'w-(--rk-col-w)';
 
   const showRefetchBadge = t.isFetching && !t.loading;
 
@@ -70,7 +101,7 @@ export const ApiTable = <
           className="pointer-events-none absolute top-3 right-3 z-10 flex items-center gap-1.5 rounded-full border border-slate-100 bg-white px-3 py-1"
         >
           <div className="h-3 w-3 animate-spin rounded-full border-2 border-slate-400 border-t-transparent" />
-          <span className="text-xs text-slate-500">Loading…</span>
+          <span className="text-xs text-slate-500">{msg.loading}</span>
         </div>
       )}
 
@@ -160,11 +191,16 @@ export const ApiTable = <
                     {columns.map((col) => (
                       <TableCell
                         key={col.key}
-                        className={
-                          col.hideBelow ? hideBelowCls[col.hideBelow] : ''
-                        }
+                        style={widthStyle(col)}
+                        className={joinCls(
+                          col.hideBelow != null
+                            ? hideBelowCls[col.hideBelow]
+                            : undefined,
+                          widthCls(col),
+                          col.className
+                        )}
                       >
-                        <div className="h-3.5 w-32 animate-pulse rounded bg-slate-100" />
+                        <div className="h-3.5 w-full max-w-32 animate-pulse rounded bg-slate-100" />
                       </TableCell>
                     ))}
                   </TableRow>
@@ -176,7 +212,7 @@ export const ApiTable = <
                     <div className="mx-auto flex max-w-sm flex-col items-center gap-1 py-8 text-center">
                       <Icon name="info-circle-fill" />
                       <p className="text-sm font-medium text-slate-700">
-                        Failed to load data
+                        {msg.loadFailed}
                       </p>
                       <p className="text-xs text-slate-500">
                         {t.error.message}
@@ -186,7 +222,7 @@ export const ApiTable = <
                         onClick={t.refetch}
                         className="mt-3 rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-slate-700 active:scale-95"
                       >
-                        Try again
+                        {msg.tryAgain}
                       </button>
                     </div>
                   </TableCell>
@@ -238,13 +274,13 @@ export const ApiTable = <
                         return (
                           <TableCell
                             key={col.key}
-                            className={[
+                            style={widthStyle(col)}
+                            className={joinCls(
                               alignClass,
                               hideClass,
-                              col.className ?? '',
-                            ]
-                              .filter(Boolean)
-                              .join(' ')}
+                              widthCls(col),
+                              col.className
+                            )}
                           >
                             {col.render != null ? (
                               col.render(value, row, ri)
@@ -284,6 +320,7 @@ export const ApiTable = <
               numberOnClick={(p) => t.setPage(p)}
               prevOnClick={() => t.setPage(Math.max(t.page - 1, 1))}
               nextOnClick={() => t.setPage(Math.min(t.page + 1, t.totalPages))}
+              language={language}
             />
           </div>
         )}

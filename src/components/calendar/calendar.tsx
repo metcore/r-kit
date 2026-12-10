@@ -20,23 +20,8 @@ import {
   DropdownItem,
   DropdownTrigger,
 } from '../dropdown';
-import { typeOptions } from './constants';
-
-const days = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
-const month = [
-  'Januari',
-  'Februari',
-  'Maret',
-  'April',
-  'Mei',
-  'Juni',
-  'Juli',
-  'Agustus',
-  'September',
-  'Oktober',
-  'November',
-  'Desember',
-];
+import { getTypeOptions } from './constants';
+import { getRKitMessages } from '../../lib/locale';
 
 const Calendar = ({
   showNavigator = true,
@@ -51,8 +36,8 @@ const Calendar = ({
   wrapperClassname,
   weekWrapperClassname,
   dayWrapperClassname,
-  daysOfWeek = days,
-  months = month,
+  daysOfWeek: daysOfWeekProp,
+  months: monthsProp,
   showNextNavigator = true,
   showPrevNavigator = true,
   mode = 'single',
@@ -71,7 +56,12 @@ const Calendar = ({
   useLimitEvent = true,
   disabled,
   disabledDateClassName,
+  language,
 }: CalendarProps) => {
+  const t = getRKitMessages(language);
+  const daysOfWeek = daysOfWeekProp ?? [...t.calendar.daysShort];
+  const months = monthsProp ?? [...t.calendar.months];
+  const typeOptions = getTypeOptions(t.calendar.views);
   const currentDate = new Date();
 
   const [currentMonth, setCurrentMonth] = useState(defaultMonth ?? currentDate.getMonth()); //prettier-ignore
@@ -289,7 +279,7 @@ const Calendar = ({
                     }
                   }}
                 >
-                  Today
+                  {t.calendar.today}
                 </Button>
                 <Dropdown>
                   <DropdownTrigger>
@@ -299,7 +289,11 @@ const Calendar = ({
                       variant={'outline'}
                       className="flex items-center capitalize"
                     >
-                      {selectedType} <Icon name="angle-down-small" size={20} />
+                      {/* Tanpa language tetap tampil nilai mentah seperti dulu */}
+                      {language !== undefined && selectedType !== 'agenda'
+                        ? t.calendar.views[selectedType]
+                        : selectedType}{' '}
+                      <Icon name="angle-down-small" size={20} />
                     </Button>
                   </DropdownTrigger>
                   <DropdownContent
@@ -349,6 +343,7 @@ const Calendar = ({
               onEventClick={onEventClick}
               useLimitEvent={useLimitEvent}
               wrapperClassName={weekWrapperClassname}
+              language={language}
             />
           )}
           {/* type day */}
@@ -364,6 +359,7 @@ const Calendar = ({
               onEventClick={onEventClick}
               useLimitEvent={useLimitEvent}
               wrapperClassName={weekWrapperClassname}
+              language={language}
             />
           )}
           {/* type year */}
@@ -422,6 +418,7 @@ const Calendar = ({
                 onEventClick={onEventClick}
                 backdropOnClick={backdropOnClick}
                 disabledDateClassName={disabledDateClassName}
+                language={language}
               />
             </>
           )}

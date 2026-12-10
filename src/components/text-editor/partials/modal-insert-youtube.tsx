@@ -9,6 +9,7 @@ import isValidYoutubeUrl from '../helpers/is-valid-youtube-url';
 import toEmbedUrl from '../helpers/yt-url-to-embed';
 import { useKeyboardShortcut } from '../hooks/use-keyboard-shortcut';
 import type { BaseInputYoutube } from '../type';
+import { getRKitMessages, type RKitLanguage } from '../../../lib/locale';
 
 interface YoutubeForm {
   size: {
@@ -23,6 +24,7 @@ interface Props extends BaseInputYoutube {
   onClose: (open: boolean) => void;
   onSubmit: (form?: YoutubeForm) => void;
   initialValues?: YoutubeForm;
+  language?: RKitLanguage;
 }
 
 export default function ModalInsertYoutube({
@@ -35,7 +37,9 @@ export default function ModalInsertYoutube({
   url,
   width,
   labelPreviewTitle,
+  language,
 }: Props) {
+  const t = getRKitMessages(language).textEditor;
   const defaultValue = {
     size: {
       width: 600,
@@ -75,7 +79,7 @@ export default function ModalInsertYoutube({
       >
         <ModalHeader className="flex-row! items-center justify-between border-b border-gray-200">
           <Text variant="t1" weight="medium" className="mb-0! text-gray-900">
-            {modal?.title ?? 'Insert Youtube'}
+            {modal?.title ?? t.youtubeModal.title}
           </Text>
           <div className="flex items-center">
             <Kbd>ESC</Kbd>
@@ -91,12 +95,12 @@ export default function ModalInsertYoutube({
         <ModalBody className="space-y-4 pb-5">
           <Input
             required
-            label={url?.label ?? 'URL'}
+            label={url?.label ?? t.youtubeModal.url}
             type="url"
             placeholder={
               url?.placeholder ?? 'e.g https://www.youtube.com/watch?v=xxxx'
             }
-            errorMessages={!isValid ? 'Youtube URL is invalid' : undefined}
+            errorMessages={!isValid ? t.youtubeModal.urlInvalid : undefined}
             value={youtubeForm?.url ?? ''}
             onChange={(e) => {
               setYoutubeForm({ ...youtubeForm, url: e.target.value });
@@ -109,7 +113,7 @@ export default function ModalInsertYoutube({
           <div className="flex items-center gap-2 *:flex-1">
             <Input
               type="number"
-              label={width?.label ?? 'Width'}
+              label={width?.label ?? t.youtubeModal.width}
               placeholder={width?.placeholder ?? '600'}
               rightAddon={
                 <Text weight="medium" className="text-gray-900">
@@ -126,7 +130,7 @@ export default function ModalInsertYoutube({
             />
             <Input
               type="number"
-              label={height?.label ?? 'Height'}
+              label={height?.label ?? t.youtubeModal.height}
               placeholder={height?.placeholder ?? '100'}
               rightAddon={
                 <Text weight="medium" className="text-gray-900">
@@ -146,7 +150,7 @@ export default function ModalInsertYoutube({
           {youtubeForm.url && isValid && (
             <div className="flex w-full flex-col gap-2">
               <Text variant="t2" weight="semibold" className="text-gray-900">
-                {labelPreviewTitle ?? 'Preview Video Youtube'}
+                {labelPreviewTitle ?? t.youtubeModal.previewTitle}
               </Text>
               <div className="aspect-video w-full">
                 <iframe
@@ -170,9 +174,9 @@ export default function ModalInsertYoutube({
             type="button"
             onClick={() => onClose(false)}
           >
-            {modal?.labelButtonCancel ?? 'Cancel'}
+            {modal?.labelButtonCancel ?? t.cancel}
           </Button>
-          <Button color="primary">{modal?.labelButtonSave ?? 'Save'}</Button>
+          <Button color="primary">{modal?.labelButtonSave ?? t.save}</Button>
         </ModalFooter>
       </form>
     </Modal>

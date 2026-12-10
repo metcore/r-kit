@@ -97,6 +97,24 @@ export default function DatePickerPage() {
       />
     `);
 
+  const languageExample = dedent(`
+      // Semua teks statis (tombol, pintasan, nama bulan & hari) satu bahasa
+      <DatePicker mode="range" language="id" rangeValue={rangeValue} onRangeChange={setRangeValue} />
+      <DatePicker mode="range" language="en" rangeValue={rangeValue} onRangeChange={setRangeValue} />
+    `);
+
+  const shortcutLabelsExample = dedent(`
+      <DatePicker
+        mode="range"
+        rangeValue={rangeValue}
+        onRangeChange={setRangeValue}
+        shortcutLabels={{
+          lastWeek: 'Pekan lalu',
+          last7Days: '7 hari ke belakang',
+        }}
+      />
+    `);
+
   const customeTriggerExample = dedent(`
       <DatePicker
         align="end"
@@ -323,6 +341,42 @@ export default function DatePickerPage() {
                 <Button onClick={() => setIsModalOpen(false)}>Simpan</Button>
               </ModalFooter>
             </Modal>
+          </MainSection>
+        </GridWrapper>
+
+        <GridWrapper>
+          <MainSection title="Bahasa (language)" code={languageExample}>
+            <div className="flex flex-col gap-4">
+              <DatePicker
+                mode="range"
+                language="id"
+                label="Periode (id)"
+                rangeValue={rangeValue}
+                onRangeChange={setRangeValue}
+              />
+              <DatePicker
+                mode="range"
+                language="en"
+                label="Period (en)"
+                rangeValue={rangeValue}
+                onRangeChange={setRangeValue}
+              />
+            </div>
+          </MainSection>
+        </GridWrapper>
+
+        <GridWrapper>
+          <MainSection title="Teks Pintasan" code={shortcutLabelsExample}>
+            <DatePicker
+              mode="range"
+              label="Periode"
+              rangeValue={rangeValue}
+              onRangeChange={setRangeValue}
+              shortcutLabels={{
+                lastWeek: 'Pekan lalu',
+                last7Days: '7 hari ke belakang',
+              }}
+            />
           </MainSection>
         </GridWrapper>
 

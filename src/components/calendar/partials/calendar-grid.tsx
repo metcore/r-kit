@@ -5,6 +5,7 @@ import {
   DropdownTrigger,
   useIsMobile,
 } from '../../../clients';
+import { getRKitMessages } from '../../../lib/locale';
 import { Text } from '../../text';
 import { getWeekEventSegments, packEventSegments } from '../helpers/helpers';
 import type { CalendarGridProps } from '../type';
@@ -27,7 +28,9 @@ export function CalendarGrid({
   onEventClick,
   useLimitEvent = true,
   disabledDateClassName,
+  language,
 }: CalendarGridProps) {
+  const t = getRKitMessages(language);
   const isMobile = useIsMobile();
   const weeks = Array.from({ length: Math.ceil(days.length / 7) }, (_, i) =>
     days.slice(i * 7, i * 7 + 7)
@@ -82,6 +85,7 @@ export function CalendarGrid({
                       : undefined
                   }
                   disabledDateClassName={disabledDateClassName}
+                  language={language}
                 />
               ))}
             </div>
@@ -106,7 +110,11 @@ export function CalendarGrid({
                       <Dropdown key={colIndex}>
                         <DropdownTrigger className="w-full" asChild>
                           <div style={{ gridColumnStart: colIndex + 1 }}>
-                            <ButtonMore key={colIndex} count={count} />
+                            <ButtonMore
+                              key={colIndex}
+                              count={count}
+                              language={language}
+                            />
                           </div>
                         </DropdownTrigger>
                         <DropdownContent
@@ -119,7 +127,7 @@ export function CalendarGrid({
                             className="text-gray-800"
                           >
                             {week[colIndex] &&
-                              new Intl.DateTimeFormat('id-ID', {
+                              new Intl.DateTimeFormat(t.calendar.dateLocale, {
                                 day: 'numeric',
                                 month: 'long',
                                 year: 'numeric',

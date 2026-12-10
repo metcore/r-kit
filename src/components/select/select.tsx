@@ -18,6 +18,7 @@ import type {
   SelectRawValue,
   SelectValue,
 } from './type';
+import { getRKitMessages } from '../../lib/locale';
 import { Icon, type IconNameProps } from '../icons';
 import { cn, fieldHasError } from '../../lib/utils';
 import { FormField } from '../form';
@@ -90,7 +91,7 @@ export function Select<Extra extends object = object>({
   onChange,
   isMulti = false,
   multiple = false,
-  placeholder = 'Select...',
+  placeholder: placeholderProp,
   isSearchable = true,
   isClearable = true,
   isDisabled = false,
@@ -118,7 +119,7 @@ export function Select<Extra extends object = object>({
   onOpenChange,
   searchOptions,
   searchValue,
-  searchPlaceholder = 'Search...',
+  searchPlaceholder: searchPlaceholderProp,
   icon,
   creatable = false,
   onCreate,
@@ -128,11 +129,15 @@ export function Select<Extra extends object = object>({
   isLoading = false,
   getOptionByValue,
   portalContainer,
+  language,
 }: SelectProps<Extra> & {
   filterOption?: SelectFilterOption<Extra>;
   isLoading?: boolean;
   defaultValue?: SelectValue<Extra>;
 }) {
+  const t = getRKitMessages(language).select;
+  const placeholder = placeholderProp ?? t.placeholder;
+  const searchPlaceholder = searchPlaceholderProp ?? t.searchPlaceholder;
   // Mulai dari isSelectOpen: kalau selalu false, saat mount effect di bawah
   // melapor false ke parent sementara prop membuka true -> saling balas
   // tanpa henti (Maximum update depth)
@@ -688,9 +693,7 @@ export function Select<Extra extends object = object>({
         ) : (
           <Icon name="plus" size={12} />
         )}
-        <Text variant="t2">
-          Create {label} {searchTerm}
-        </Text>
+        <Text variant="t2">{t.create(label ?? '', searchTerm)}</Text>
       </Button>
     );
   };
@@ -746,7 +749,7 @@ export function Select<Extra extends object = object>({
                   renderCreatable()
                 ) : (
                   <div className="px-3 py-8 text-center text-sm text-gray-500">
-                    No options found
+                    {t.noOptions}
                   </div>
                 )}
               </>
@@ -859,7 +862,7 @@ export function Select<Extra extends object = object>({
               {showClearButton && isDisabledMode == false && (
                 <button
                   type="button"
-                  aria-label="Clear"
+                  aria-label={t.clear}
                   onClick={handleClear}
                   className="cursor-pointer items-center rounded text-center text-gray-700"
                 >

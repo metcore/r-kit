@@ -9,6 +9,7 @@ import {
   type PickerModeValueProps,
   type PickerValue,
 } from '../base/components/picker-base';
+import { getRKitMessages, type RKitLanguage } from '../../lib/locale';
 
 type DayOfMonthPickerProps = PickerModeValueProps & {
   placeholder?: string;
@@ -25,6 +26,7 @@ type DayOfMonthPickerProps = PickerModeValueProps & {
   cancelLabel?: string;
   confirmLabel?: string;
   title?: string;
+  language?: RKitLanguage;
 };
 
 export const DayOfMonthPicker: React.FC<DayOfMonthPickerProps> = ({
@@ -41,10 +43,15 @@ export const DayOfMonthPicker: React.FC<DayOfMonthPickerProps> = ({
   hint,
   errorMessages,
   tooltip,
-  cancelLabel = 'Batalkan',
-  confirmLabel = 'Terapkan',
-  title = 'Day',
+  cancelLabel: cancelLabelProp,
+  confirmLabel: confirmLabelProp,
+  title: titleProp,
+  language,
 }) => {
+  const t = getRKitMessages(language);
+  const cancelLabel = cancelLabelProp ?? t.picker.cancel;
+  const confirmLabel = confirmLabelProp ?? t.picker.apply;
+  const title = titleProp ?? t.picker.dayTitle;
   const {
     open,
     setOpen,

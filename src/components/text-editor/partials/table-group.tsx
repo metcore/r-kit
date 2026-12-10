@@ -2,17 +2,23 @@ import { Editor, useEditorState } from '@tiptap/react';
 import clsx from 'clsx';
 import { Dropdown, DropdownContent, DropdownTrigger } from '../../dropdown';
 import { Icon } from '../../icons';
-import type { TableAction } from '../type';
+import type { BaseInputTable, TableAction } from '../type';
 import SelectItem from './select-item';
 import ToolbarGroup from './toolbar-group';
+import { getRKitMessages, type RKitLanguage } from '../../../lib/locale';
 
 export default function TableGroup({
   editor,
   disabled = false,
+  labels,
+  language,
 }: {
   editor: Editor;
   disabled?: boolean;
+  labels?: BaseInputTable;
+  language?: RKitLanguage;
 }) {
+  const t = getRKitMessages(language).textEditor;
   const activeState = useEditorState({
     editor,
     selector: ({ editor }) => ({
@@ -33,7 +39,7 @@ export default function TableGroup({
 
   const mainActions: TableAction[] = [
     {
-      title: 'Add Table',
+      title: labels?.labelAddTable ?? t.table.addTable,
       icon: 'table',
       onClick: () =>
         editor
@@ -45,7 +51,7 @@ export default function TableGroup({
       disabled,
     },
     {
-      title: 'Header Cell',
+      title: labels?.labelHeaderCell ?? t.table.headerCell,
       icon: 'table-header-cell',
       active: activeState.isInHeader,
       onClick: () => editor.chain().focus().toggleHeaderCell().run(),
@@ -53,7 +59,7 @@ export default function TableGroup({
       disabled,
     },
     {
-      title: 'Merge Cell',
+      title: labels?.labelMergeCell ?? t.table.mergeCell,
       icon: 'table-merge-cell',
       active: activeState.isMerged,
       onClick: () => editor.chain().focus().mergeOrSplit().run(),
@@ -61,7 +67,7 @@ export default function TableGroup({
       disabled,
     },
     {
-      title: 'No Border',
+      title: labels?.labelNoBorder ?? t.table.noBorder,
       icon: 'table-no-border',
       active: !activeState.isBordered && activeState.isInTable,
       onClick: () => editor.chain().focus().toggleTableBorder().run(),
@@ -69,7 +75,7 @@ export default function TableGroup({
       disabled,
     },
     {
-      title: 'Delete Table',
+      title: labels?.labelDeleteTable ?? t.table.deleteTable,
       icon: 'table-delete',
       active: false,
       onClick: () => editor.chain().focus().deleteTable().run(),
@@ -80,14 +86,14 @@ export default function TableGroup({
 
   const rowActions: TableAction[] = [
     {
-      title: 'Insert row',
+      title: labels?.labelInsertRow ?? t.table.insertRow,
       icon: 'table-add-row',
       onClick: () => editor.chain().focus().addRowAfter().run(),
       requiresTable: true,
       disabled,
     },
     {
-      title: 'Delete Row',
+      title: labels?.labelDeleteRow ?? t.table.deleteRow,
       icon: 'table-delete-row',
       onClick: () => editor.chain().focus().deleteRow().run(),
       requiresTable: true,
@@ -97,14 +103,14 @@ export default function TableGroup({
 
   const columnActions: TableAction[] = [
     {
-      title: 'Insert Column',
+      title: labels?.labelInsertColumn ?? t.table.insertColumn,
       icon: 'table-add-column',
       onClick: () => editor.chain().focus().addColumnAfter().run(),
       requiresTable: true,
       disabled,
     },
     {
-      title: 'Delete Column',
+      title: labels?.labelDeleteColumn ?? t.table.deleteColumn,
       icon: 'table-delete-column',
       onClick: () => editor.chain().focus().deleteColumn().run(),
       requiresTable: true,
@@ -122,7 +128,7 @@ export default function TableGroup({
           }
         >
           <div
-            title="Heading"
+            title={labels?.labelTable ?? t.table.trigger}
             className={clsx(
               'flex items-center gap-1 rounded-lg border border-gray-300 p-2',
               activeState.isInTable && 'bg-primary-1000',

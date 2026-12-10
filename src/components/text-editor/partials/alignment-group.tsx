@@ -1,10 +1,15 @@
 import { Editor, useEditorState } from '@tiptap/react';
 import { Dropdown, DropdownContent, DropdownTrigger } from '../../dropdown';
 import { Icon, type IconNameProps } from '../../icons';
-import type { BaseInputAlignment, TextAlignValue } from '../type';
+import type {
+  BaseInputAlignment,
+  TextAlignValue,
+  ToolbarLabels,
+} from '../type';
 import SelectItem from './select-item';
 import ToolbarButton from './toolbar-button';
 import ToolbarGroup from './toolbar-group';
+import { getRKitMessages, type RKitLanguage } from '../../../lib/locale';
 
 interface Alignment {
   label?: string;
@@ -14,9 +19,11 @@ interface Alignment {
 
 interface Props extends BaseInputAlignment {
   editor: Editor;
+  labels?: ToolbarLabels;
   disabled?: boolean;
   isAlignmentActive?: boolean;
   isListActive?: boolean;
+  language?: RKitLanguage;
 }
 
 export default function AlignmentGroup({
@@ -28,7 +35,13 @@ export default function AlignmentGroup({
   labelJustify,
   labelLeft,
   labelRight,
+  labelAlignment,
+  labels,
+  language,
 }: Props) {
+  const t = getRKitMessages(language).textEditor;
+  // Tanpa `language`, label item tetap nilai mentahnya ('left', 'center', ...)
+  const langLabel = (label: string) => (language ? label : undefined);
   const activeState = useEditorState({
     editor,
     selector: ({ editor }) => ({
@@ -44,18 +57,26 @@ export default function AlignmentGroup({
   });
 
   const alignments: Alignment[] = [
-    { align: 'left', icon: 'align-left', label: labelLeft },
+    {
+      align: 'left',
+      icon: 'align-left',
+      label: labelLeft ?? langLabel(t.alignLeft),
+    },
     {
       align: 'center',
       icon: 'align-center',
-      label: labelCenter,
+      label: labelCenter ?? langLabel(t.alignCenter),
     },
     {
       align: 'justify',
       icon: 'align-justify',
-      label: labelJustify,
+      label: labelJustify ?? langLabel(t.alignJustify),
     },
-    { align: 'right', icon: 'align-right', label: labelRight },
+    {
+      align: 'right',
+      icon: 'align-right',
+      label: labelRight ?? langLabel(t.alignRight),
+    },
   ];
 
   const getIcon = (state: typeof activeState) => {
@@ -75,7 +96,7 @@ export default function AlignmentGroup({
             disabled={disabled}
           >
             <div
-              title="Heading"
+              title={labelAlignment ?? t.alignment}
               className="flex items-center gap-1 rounded-lg border border-gray-300 p-2"
             >
               <Icon
@@ -105,7 +126,7 @@ export default function AlignmentGroup({
       {isListActive && (
         <>
           <ToolbarButton
-            title="Bullet List"
+            title={labels?.bulletList ?? t.bulletList}
             icon="dot-points"
             active={activeState.ul}
             onClick={() => editor.chain().focus().toggleBulletList().run()}
@@ -114,7 +135,7 @@ export default function AlignmentGroup({
             }
           />
           <ToolbarButton
-            title="Numbering"
+            title={labels?.numbering ?? t.numbering}
             icon="dot-number"
             active={activeState.ol}
             onClick={() => editor.chain().focus().toggleOrderedList().run()}

@@ -1,4 +1,5 @@
 import type { ImgHTMLAttributes } from 'react';
+import type { RKitLanguage } from '../../lib/locale';
 
 export type ImageLoader = (args: {
   src: string;
@@ -16,6 +17,7 @@ type Base = Omit<
   quality?: number;
   priority?: boolean;
   loader?: ImageLoader;
+  language?: RKitLanguage;
 };
 
 type Sizing =

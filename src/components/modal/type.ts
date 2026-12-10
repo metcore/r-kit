@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import type { RKitLanguage } from '../../lib/locale';
 import type {
   modalOverlayVariantsProps,
   ModalVariantProps,
@@ -19,6 +20,7 @@ export interface ModalProps
   closable?: boolean;
   title?: string;
   description?: string;
+  language?: RKitLanguage;
 }
 
 export interface ModalComponentProps {

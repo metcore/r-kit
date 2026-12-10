@@ -173,6 +173,7 @@ mendekati ujung:
 | `treshold` | `number` | — | Jarak piksel pemicu `onLoadMore` |
 | `getOptionByValue` | `(value) => SelectOption` | — | Mencari opsi dari nilai mentah |
 | `portalContainer` | `HTMLElement \| null` | — | Elemen tempat menu dropdown di-portal, lihat Portal Menu |
+| `language` | `'en' \| 'id'` | — | Bahasa teks statis bawaan; prop label spesifik tetap menang |
 
 ## Portal Menu
 

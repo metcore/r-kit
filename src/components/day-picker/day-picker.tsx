@@ -1,6 +1,7 @@
 import { Chip } from '../chip';
 import { type InputSize } from '../input';
-import { dayOptions } from '../base/helpers/date';
+import { useMemo } from 'react';
+import { getRKitMessages, type RKitLanguage } from '../../lib/locale';
 import {
   PickerBase,
   PickerFooter,
@@ -25,13 +26,8 @@ type DayPickerProps = PickerModeValueProps & {
   cancelLabel?: string;
   confirmLabel?: string;
   title?: string;
+  language?: RKitLanguage;
 };
-
-const DAY_OPTIONS = dayOptions();
-
-const DAY_LABEL: Record<number, string> = Object.fromEntries(
-  DAY_OPTIONS.map(({ value, label }) => [value, label])
-);
 
 export const DayPicker: React.FC<DayPickerProps> = ({
   mode = 'single',
@@ -47,10 +43,21 @@ export const DayPicker: React.FC<DayPickerProps> = ({
   hint,
   errorMessages,
   tooltip,
-  cancelLabel = 'Batalkan',
-  confirmLabel = 'Terapkan',
-  title = 'Day',
+  cancelLabel: cancelLabelProp,
+  confirmLabel: confirmLabelProp,
+  title: titleProp,
+  language,
 }) => {
+  const t = getRKitMessages(language);
+  const cancelLabel = cancelLabelProp ?? t.picker.cancel;
+  const confirmLabel = confirmLabelProp ?? t.picker.apply;
+  const title = titleProp ?? t.picker.dayTitle;
+  const dayNames = t.picker.dayNames;
+  // value 0 = Senin, sama seperti sebelumnya.
+  const dayOptions = useMemo(
+    () => dayNames.map((label, index) => ({ label, value: index })),
+    [dayNames]
+  );
   const {
     open,
     setOpen,
@@ -76,7 +83,7 @@ export const DayPicker: React.FC<DayPickerProps> = ({
     committedSingle,
     committedRange,
     committedMultiple,
-    (v) => DAY_LABEL[v] ?? ''
+    (v) => dayNames[v] ?? ''
   );
 
   return (
@@ -96,7 +103,7 @@ export const DayPicker: React.FC<DayPickerProps> = ({
       renderHeader={title == null ? <PickerHeader title={title} /> : undefined}
       renderOptions={
         <div className="grid grid-cols-2 gap-2">
-          {DAY_OPTIONS.map(({ value: dayVal, label: dayLabel }) => (
+          {dayOptions.map(({ value: dayVal, label: dayLabel }) => (
             <Chip
               key={dayVal}
               onClick={() => handleSelect(dayVal)}

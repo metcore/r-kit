@@ -3,6 +3,7 @@ import type { IconNameProps } from '../icons';
 import { Editor } from '@tiptap/core';
 import type { SelectOption } from '../select/type';
 import type { FileItem, UploadConfig, UploadedFile } from '../input-file';
+import type { RKitLanguage } from '../../lib/locale';
 
 export interface TextEditorProps {
   label?: string;
@@ -35,6 +36,7 @@ export interface TextEditorProps {
    */
   onCreate?: (editor: Editor) => void;
   plugins?: Plugins;
+  language?: RKitLanguage;
 
   /**
    * @deprecated Use top-level `size` & `disabled` instead
@@ -96,6 +98,8 @@ export type BaseModal = {
 };
 
 export type BaseToolbar = {
+  /** Tombol undo/redo di awal toolbar. Bawaan `true`. */
+  history?: boolean;
   formatting?: boolean;
   alignment?: boolean;
   list?: boolean;
@@ -168,6 +172,8 @@ export type BaseInputParagraph = {
 };
 
 export type BaseInputAlignment = {
+  /** Tooltip tombol pemicu menu perataan. Bawaan: "Alignment". */
+  labelAlignment?: string;
   labelLeft?: string;
   labelRight?: string;
   labelCenter?: string;
@@ -175,6 +181,8 @@ export type BaseInputAlignment = {
 };
 
 export type BaseInputTable = {
+  /** Tooltip tombol pemicu menu tabel. Bawaan: "Table". */
+  labelTable?: string;
   labelAddTable?: string;
   labelHeaderCell?: string;
   labelMergeCell?: string;
@@ -186,7 +194,37 @@ export type BaseInputTable = {
   labelDeleteColumn?: string;
 };
 
+/** Tooltip tombol-tombol toolbar TextEditor. Yang tidak diisi memakai teks bawaan `language`. */
+export type ToolbarLabels = {
+  undo?: string;
+  redo?: string;
+  fontSize?: string;
+  heading?: string;
+  bold?: string;
+  italic?: string;
+  underline?: string;
+  lineHeight?: string;
+  strike?: string;
+  horizontalLine?: string;
+  blockquote?: string;
+  subscript?: string;
+  bulletList?: string;
+  numbering?: string;
+  increaseIndent?: string;
+  decreaseIndent?: string;
+  insertLink?: string;
+  image?: string;
+  insertYoutube?: string;
+  editHtml?: string;
+  /** Tombol pelipat toolbar saat terlipat. Bawaan: "Show all tools". */
+  showAllTools?: string;
+  /** Tombol pelipat toolbar saat terbuka. Bawaan: "Show fewer tools". */
+  showFewerTools?: string;
+};
+
 export type Plugins = {
+  /** Mengganti tooltip tombol toolbar, mis. untuk UI berbahasa Indonesia. */
+  toolbarLabels?: ToolbarLabels;
   /**
    * Grup tombol yang tampil di toolbar. `false` menghilangkan toolbar
    * seluruhnya; begitu juga kalau semua grupnya dimatikan.

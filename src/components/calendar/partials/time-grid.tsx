@@ -1,6 +1,7 @@
 import clsx from 'clsx';
 import { Dropdown, DropdownContent, DropdownTrigger, useIsMobile } from '../../../clients'; //prettier-ignore
 import { Icon } from '../../icons';
+import { getRKitMessages, type RKitLanguage } from '../../../lib/locale';
 import { Text } from '../../text';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../tooltip';
 import {
@@ -29,7 +30,9 @@ export function TimeGrid({
   onEventClick,
   useLimitEvent = true,
   wrapperClassName,
+  language,
 }: TimeGridProps) {
+  const t = getRKitMessages(language);
   const isMobile = useIsMobile();
   const dayCount = days.length;
   const gridTemplateColumns = `60px repeat(${dayCount}, minmax(0,1fr))`;
@@ -93,7 +96,7 @@ export function TimeGrid({
           style={{ gridColumn: 1, gridRow: '1 / -1' }}
         >
           <Text variant="t2" weight="medium" className="text-gray-900">
-            All Day
+            {t.calendar.allDay}
           </Text>
         </div>
         {days.map((day, index) => (
@@ -124,7 +127,7 @@ export function TimeGrid({
               <Dropdown key={colIndex}>
                 <DropdownTrigger className="w-full" asChild>
                   <div style={{ gridColumn: colIndex + 2 }}>
-                    <ButtonMore count={count} />
+                    <ButtonMore count={count} language={language} />
                   </div>
                 </DropdownTrigger>
                 <DropdownContent
@@ -137,7 +140,7 @@ export function TimeGrid({
                     className="text-gray-800"
                   >
                     {days[colIndex] &&
-                      new Intl.DateTimeFormat('id-ID', {
+                      new Intl.DateTimeFormat(t.calendar.dateLocale, {
                         day: 'numeric',
                         month: 'long',
                         year: 'numeric',
@@ -194,6 +197,7 @@ export function TimeGrid({
                 showCalendarTooltip={showCalendarTooltip}
                 onEventClick={onEventClick}
                 onSlotClick={backdropOnClick}
+                language={language}
               />
             );
           })
@@ -213,6 +217,7 @@ function TimeGridHourCell({
   showCalendarTooltip,
   onEventClick,
   onSlotClick,
+  language,
 }: {
   day: CalendarDay;
   hour: number;
@@ -223,7 +228,9 @@ function TimeGridHourCell({
   showCalendarTooltip?: boolean;
   onEventClick?: (event?: CalendarEvent) => void;
   onSlotClick?: (day?: CalendarDay) => void;
+  language?: RKitLanguage;
 }) {
+  const t = getRKitMessages(language);
   const slotDate = new Date(day.fullDate);
   slotDate.setHours(hour, 0, 0, 0);
 
@@ -263,7 +270,9 @@ function TimeGridHourCell({
                 size={20}
               />
             </TooltipTrigger>
-            <TooltipContent side="bottom">Add Schedule</TooltipContent>
+            <TooltipContent side="bottom">
+              {t.calendar.addSchedule}
+            </TooltipContent>
           </Tooltip>
         </div>
       )}
@@ -282,7 +291,7 @@ function TimeGridHourCell({
         <Dropdown>
           <DropdownTrigger className="relative z-10 w-full" asChild>
             <div>
-              <ButtonMore count={hiddenEvents.length} />
+              <ButtonMore count={hiddenEvents.length} language={language} />
             </div>
           </DropdownTrigger>
           <DropdownContent
@@ -290,7 +299,7 @@ function TimeGridHourCell({
             className="z-10 min-w-45 transform"
           >
             <Text variant="t2" weight="semibold" className="text-gray-800">
-              {new Intl.DateTimeFormat('id-ID', {
+              {new Intl.DateTimeFormat(t.calendar.dateLocale, {
                 day: 'numeric',
                 month: 'long',
                 year: 'numeric',

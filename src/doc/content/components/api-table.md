@@ -61,10 +61,10 @@ diletakkan di luar tabel.
 | `sortable` | `boolean` | Menyalakan pengurutan |
 | `sortKey` | `string` | Field pengurutan bila berbeda dari `key` |
 | `align` | `left \| center \| right` | Perataan isi |
-| `width` | `string \| number` | Lebar kolom |
+| `width` | `string \| number` | Lebar kolom (angka = px), berlaku juga untuk baris skeleton. Di mode `responsive` hanya berlaku mulai `md` |
 | `render` | `(value, row, index) => ReactNode` | Mengganti tampilan sel |
 | `hideBelow` | `HideBelow` | Menyembunyikan di bawah lebar tertentu |
-| `className` | `string` | Kelas untuk sel |
+| `className` | `string` | Kelas untuk sel, termasuk sel skeleton saat memuat |
 
 ## Props — ApiTable
 
@@ -84,6 +84,7 @@ diletakkan di luar tabel.
 | `bordered` | `boolean` | `true` | Garis pembatas antar kolom/baris + border card di luar |
 | `striped` | `boolean` | `false` | Warna selang-seling baris genap |
 | `hoverable` | `boolean` | `false` | Highlight baris saat hover |
+| `language` | `'en' \| 'id'` | — | Bahasa teks statis bawaan; prop label spesifik tetap menang |
 
 ## Pilihan Jumlah Baris
 

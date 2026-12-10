@@ -1,13 +1,23 @@
 import { Editor, useEditorState } from '@tiptap/react';
+import type { ToolbarLabels } from '../type';
 import ToolbarButton from './toolbar-button';
 import ToolbarGroup from './toolbar-group';
+import { getRKitMessages, type RKitLanguage } from '../../../lib/locale';
 
 interface Props {
   disabled?: boolean;
   editor?: Editor;
+  labels?: ToolbarLabels;
+  language?: RKitLanguage;
 }
 
-export default function IndentGroup({ disabled = false, editor }: Props) {
+export default function IndentGroup({
+  disabled = false,
+  editor,
+  labels,
+  language,
+}: Props) {
+  const t = getRKitMessages(language).textEditor;
   const activeState = useEditorState({
     editor: editor!,
     selector: ({ editor }) => {
@@ -73,7 +83,7 @@ export default function IndentGroup({ disabled = false, editor }: Props) {
   return (
     <ToolbarGroup>
       <ToolbarButton
-        title="Increase Indent"
+        title={labels?.increaseIndent ?? t.increaseIndent}
         icon="left-indent"
         disabled={
           disabled ||
@@ -85,7 +95,7 @@ export default function IndentGroup({ disabled = false, editor }: Props) {
         onClick={() => editor?.chain().focus().indent().run()}
       />
       <ToolbarButton
-        title="Decrease Indent"
+        title={labels?.decreaseIndent ?? t.decreaseIndent}
         icon="right-indent"
         disabled={
           disabled ||

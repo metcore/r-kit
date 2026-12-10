@@ -12,14 +12,18 @@ import { Input } from '../../input';
 import { Text } from '../../text/text';
 import { type HeadingLevel } from '../type';
 import ColorPickerButton from './color-picker-button';
+import type { ToolbarLabels } from '../type';
 import SelectItem from './select-item';
 import ToolbarButton from './toolbar-button';
 import ToolbarGroup from './toolbar-group';
+import { getRKitMessages, type RKitLanguage } from '../../../lib/locale';
 
 interface Props {
   editor: Editor;
   disabled?: boolean;
   paragrapghLabel?: string;
+  labels?: ToolbarLabels;
+  language?: RKitLanguage;
 }
 
 const headings: { level: HeadingLevel; title: string; fontSize: number }[] = [
@@ -38,7 +42,10 @@ export default function FormattingGroup({
   editor,
   disabled = false,
   paragrapghLabel,
+  labels,
+  language,
 }: Props) {
+  const t = getRKitMessages(language).textEditor;
   const [customFontSize, setCustomFontSize] = useState(16);
   const [customLineHeight, setCustomLineHeight] = useState(1.5);
 
@@ -89,7 +96,7 @@ export default function FormattingGroup({
                 disabled={
                   disabled || activeState.isInYoutube || activeState.isInImage
                 }
-                title="Heading"
+                title={labels?.fontSize ?? t.fontSize}
                 className="flex items-center gap-1 *:text-gray-900"
               >
                 <Text weight="medium">{displayFontSize}</Text>
@@ -161,7 +168,7 @@ export default function FormattingGroup({
             }
           >
             <div
-              title="Heading"
+              title={labels?.heading ?? t.heading}
               className={clsx(
                 'flex items-center gap-1 rounded-lg border border-gray-300 p-2',
                 (disabled ||
@@ -200,7 +207,7 @@ export default function FormattingGroup({
               }}
             >
               <Text weight="medium" className="text-gray-900">
-                {paragrapghLabel ?? 'Paragraph'}
+                {paragrapghLabel ?? t.paragraph}
               </Text>
             </DropdownItem>
             {headings.map((head, index) => (
@@ -222,7 +229,7 @@ export default function FormattingGroup({
         </Dropdown>
 
         <ToolbarButton
-          title="Bold"
+          title={labels?.bold ?? t.bold}
           icon="bold"
           iconSize={18}
           disabled={
@@ -232,7 +239,7 @@ export default function FormattingGroup({
           onClick={() => editor.chain().focus().toggleBold().run()}
         />
         <ToolbarButton
-          title="Italic"
+          title={labels?.italic ?? t.italic}
           icon="italic"
           iconSize={18}
           disabled={
@@ -242,7 +249,7 @@ export default function FormattingGroup({
           onClick={() => editor.chain().focus().toggleItalic().run()}
         />
         <ToolbarButton
-          title="Underline"
+          title={labels?.underline ?? t.underline}
           icon="underline"
           iconSize={18}
           disabled={
@@ -260,7 +267,7 @@ export default function FormattingGroup({
             }
           >
             <div
-              title="Line Height"
+              title={labels?.lineHeight ?? t.lineHeight}
               className={clsx(
                 'flex items-center gap-1 rounded-lg border border-gray-300 p-2',
                 (disabled ||
@@ -332,7 +339,7 @@ export default function FormattingGroup({
         </Dropdown>
 
         <ToolbarButton
-          title="Strike"
+          title={labels?.strike ?? t.strike}
           icon="strike-through"
           iconSize={20}
           disabled={
@@ -343,7 +350,7 @@ export default function FormattingGroup({
         />
 
         <ToolbarButton
-          title="Horizontal Line"
+          title={labels?.horizontalLine ?? t.horizontalLine}
           icon="horizontal-line"
           iconSize={20}
           disabled={
@@ -357,7 +364,7 @@ export default function FormattingGroup({
         />
 
         <ToolbarButton
-          title="BlockQuote"
+          title={labels?.blockquote ?? t.blockquote}
           icon="quote"
           iconSize={23}
           disabled={
@@ -368,7 +375,7 @@ export default function FormattingGroup({
         />
 
         <ToolbarButton
-          title="Subscript"
+          title={labels?.subscript ?? t.subscript}
           icon="subscript"
           iconSize={23}
           disabled={

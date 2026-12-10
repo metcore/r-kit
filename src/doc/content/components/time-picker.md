@@ -33,6 +33,21 @@ Setiap roller berputar tanpa henti: lewati batas atas (mis. jam 23) balik
 lagi ke 00, dan sebaliknya — jadi bisa diputar terus ke arah manapun tanpa
 pernah mentok.
 
+## Kelipatan Menit
+
+```tsx
+<TimePicker label="Jam rapat" minuteStep={30} />
+```
+
+`minuteStep={30}` membuat kolom menit hanya berisi `00` dan `30`;
+`minuteStep={15}` berisi `00`, `15`, `30`, `45`. Menit dari `value`,
+`defaultValue`, atau `initialPosition` yang tidak pas dibulatkan ke bawah,
+jadi `"10:15"` dengan step 30 tampil sebagai `10:00`, dan nilai itulah yang
+dikirim saat tombol konfirmasi ditekan.
+
+Kalau pilihannya kurang dari 5, roller menit tidak berputar tanpa henti
+supaya tidak tampil `00 30 00 30` berulang.
+
 ## Format 12 Jam
 
 ```tsx
@@ -66,6 +81,7 @@ yang tersimpan begitu panel dibuka lagi:
 | `showMinutes` | `boolean` | `true` | Menampilkan kolom menit |
 | `showSeconds` | `boolean` | `false` | Menampilkan kolom detik |
 | `showAmPm` | `boolean` | `false` | Menampilkan kolom AM/PM |
+| `minuteStep` | `number` | `1` | Jarak antar pilihan menit, mis. `30` → 00 dan 30. Nilai yang tidak pas dibulatkan ke bawah |
 | `use12Hour` | `boolean` | `false` | Memakai format 12 jam |
 | `initialPosition` | `string` | — | Posisi roller saat pertama dibuka |
 | `cancelLabel` | `string` | `Batalkan` | Teks tombol batal (menutup tanpa menyimpan) |
@@ -76,6 +92,7 @@ yang tersimpan begitu panel dibuka lagi:
 | `errorMessages` | `string` | — | Mengaktifkan keadaan salah |
 | `required` | `boolean` | `false` | Menandai wajib diisi |
 | `disabled` | `boolean` | `false` | Menonaktifkan |
+| `language` | `'en' \| 'id'` | — | Bahasa teks statis bawaan; prop label spesifik tetap menang |
 
 ## Catatan
 

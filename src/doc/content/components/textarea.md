@@ -59,5 +59,6 @@ secara otomatis, karena nilainya kamu yang pegang.
 | `clearAble` | `boolean` | `false` | Menampilkan tombol hapus isi |
 | `onClear` | `() => void` | — | Dipanggil saat tombol hapus ditekan |
 | `clearLabel` | `string` | — | Teks tombol hapus |
+| `language` | `'en' \| 'id'` | — | Bahasa teks statis bawaan; prop label spesifik tetap menang |
 
 Seluruh prop `<textarea>` lain diteruskan apa adanya.

@@ -1,4 +1,5 @@
 export * from './lib/utils';
+export * from './lib/locale';
 export * from './components/badge';
 export * from './components/card';
 export * from './components/hero';

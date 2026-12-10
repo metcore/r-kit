@@ -54,6 +54,20 @@ Setiap kolom bisa dinyalakan/dimatikan sendiri-sendiri.
 
 ---
 
+## Kelipatan Menit
+
+`minuteStep` mengatur jarak antar pilihan menit. `minuteStep={30}` → hanya `00` dan `30`.
+
+```tsx
+<TimePicker label="Jam Rapat" minuteStep={30} />
+```
+
+Menit dari `value` / `defaultValue` / `initialPosition` yang tidak pas dengan
+kelipatannya dibulatkan ke bawah (`"10:15"` → `10:00`). Kalau pilihannya kurang
+dari 5, roller menit tidak berputar tanpa henti.
+
+---
+
 ## Format 12 Jam
 
 `use12Hour` mengubah kolom jam menjadi 1–12. Pasangkan dengan `showAmPm` supaya
@@ -146,6 +160,7 @@ TimePicker, sehingga tidak terpotong ancestor yang punya `overflow: hidden`.
 | showMinutes       | boolean                  | true             | Tampilkan kolom menit                                             |
 | showSeconds       | boolean                  | false            | Tampilkan kolom detik                                             |
 | showAmPm          | boolean                  | false            | Tampilkan kolom AM/PM                                             |
+| minuteStep        | number                   | 1                | Jarak antar pilihan menit (`30` → 00 dan 30); nilai tak pas dibulatkan ke bawah |
 | use12Hour         | boolean                  | false            | Pakai format 12 jam pada kolom jam                                |
 | defaultValue      | string                   | –                | Nilai awal yang langsung tampil di input                          |
 | initialPosition   | string                   | –                | Posisi awal roller tanpa mengisi input                            |

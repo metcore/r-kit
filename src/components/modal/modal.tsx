@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from '../icons';
+import { getRKitMessages } from '../../lib/locale';
 import { cn } from '../../lib/utils';
 import type { ModalComponentProps, ModalProps } from './type';
 import { modalOverlayVariants, modalVariants } from './modal-variants';
@@ -17,7 +18,9 @@ export const Modal: React.FC<ModalProps> = ({
   closable = true,
   closeOnOverlayClick = false,
   closeOnEsc = true,
+  language,
 }) => {
+  const t = getRKitMessages(language).modal;
   const [mounted, setMounted] = React.useState<boolean>(false);
   const [isVisible, setIsVisible] = React.useState<boolean>(isOpen);
   const [animationState, setAnimationState] = React.useState<'open' | 'closed'>(
@@ -59,7 +62,11 @@ export const Modal: React.FC<ModalProps> = ({
   }, [isVisible]);
 
   useEffect(() => {
-    if (isVisible === false || !modalRef.current) return;
+    // Modal yang dirender dengan isOpen=true sejak awal: render pertama masih
+    // mengembalikan null (belum mounted) sehingga ref kosong. Tanpa `mounted`
+    // di dependensi, efek ini tidak pernah jalan ulang dan Esc tidak berfungsi.
+    if (mounted === false || isVisible === false || modalRef.current === null)
+      return;
 
     const focusableSelector =
       'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])';
@@ -112,7 +119,7 @@ export const Modal: React.FC<ModalProps> = ({
 
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [isVisible, onClose, closeOnEsc]);
+  }, [mounted, isVisible, onClose, closeOnEsc]);
 
   if (mounted === false || isVisible === false) return null;
 
@@ -148,7 +155,7 @@ export const Modal: React.FC<ModalProps> = ({
               type="button"
               onClick={onClose}
               className="focus:ring-primary-300 absolute top-4 right-4 cursor-pointer rounded-sm p-1 text-gray-900 opacity-70 transition hover:opacity-100 focus:ring-2 focus:outline-none"
-              aria-label="Close"
+              aria-label={t.close}
             >
               <Icon name="times" size={24} />
             </button>
@@ -168,7 +175,7 @@ export const Modal: React.FC<ModalProps> = ({
                     type="button"
                     onClick={onClose}
                     className="focus:ring-primary-300 mt-0.5 shrink-0 cursor-pointer rounded-sm p-1 text-gray-900 opacity-70 transition hover:opacity-100 focus:ring-2 focus:outline-none"
-                    aria-label="Close"
+                    aria-label={t.close}
                   >
                     <Icon name="times" size={20} />
                   </button>

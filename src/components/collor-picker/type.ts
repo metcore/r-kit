@@ -1,4 +1,5 @@
 import type { InputProps, InputSize } from '../input';
+import type { RKitLanguage } from '../../lib/locale';
 
 export interface RGB {
   r: number;
@@ -29,6 +30,7 @@ export interface BaseColorPickerProps {
   size?: InputSize;
   defaultColor?: string;
   onChange?: (color: ColorValue) => void;
+  language?: RKitLanguage;
   children: (props: {
     open: boolean;
     toggle: () => void;
@@ -44,11 +46,12 @@ export interface BaseColorPickerProps {
 
 export interface ColorInputProps extends Omit<
   InputProps,
-  'onChange' | 'value' | 'children'
+  'onChange' | 'value' | 'children' | 'language'
 > {
   value?: ColorInputValue;
   size?: InputSize;
   onChange?: (color: ColorValue) => void;
+  language?: RKitLanguage;
 }
 
 export interface ColorPickerPanelProps {
@@ -57,6 +60,7 @@ export interface ColorPickerPanelProps {
   onHsv: (hsv: HSV) => void;
   onAlpha: (alpha: number) => void;
   savedColors?: string[];
+  language?: RKitLanguage;
 }
 
 interface EyeDropperResult {
