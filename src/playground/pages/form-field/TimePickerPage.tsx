@@ -23,6 +23,18 @@ export default function TimePickerPage() {
     </div>
   `);
 
+  const minuteStepExample = dedent(`
+    <div className="flex flex-col gap-4">
+      <TimePicker label="Kelipatan 30 menit" minuteStep={30} />
+      <TimePicker label="Kelipatan 15 menit" minuteStep={15} />
+      <TimePicker
+        label="Nilai 10:15 dibulatkan ke 10:00"
+        minuteStep={30}
+        defaultValue="10:15"
+      />
+    </div>
+  `);
+
   const hour12Example = dedent(`
     <TimePicker
       label="Jam Rapat"
@@ -101,6 +113,18 @@ export default function TimePickerPage() {
               <TimePicker label="Jam & Menit" />
               <TimePicker label="Dengan Detik" showSeconds />
               <TimePicker label="Hanya Jam" showMinutes={false} />
+            </div>
+          </MainSection>
+
+          <MainSection title="Kelipatan Menit" code={minuteStepExample}>
+            <div className="flex flex-col gap-4">
+              <TimePicker label="Kelipatan 30 menit" minuteStep={30} />
+              <TimePicker label="Kelipatan 15 menit" minuteStep={15} />
+              <TimePicker
+                label="Nilai 10:15 dibulatkan ke 10:00"
+                minuteStep={30}
+                defaultValue="10:15"
+              />
             </div>
           </MainSection>
 

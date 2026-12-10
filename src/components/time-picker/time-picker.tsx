@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Button } from '../button';
 import { Dropdown, DropdownContent, DropdownTrigger } from '../dropdown';
 import { Icon } from '../icons';
@@ -11,7 +11,13 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
 
 const HOURS_12 = Array.from({ length: 12 }, (_, i) => String(i + 1));
 const HOURS_24 = Array.from({ length: 24 }, (_, i) => pad2(i));
-const MINUTES = Array.from({ length: 60 }, (_, i) => pad2(i));
+const MIN_CIRCULAR_OPTIONS = 5;
+
+const normalizeStep = (step: number) =>
+  Number.isInteger(step) && step > 0 && step < 60 ? step : 1;
+
+const buildMinuteOptions = (step: number) =>
+  Array.from({ length: Math.ceil(60 / step) }, (_, i) => pad2(i * step));
 const SECONDS = Array.from({ length: 60 }, (_, i) => pad2(i));
 const AMPM_RAW = ['AM', 'PM'];
 
@@ -27,6 +33,12 @@ interface TimePickerProps {
   showMinutes?: boolean;
   showSeconds?: boolean;
   showAmPm?: boolean;
+  /**
+   * Jarak antar pilihan menit. `30` → hanya 00 dan 30. Menit dari `value`,
+   * `defaultValue`, atau `initialPosition` yang tidak pas dibulatkan ke bawah.
+   * Bawaan: 1.
+   */
+  minuteStep?: number;
   use12Hour?: boolean;
   value?: string | null;
   defaultValue?: string;
@@ -51,6 +63,7 @@ export function TimePicker({
   showMinutes = true,
   showSeconds = false,
   showAmPm = false,
+  minuteStep: minuteStepProp = 1,
   use12Hour = false,
   defaultValue,
   value,
@@ -74,6 +87,11 @@ export function TimePicker({
   const cancelLabel = cancelLabelProp ?? t.picker.cancel;
   const confirmLabel = confirmLabelProp ?? t.picker.apply;
   const hourOpts = use12Hour ? HOURS_12 : HOURS_24;
+  const minuteStep = normalizeStep(minuteStepProp);
+  const minuteOpts = useMemo(
+    () => buildMinuteOptions(minuteStep),
+    [minuteStep]
+  );
 
   const parseVal = (val?: string | null): TimeState => {
     if (val == null || val === '') {
@@ -98,7 +116,7 @@ export function TimePicker({
 
     return {
       h,
-      m: pad2(Number(rawM)),
+      m: pad2(Math.floor((Number(rawM) || 0) / minuteStep) * minuteStep),
       s: pad2(Number(s)),
       ap,
     };
@@ -144,7 +162,7 @@ export function TimePicker({
     if (!open) {
       setDraft(parsed);
     }
-  }, [value, use12Hour]);
+  }, [value, use12Hour, minuteStep]);
 
   const buildTime = ({ h, m, s, ap }: TimeState) => {
     const parts: string[] = [];
@@ -226,10 +244,11 @@ export function TimePicker({
           )}
           {showMinutes && (
             <RollerColumn
-              options={MINUTES}
+              key={minuteStep}
+              options={minuteOpts}
               value={draft.m}
               onChange={(v) => setDraft((d) => ({ ...d, m: v }))}
-              circular
+              circular={minuteOpts.length >= MIN_CIRCULAR_OPTIONS}
             />
           )}
           {showSeconds && (
