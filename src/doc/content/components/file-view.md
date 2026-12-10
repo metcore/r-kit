@@ -73,6 +73,7 @@ Cocok untuk daftar berkas yang padat.
 | `hideDownloadButton` | `boolean` | `false` | Menyembunyikan tombol unduh |
 | `onDownload` | `() => void` | — | Dipanggil saat tombol unduh ditekan |
 | `onExpand` | `(name: string) => void` | — | Dipanggil saat pratinjau dibuka |
+| `language` | `'en' \| 'id'` | — | Bahasa teks bawaan di modal pratinjau (tombol unduh, petunjuk zoom) |
 | `className` | `string` | — | Kelas tambahan |
 
 ## Catatan

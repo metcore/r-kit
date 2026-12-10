@@ -7,6 +7,7 @@ import {
   type MouseEvent,
 } from 'react';
 import { cx } from 'class-variance-authority';
+import type { RKitLanguage } from '../../lib/locale';
 import { formatFileSize } from '../../lib/utils';
 import { Icon } from '../icons';
 import { Text } from '../text';
@@ -43,6 +44,7 @@ export interface FileViewProps extends Omit<
   className?: string;
   hideDownloadButton?: boolean;
   onDownload?: () => void;
+  language?: RKitLanguage;
 }
 
 type FileIconName =
@@ -235,6 +237,7 @@ export const FileView: FC<FileViewProps> = ({
   name,
   hideDownloadButton,
   onDownload,
+  language,
 }) => {
   const [preview, setPreview] = useState<PreviewState>({
     isOpen: false,
@@ -417,6 +420,7 @@ export const FileView: FC<FileViewProps> = ({
       {renderFooter()}
       {interactive ? (
         <ModalPreviewAttachment
+          language={language}
           open={preview}
           onClose={closePreview}
           src={resolvedUrl}
