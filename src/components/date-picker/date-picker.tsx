@@ -68,7 +68,8 @@ const DatePicker = ({
       date,
       dateFormat,
       t.datePicker.monthsShort,
-      t.datePicker.monthsFull
+      t.datePicker.monthsFull,
+      t.datePicker.dayNames
     );
   // Helper untuk menentukan initial value pada mode range
   const getInitialRange = (): DateRangeProps => {
@@ -92,6 +93,7 @@ const DatePicker = ({
   const [dateRange, setDateRange] = useState<DateRangeProps>(getInitialRange());
   const [inputValue, setInputValue] = useState<string>('');
   const [isMobile, setIsMobile] = useState<boolean>(false);
+  const [isBelowDesktop, setIsBelowDesktop] = useState<boolean>(false);
   const [isCalendarShow, setIsCalendarShow] = useState<boolean>(false);
   const [selectedFilter, setSelectedFilter] = useState<ChipValue[]>([]);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -106,9 +108,15 @@ const DatePicker = ({
   );
 
   const usesMonthName = format.includes('MMM');
+  const usesDayName = format.startsWith('dddd');
   const formatConfig = getFormatConfig(format);
 
   const hasError = fieldHasError(errorMessages);
+
+  // Dua kalender berdampingan ditambah kolom pintasan lebarnya ±790px, jadi
+  // di tablet pun meluber. Tanpa kolom pintasan, dua kalender muat mulai 768px.
+  const showSecondCalendar = showController ? !isBelowDesktop : !isMobile;
+  const isStackedRange = mode === 'range' && isMobile;
 
   const formatRangeToString = (range: DateRangeProps): string => {
     if (!range.start && !range.end) return '';
@@ -141,8 +149,16 @@ const DatePicker = ({
           break;
         }
         case 'DD MMM YYYY':
-        case 'DD MMMM YYYY': {
-          const parts = dateString.split(' ');
+        case 'DD MMMM YYYY':
+        case 'dddd, DD MMMM YYYY': {
+          // Nama hari di depan boleh diketik atau tidak, dan isinya diabaikan:
+          // harinya sudah pasti dari tanggal, jadi salah ketik nama hari tidak
+          // boleh membuat tanggal yang benar ditolak.
+          const datePart =
+            format === 'dddd, DD MMMM YYYY'
+              ? dateString.replace(/^[^,\d]*,\s*/, '')
+              : dateString;
+          const parts = datePart.trim().split(/\s+/);
           if (parts.length !== 3) return null;
           day = parseInt(parts[0], 10);
           const monthNum = parseMonthName(
@@ -277,6 +293,14 @@ const DatePicker = ({
     }
   };
 
+  // Teks yang diketik tanpa nama hari (mis. "20 Desember 2025") dirapikan ke
+  // format lengkap begitu field ditinggalkan, supaya nama hari tetap tampil.
+  const handleInputBlur = () => {
+    if (!usesDayName || mode !== 'single' || !inputValue) return;
+    const parsed = parseStringToDate(inputValue);
+    if (parsed) setInputValue(formatDate(parsed, format));
+  };
+
   const handleCalendarChange = (date: Date) => {
     setSelectedDate(date);
     setInputValue(formatDate(date, format));
@@ -344,13 +368,14 @@ const DatePicker = ({
   }, [controlledValue, controlledRangeValue, mode, format, language]);
 
   useEffect(() => {
-    const checkMobile = () => {
+    const checkViewport = () => {
       setIsMobile(window.innerWidth < 768);
+      setIsBelowDesktop(window.innerWidth < 1024);
     };
 
-    checkMobile();
-    window.addEventListener('resize', checkMobile);
-    return () => window.removeEventListener('resize', checkMobile);
+    checkViewport();
+    window.addEventListener('resize', checkViewport);
+    return () => window.removeEventListener('resize', checkViewport);
   }, []);
 
   useEffect(() => {
@@ -364,6 +389,20 @@ const DatePicker = ({
   useEffect(() => {
     if (disabled) setIsCalendarShow(false);
   }, [disabled]);
+
+  const resetButton = (
+    <Button
+      color="danger"
+      variant={'outline'}
+      size={size}
+      onClick={() => {
+        setDateRange({ start: null, end: null });
+        setSelectedFilter([]);
+      }}
+    >
+      {resetLabel}
+    </Button>
+  );
 
   return (
     <FormField
@@ -407,6 +446,7 @@ const DatePicker = ({
                 className={`pl-0`}
                 leftAddonClassName="pr-1! shrink-0"
                 onChange={handleInputChange}
+                onBlur={handleInputBlur}
                 value={inputValue}
                 readOnly={mode === 'range'}
                 disabled={disabled}
@@ -473,9 +513,16 @@ const DatePicker = ({
             // jadi panel ditarik balik ke tepi kotak field. Trigger custom
             // tidak punya ikon itu, jadi rata langsung dengan trigger-nya.
             alignOffset={Boolean(trigger) === true ? 0 : -40}
+            collisionPadding={isStackedRange ? 8 : 0}
             // Jangan override z-index bawaan DropdownContent (z-99999): nilai
             // lebih rendah bikin kalender ketutup overlay Modal (z-[999]).
-            className={clsx('overflow-hidden p-0', wrapperClassName)}
+            // Tinggi panel dibatasi ruang yang tersisa di layar; isinya harus
+            // tetap bisa digulir supaya tombol di bawah tidak terpotong.
+            className={clsx(
+              'overflow-x-hidden overflow-y-auto p-0',
+              isStackedRange && 'w-88 max-w-[calc(100vw-16px)]',
+              wrapperClassName
+            )}
           >
             <div className="top-full z-10">
               {mode === 'single' ? (
@@ -497,11 +544,25 @@ const DatePicker = ({
                   {...calendarProps}
                 />
               ) : (
-                <div className="flex">
+                <div className={cn('flex', isMobile && 'flex-col')}>
                   {showController && (
-                    <div className="flex flex-col items-start gap-2 border-r border-gray-400 px-3 py-6.5">
+                    <div
+                      className={cn(
+                        'flex flex-col items-start gap-2',
+                        isMobile
+                          ? 'border-b border-gray-300 p-3'
+                          : 'border-r border-gray-400 px-3 py-6.5'
+                      )}
+                    >
                       <ChipGroup
-                        direction="vertical"
+                        direction={isMobile ? 'horizontal' : 'vertical'}
+                        // Satu baris yang digeser, supaya tinggi layar HP
+                        // tersisa untuk kalender
+                        className={
+                          isMobile
+                            ? 'flex-nowrap! whitespace-nowrap *:shrink-0'
+                            : undefined
+                        }
                         options={filterCalendar}
                         selected={selectedFilter}
                         onSelect={(val) => {
@@ -569,29 +630,23 @@ const DatePicker = ({
                         color="gray"
                         size={size}
                       />
-                      <Button
-                        color="danger"
-                        variant={'outline'}
-                        size={size}
-                        onClick={() => {
-                          setDateRange({ start: null, end: null });
-                          setSelectedFilter([]);
-                        }}
-                      >
-                        {resetLabel}
-                      </Button>
+                      {!isMobile && resetButton}
                     </div>
                   )}
 
                   <div className="flex flex-col">
                     <div
-                      className={cn('flex', isMobile ? 'flex-col' : 'flex-row')}
+                      // Kalender tunggal mengisi seluruh lebar panel
+                      className={cn('flex', !showSecondCalendar && '*:w-full')}
                     >
                       {/* First Calendar */}
                       <Calendar
                         variant="compact"
                         size={size}
-                        wrapperClassname="w-full rounded-none! border-0"
+                        wrapperClassname={cn(
+                          'w-full rounded-none! border-0',
+                          isMobile && 'px-3 py-4'
+                        )}
                         weekWrapperClassname="w-full justify-between"
                         dayWrapperClassname="justify-between"
                         onChange={handleRangeCalendarChange}
@@ -611,8 +666,8 @@ const DatePicker = ({
                         language={language}
                         {...startDateCalendarProps}
                       />
-                      {/* Second Calendar (desktop only) */}
-                      {!isMobile && (
+                      {/* Second Calendar: hanya kalau layarnya cukup lebar */}
+                      {showSecondCalendar && (
                         <Calendar
                           variant="compact"
                           size={size}
@@ -640,7 +695,15 @@ const DatePicker = ({
                         />
                       )}
                     </div>
-                    <div className="flex flex-col items-end justify-between gap-2 border-t border-gray-300 px-4 py-3 md:flex-row md:items-center">
+                    <div
+                      className={cn(
+                        'sticky bottom-0 flex justify-between gap-2 border-t border-gray-300 bg-white px-4 py-3',
+                        showSecondCalendar
+                          ? 'flex-row items-center'
+                          : 'flex-col items-end',
+                        isMobile && 'items-stretch px-3'
+                      )}
+                    >
                       <div className="flex items-center gap-2">
                         <Input
                           size={size}
@@ -659,7 +722,10 @@ const DatePicker = ({
                         />
                       </div>
 
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center justify-end gap-2">
+                        {isMobile && showController && (
+                          <div className="mr-auto">{resetButton}</div>
+                        )}
                         <Button
                           onClick={() => setIsCalendarShow(false)}
                           variant={'tertiary'}
