@@ -26,7 +26,9 @@ export function DropdownTrigger({
 export function DropdownContent({
   children,
   className,
-  sideOffset = 15,
+  // Sama dengan jarak menu Select (MENU_GAP), supaya menu terasa menempel
+  // ke pemicunya.
+  sideOffset = 4,
   portalProps,
   ...props
 }: {
@@ -75,6 +77,14 @@ export function DropdownItem({
       <BaseButton
         className={cn(
           'flex flex-wrap items-center gap-2 px-2 py-2 outline-0 transition-all',
+          // Kursor dipilih per keadaan, bukan cursor-pointer tetap: BaseButton
+          // memasang cursor-not-allowed/cursor-wait lebih dulu, dan
+          // cursor-pointer sesudahnya akan menimpanya lewat tailwind-merge.
+          props.disabled === true
+            ? 'cursor-not-allowed'
+            : props.loading === true
+              ? 'cursor-wait'
+              : 'cursor-pointer',
           className
         )}
         {...props}
