@@ -90,6 +90,7 @@ export default function InputNumberPage() {
         <>
           <InputNumber label="Subtotal" prefix="Rp " align="right" defaultValue={1250000} />
           <InputNumber label="Pajak" prefix="Rp " align="right" defaultValue={137500} />
+          <InputNumber label="Harga (kosong)" prefix="Rp " align="right" clearAble />
         </>
       );
     }
@@ -211,6 +212,12 @@ export default function InputNumberPage() {
               prefix="Rp "
               align="right"
               defaultValue={137500}
+            />
+            <InputNumber
+              label="Harga (kosong)"
+              prefix="Rp "
+              align="right"
+              clearAble
             />
           </MainSection>
           <MainSection title="States" className="flex-1" code={exampleStates}>

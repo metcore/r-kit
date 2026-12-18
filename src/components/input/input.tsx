@@ -96,6 +96,8 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
       ? String(value ?? '').length > 0
       : uncontrolledHasValue;
 
+    const showsClear = clearAble && !isDisabled && hasValue;
+
     const handleChange = React.useCallback(
       (event: React.ChangeEvent<HTMLInputElement>) => {
         if (!isControlled) {
@@ -206,9 +208,14 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
           required={false}
           style={mergedStyle}
           className={cn(
-            'w-full min-w-0 rounded-lg border bg-transparent pr-0 pl-2 text-base font-medium text-gray-800 transition outline-none placeholder:text-gray-500',
+            'w-full min-w-0 rounded-lg border bg-transparent pl-2 text-base font-medium text-gray-800 transition outline-none placeholder:text-gray-500',
             inputVariants({ size: resolvedSize }),
             'font-metropolis min-w-0! rounded-none border-none focus-visible:outline-none',
+            // Saat tombol clear tampil, tombol itu sendiri yang memberi jarak ke
+            // tepi kanan. Tanpa tombol, jarak kanan disamakan dengan kiri (pl-2)
+            // supaya teks, terutama angka rata kanan, tidak menempel ke border.
+            // autoWidth tetap pr-0 karena lebarnya dihitung pas sepanjang teks.
+            showsClear || autoWidth ? 'pr-0' : 'pr-2',
             !inGroup && 'h-full',
             (!inGroup || inControl) && 'w-full',
             Boolean(leftAddon) && 'pl-2',
@@ -219,12 +226,16 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
           )}
         />
 
-        {clearAble && !isDisabled && hasValue && (
+        {showsClear && (
           <Button
             type="button"
             variant="tertiary"
             onClick={handleClear}
-            className="cursor-pointer rounded px-1.5! text-center text-gray-700"
+            // Tinggi bawaan Button (h-9) lebih besar dari ruang di dalam border
+            // kotak, jadi tombol meluber ke bawah dan ikonnya tidak sejajar
+            // dengan teks. h-auto + self-stretch membuat tombol mengikuti
+            // tinggi kotak sehingga ikon berada di sumbu tengah yang sama.
+            className="h-auto! shrink-0 cursor-pointer self-stretch rounded px-1.5! text-center text-gray-700"
           >
             <Icon name="times-circle" size={20} />
           </Button>
