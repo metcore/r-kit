@@ -129,6 +129,20 @@ const exampleProvider = dedent(`
   </Button>
 `);
 
+const exampleLongDescription = dedent(`
+  // Ikon tetap berukuran penuh walau deskripsinya panjang.
+  // Arahkan kursor ke toast: toast tetap tampil dan hitung mundurnya
+  // berhenti, lalu lanjut dari sisa waktunya setelah kursor keluar.
+  toast.show({
+    color: 'warning',
+    icon: 'exclamation-triangle',
+    title: 'Sebagian data belum tersimpan',
+    description:
+      'Tiga baris item tidak memiliki harga satuan. Lengkapi harga pada baris tersebut, lalu simpan ulang quotation ini.',
+    duration: 4000,
+  });
+`);
+
 const exampleClose = dedent(`
   // onClose menampilkan tombol silang pada kartu.
   <Toast
@@ -196,6 +210,27 @@ export default function ToastPage() {
               {tone.color}
             </Button>
           ))}
+        </MainSection>
+
+        <MainSection
+          title="Deskripsi Panjang & Jeda Saat Hover"
+          code={exampleLongDescription}
+        >
+          <Button
+            color="warning"
+            onClick={() =>
+              toast.show({
+                color: 'warning',
+                icon: 'exclamation-triangle',
+                title: 'Sebagian data belum tersimpan',
+                description:
+                  'Tiga baris item tidak memiliki harga satuan. Lengkapi harga pada baris tersebut, lalu simpan ulang quotation ini.',
+                duration: 4000,
+              })
+            }
+          >
+            Tampilkan Toast Panjang
+          </Button>
         </MainSection>
 
         <MainSection title="Di Atas Modal" code={exampleOverModal}>

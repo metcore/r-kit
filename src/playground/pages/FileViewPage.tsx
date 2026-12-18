@@ -93,6 +93,11 @@ const exampleNoDownload = dedent(`
             />
 `);
 
+const exampleLanguage = dedent(`
+  // Tombol unduh dan petunjuk zoom di modal pratinjau ikut berbahasa Indonesia.
+  <FileView language="id" name="Foto Kantor" src="/foto-kantor.jpg" />
+`);
+
 const DOCUMENTS = [
   { src: 'laporan-tahunan.pdf', size: 2.3 * MB },
   { src: 'rekap-absensi.xlsx', size: 0.8 * MB },
@@ -211,6 +216,17 @@ export default function FileViewPage() {
                 hideDownloadButton
                 src="slip-gaji.pdf"
                 size={0.12 * MB}
+                className={KURUNG_SUDUT}
+              />
+            </div>
+          </MainSection>
+
+          <MainSection title="Bahasa Modal Pratinjau" code={exampleLanguage}>
+            <div className="max-w-60">
+              <FileView
+                language="id"
+                name="Foto Kantor"
+                src={sampleImage}
                 className={KURUNG_SUDUT}
               />
             </div>

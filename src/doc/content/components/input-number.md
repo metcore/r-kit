@@ -53,6 +53,8 @@ yang berubah (mis. mengetik `12,` belum mengubah nilai `12`).
 
 Untuk nominal uang atau angka yang dibandingkan dalam satu kolom form,
 ratakan ke kanan supaya digit satuan sejajar. Label dan hint tetap rata kiri.
+Selama tombol clear tidak tampil, jarak angka ke tepi kanan sama dengan jarak
+ke tepi kiri.
 
 ```tsx
 <InputNumber label="Total" prefix="Rp " align="right" />

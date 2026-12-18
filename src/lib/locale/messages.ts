@@ -34,6 +34,11 @@ export interface RKitMessages {
     monthsShort: MonthList;
     /** Dipakai format `DD MMMM YYYY` (tampil dan parse input). */
     monthsFull: MonthList;
+    /**
+     * Nama hari lengkap, dimulai dari Minggu (urutan `Date.getDay()`). Dipakai
+     * format `dddd, DD MMMM YYYY`, hanya untuk tampilan.
+     */
+    dayNames: readonly [string, string, string, string, string, string, string]; //prettier-ignore
     shortcuts: {
       lastWeek: string;
       last7Days: string;
@@ -240,6 +245,7 @@ export const enMessages: RKitMessages = {
     endDate: 'End Date',
     monthsShort: enMonthsShort,
     monthsFull: enMonths,
+    dayNames: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], //prettier-ignore
     shortcuts: {
       lastWeek: 'Last Week',
       last7Days: 'Last 7 Days',
@@ -435,6 +441,7 @@ export const idMessages: RKitMessages = {
     endDate: 'Tanggal selesai',
     monthsShort: idMonthsShort,
     monthsFull: idMonths,
+    dayNames: ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'], //prettier-ignore
     shortcuts: {
       lastWeek: 'Minggu lalu',
       last7Days: '7 hari terakhir',

@@ -138,9 +138,11 @@ export const ApiTable = <
                   return (
                     <TableCellHead
                       key={col.key}
-                      className={[alignClass, hideClass]
-                        .filter(Boolean)
-                        .join(' ')}
+                      className={joinCls(
+                        'whitespace-nowrap',
+                        alignClass,
+                        hideClass
+                      )}
                       sortable={col.sortable}
                       aria-sort={
                         col.sortable === true
@@ -155,7 +157,7 @@ export const ApiTable = <
                     >
                       {col.sortable === true ? (
                         <div
-                          className={`flex flex-wrap items-center gap-1 ${
+                          className={`flex items-center gap-1 ${
                             isActive ? 'text-gray-900' : 'text-gray-900'
                           }`}
                         >
@@ -171,6 +173,7 @@ export const ApiTable = <
                                 : 'sort-vertical'
                             }
                             size={15}
+                            className="shrink-0"
                           />
                         </div>
                       ) : (

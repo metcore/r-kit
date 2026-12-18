@@ -57,7 +57,7 @@ diletakkan di luar tabel.
 | Prop kolom | Tipe | Keterangan |
 | --- | --- | --- |
 | `key` | `string` | Nama field pada baris. Wajib |
-| `header` | `ReactNode` | Judul kolom |
+| `header` | `ReactNode` | Judul kolom, selalu satu baris; tabel yang lebih lebar dari wadahnya bisa digulir ke samping |
 | `sortable` | `boolean` | Menyalakan pengurutan |
 | `sortKey` | `string` | Field pengurutan bila berbeda dari `key` |
 | `align` | `left \| center \| right` | Perataan isi |

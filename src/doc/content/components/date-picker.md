@@ -36,6 +36,18 @@ const [rentang, setRentang] = useState<DateRange>({ start: null, end: null });
 />;
 ```
 
+Tata letak panel mengikuti lebar layar:
+
+| Lebar layar | Kalender | Pintasan rentang |
+| --- | --- | --- |
+| `< 768px` | Satu | Satu baris di atas kalender, digeser ke samping |
+| `768px` – `1023px` | Satu (dua kalau `showController={false}`) | Kolom di kiri |
+| `≥ 1024px` | Dua berdampingan | Kolom di kiri |
+
+Dengan satu kalender, rentang lintas bulan tetap bisa dipilih: ketuk tanggal
+mulai, pindah bulan, lalu ketuk tanggal akhir. `endDateCalendarProps` tidak
+terpakai selama kalender kedua tidak tampil.
+
 ## Membatasi Tanggal
 
 ```tsx
@@ -45,8 +57,26 @@ const [rentang, setRentang] = useState<DateRange>({ start: null, end: null });
 ## Format Tampilan
 
 ```tsx
-<DatePicker format="dd/MM/yyyy" />
+<DatePicker format="DD/MM/YYYY" />
 ```
+
+Format yang tersedia: `DD-MM-YYYY` (bawaan), `DD/MM/YYYY`, `DD MMM YYYY`,
+`DD MMMM YYYY`, `dddd, DD MMMM YYYY`, `YYYY-MM-DD`, `MM/DD/YYYY`, dan varian
+berjam (`... HH:mm:ss`).
+
+`dddd, DD MMMM YYYY` menampilkan nama hari, misalnya `Sabtu, 20 Desember 2025`
+(`language="id"`) atau `Saturday, 20 December 2025` (`language="en"`; juga
+bawaan bila `language` tidak diisi). Nama hari dan bulan mengikuti `language`.
+Nilai `onChange` tetap `Date`.
+
+```tsx
+<DatePicker language="id" format="dddd, DD MMMM YYYY" />
+```
+
+Saat diketik manual, nama hari boleh ditulis atau tidak (`20 Desember 2025`
+juga diterima) dan isinya diabaikan, karena hari sudah ditentukan tanggalnya.
+Begitu isian ditinggalkan, teks dirapikan lagi ke format lengkap dengan nama
+hari.
 
 ## Keadaan Salah
 

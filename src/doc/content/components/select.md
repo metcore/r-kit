@@ -143,6 +143,12 @@ mendekati ujung:
 />
 ```
 
+Kata pencarian hanya berlaku selama menu terbuka. Begitu menu tertutup
+(memilih opsi, Esc, klik di luar, klik kontrol lagi, atau
+`isSelectOpen={false}`), kolom cari dikosongkan dan `onSearch('')`
+dipanggil. Pemuat opsi di luar, termasuk `AsyncSelect`, ikut kembali ke
+daftar awal, jadi menu yang dibuka lagi tidak kosong karena kata lama.
+
 ## Props
 
 | Prop | Tipe | Bawaan | Keterangan |
@@ -172,6 +178,8 @@ mendekati ujung:
 | `isLoadingMore` | `boolean` | `false` | Menandai sedang memuat tambahan |
 | `treshold` | `number` | — | Jarak piksel pemicu `onLoadMore` |
 | `getOptionByValue` | `(value) => SelectOption` | — | Mencari opsi dari nilai mentah |
+| `onSearch` | `(search: string) => void` | — | Dipanggil saat kolom cari diketik, dan dengan `''` saat menu tertutup setelah ada kata pencarian |
+| `searchValue` | `string` | — | Mengendalikan isi kolom cari dari luar |
 | `portalContainer` | `HTMLElement \| null` | — | Elemen tempat menu dropdown di-portal, lihat Portal Menu |
 | `language` | `'en' \| 'id'` | — | Bahasa teks statis bawaan; prop label spesifik tetap menang |
 

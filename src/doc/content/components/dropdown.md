@@ -95,7 +95,7 @@ dipakai:
 | --- | --- | --- | --- |
 | `align` | `DropdownContent` | — | `start`, `center`, atau `end` |
 | `side` | `DropdownContent` | — | `top`, `right`, `bottom`, `left` |
-| `sideOffset` | `DropdownContent` | `15` | Jarak dari pemicu |
+| `sideOffset` | `DropdownContent` | `4` | Jarak dari pemicu, dalam piksel; sama dengan jarak menu `Select` |
 | `href` | `DropdownItem` | — | Merender item sebagai tautan |
 | `disabled` | `DropdownItem` | `false` | Menonaktifkan item |
 | `onSelect` | `DropdownItem` | — | Dipanggil saat item dipilih (klik atau Enter) |

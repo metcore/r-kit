@@ -37,6 +37,8 @@ isi. `metadata.type: project` = fakta/konvensi soal codebase ini.
 - [Modal terbuka sejak mount abaikan Esc](memory/modal-mounted-open-ignores-esc.md) — efek keydown jalan saat ref masih null dan tidak diulang; `mounted` wajib di dependensi. Uji overlay juga dengan `{show && <Modal isOpen>}`
 - [Box konten pratinjau menutupi overlay](memory/preview-attachment-content-box-blocks-overlay.md) — pembungkus full-size + img object-contain menelan klik di area kosong; pakai pointer-events-none + header z-10 di atas gambar yang di-zoom
 
+- [Button di dalam kotak Input meluber](memory/button-inside-input-box-overflows.md) — Button bawaan h-9 lebih tinggi dari ruang dalam border field (34px), jadi ikon clear turun dari sumbu teks; pakai `h-auto! self-stretch shrink-0`
+- [Select tutup wajib kirim onSearch('')](memory/select-close-must-emit-empty-search.md) — kata pencarian dulu dikosongkan diam-diam saat menu tutup, AsyncSelect tetap pakai kata lama sehingga daftar kosong saat dibuka lagi; sekarang terpusat di effect `isOpen === false`
 ## Cara nambah entri baru
 
 1. Tulis file baru di `.claude/memory/<slug-kebab-case>.md` dengan frontmatter yang sama

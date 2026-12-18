@@ -29,6 +29,16 @@ const monthsFull = [
   'December',
 ];
 
+const daysFull = [
+  'Sunday',
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+];
+
 // Get format configuration
 const getFormatConfig = (format: DateFormat) => {
   switch (format) {
@@ -40,6 +50,12 @@ const getFormatConfig = (format: DateFormat) => {
       return { separator: ' ', placeholder: 'DD MMM YYYY', maxLength: 11 };
     case 'DD MMMM YYYY':
       return { separator: ' ', placeholder: 'DD MMMM YYYY', maxLength: 18 };
+    case 'dddd, DD MMMM YYYY':
+      return {
+        separator: ' ',
+        placeholder: 'dddd, DD MMMM YYYY',
+        maxLength: 28,
+      };
     case 'YYYY-MM-DD':
       return { separator: '-', placeholder: 'YYYY-MM-DD', maxLength: 10 };
     case 'MM/DD/YYYY':
@@ -50,12 +66,13 @@ const getFormatConfig = (format: DateFormat) => {
 };
 
 // Format Date to custom format
-// Nama bulan bisa diganti lewat parameter; bawaannya daftar lama di atas.
+// Nama bulan dan hari bisa diganti lewat parameter; bawaannya daftar di atas.
 const formatDateToString = (
   date: Date | null,
   format: DateFormat,
   shortMonths: readonly string[] = monthsShort,
-  fullMonths: readonly string[] = monthsFull
+  fullMonths: readonly string[] = monthsFull,
+  fullDays: readonly string[] = daysFull
 ): string => {
   if (!date) return '';
 
@@ -83,6 +100,9 @@ const formatDateToString = (
 
     case 'DD MMMM YYYY':
       return `${day} ${monthFull} ${year}`;
+
+    case 'dddd, DD MMMM YYYY':
+      return `${fullDays[date.getDay()]}, ${day} ${monthFull} ${year}`;
 
     case 'YYYY-MM-DD':
       return `${year}-${month}-${day}`;
@@ -144,6 +164,7 @@ const parseMonthName = (
 export {
   getFormatConfig,
   formatDateToString,
+  daysFull,
   monthsFull,
   monthsShort,
   parseMonthName,

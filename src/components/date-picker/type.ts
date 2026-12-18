@@ -116,6 +116,7 @@ export type DateFormat =
   | 'DD/MM/YYYY'
   | 'DD MMM YYYY'
   | 'DD MMMM YYYY'
+  | 'dddd, DD MMMM YYYY'
   | 'YYYY-MM-DD'
   | 'MM/DD/YYYY'
   | 'DD-MM-YYYY HH:mm:ss'

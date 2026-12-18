@@ -88,12 +88,20 @@ Posisi yang tersedia: `top-right` (bawaan), `top-left`, `top-center`,
 | `actionLabel`   | `string`        | —      | Teks tombol aksi                   |
 | `onClickAction` | `() => void`    | —      | Dipanggil saat tombol aksi ditekan |
 | `onClose`       | `() => void`    | —      | Menampilkan tombol silang          |
-| `duration`      | `number`        | —      | Lama tampil, dalam milidetik       |
+| `duration`      | `number`        | `4000` | Lama tampil, dalam milidetik       |
 
 ## Catatan
 
 Berbeda dari komponen lain, `title` dan `description` keduanya **wajib**
 diisi.
+
+Selama kursor berada di atas toast, atau fokus keyboard ada di tombol di
+dalamnya, toast tetap tampil dan hitung mundur `duration` berhenti. Setelah
+kursor atau fokus keluar, hitung mundur lanjut dari sisa waktunya. Di layar
+sentuh, ketukan tidak menahan toast.
+
+Ikon tidak ikut mengecil walau `description` panjang; teksnya yang turun ke
+baris berikutnya.
 
 Toast selalu tampil di atas `Modal` — termasuk overlay gelapnya — jadi
 notifikasi yang dipicu dari dalam modal (misalnya setelah submit form)

@@ -89,6 +89,7 @@ export default function DatePickerPage() {
     `);
 
   const rangeExample = dedent(`
+      // Di layar sempit panel otomatis memakai satu kalender
       <DatePicker
         format="DD-MM-YYYY"
         mode="range"
@@ -112,6 +113,19 @@ export default function DatePickerPage() {
           lastWeek: 'Pekan lalu',
           last7Days: '7 hari ke belakang',
         }}
+      />
+    `);
+
+  const dayNameExample = dedent(`
+      <DatePicker
+        label="Tanggal quotation"
+        language="id"
+        format="dddd, DD MMMM YYYY"
+      />
+      <DatePicker
+        label="Quotation date"
+        language="en"
+        format="dddd, DD MMMM YYYY"
       />
     `);
 
@@ -239,6 +253,23 @@ export default function DatePickerPage() {
                 </Button>
               }
             />
+          </MainSection>
+        </GridWrapper>
+
+        <GridWrapper>
+          <MainSection title="Format dengan Nama Hari" code={dayNameExample}>
+            <div className="flex flex-col gap-3">
+              <DatePicker
+                label="Tanggal quotation"
+                language="id"
+                format="dddd, DD MMMM YYYY"
+              />
+              <DatePicker
+                label="Quotation date"
+                language="en"
+                format="dddd, DD MMMM YYYY"
+              />
+            </div>
           </MainSection>
         </GridWrapper>
 
