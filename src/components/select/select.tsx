@@ -190,10 +190,16 @@ export function Select<Extra extends object = object>({
 
   const onOptionsChangeRef = useRef(onOptionsChange);
   const onOpenChangeRef = useRef(onOpenChange);
+  const onSearchRef = useRef(onSearch);
+  const onSearchOptionsRef = useRef(onSearchOptions);
   useEffect(() => {
     onOptionsChangeRef.current = onOptionsChange;
     onOpenChangeRef.current = onOpenChange;
+    onSearchRef.current = onSearch;
+    onSearchOptionsRef.current = onSearchOptions;
   });
+  // Kata pencarian terakhir yang sudah dikirim ke onSearch/onSearchOptions.
+  const emittedSearchRef = useRef('');
 
   useEffect(() => {
     const el = menuRef.current;
@@ -505,6 +511,20 @@ export function Select<Extra extends object = object>({
     }
   }, [isSelectOpen]);
 
+  // Kata pencarian hanya berlaku selama menu terbuka. Begitu menu tertutup,
+  // lewat jalur apa pun (pilih opsi, Esc, klik di luar, klik pemicu lagi, atau
+  // isSelectOpen={false}), kosongkan juga dan kabari consumer. Tanpa kabar ini,
+  // pemuat opsi di luar (mis. AsyncSelect) tetap memakai kata lama, sehingga
+  // saat menu dibuka lagi kolom pencarian kosong tetapi daftarnya ikut kosong.
+  useEffect(() => {
+    if (isOpen) return;
+    setSearchTerm('');
+    if (emittedSearchRef.current === '') return;
+    emittedSearchRef.current = '';
+    onSearchOptionsRef.current?.('');
+    onSearchRef.current?.('');
+  }, [isOpen]);
+
   // Lapor hanya saat status buka benar-benar berubah (tidak saat mount)
   const reportedOpenRef = useRef(isOpen);
   useEffect(() => {
@@ -719,6 +739,7 @@ export function Select<Extra extends object = object>({
             value={effectiveSearchTerm}
             onChange={(e) => {
               setSearchTerm(e.target.value);
+              emittedSearchRef.current = e.target.value;
               onSearchOptions?.(e.target.value);
               onSearch?.(e.target.value);
             }}
