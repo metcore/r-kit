@@ -42,12 +42,14 @@ export default function ToastCard({
         ToastVariants({ bg: color })
       )}
     >
-      <div className="flex items-center gap-2">
+      <div className="flex min-w-0 items-center gap-2">
         {icon && (
           <Icon
             name={icon}
             size={iconSize}
             className={clsx(
+              // Deskripsi panjang tidak boleh menekan ikon sampai mengecil.
+              'shrink-0',
               variant === 'outline' &&
                 color === 'primary' &&
                 'text-primary-1000!',
@@ -59,7 +61,7 @@ export default function ToastCard({
         )}
         <div
           className={clsx(
-            'flex flex-col',
+            'flex min-w-0 flex-col',
             variant === 'outline' &&
               color === 'primary' &&
               'text-primary-1000!',
@@ -73,7 +75,7 @@ export default function ToastCard({
         </div>
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="flex shrink-0 items-center gap-2">
         {onClickAction && (
           <Button
             color={invertColor(color)}
@@ -83,7 +85,7 @@ export default function ToastCard({
             {actionLabel}
           </Button>
         )}
-        <button className="cursor-pointer" onClick={onClose}>
+        <button className="shrink-0 cursor-pointer" onClick={onClose}>
           <Icon
             name="times"
             size={20}
