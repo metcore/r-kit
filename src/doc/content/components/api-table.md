@@ -120,8 +120,8 @@ utuh (gak ikut ke-drag pas tabelnya di-scroll ke samping).
 
 ## Catatan
 
-Hook ini juga mengekspor `useTableQuery` untuk kebutuhan yang lebih
-rendah tingkatnya.
+Paket ini juga mengekspor `useTableQuery` untuk menyimpan halaman,
+pencarian, dan urutan tabel di query string URL.
 
 Tipe `ApiTableProps` juga punya `showFooter` dan `rowOptionsLabel`,
 tapi keduanya belum benar-benar dipakai di implementasi `ApiTable`

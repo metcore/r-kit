@@ -34,6 +34,9 @@
   },
   "main": "dist/index.cjs",
   "types": "dist/index.d.ts",
+  "sideEffects": [
+    "*.css"
+  ],
   "files": [
     "dist"
   ],
@@ -54,6 +57,7 @@
     "@radix-ui/react-slot": "^1.2.4",
     "@radix-ui/react-tooltip": "^1.2.8",
     "@tailwindcss/typography": "^0.5.19",
+    "@tiptap/core": "^3.22.3",
     "@tiptap/extension-collaboration": "^3.22.3",
     "@tiptap/extension-drag-handle": "^3.22.3",
     "@tiptap/extension-drag-handle-react": "^3.22.3",
@@ -70,6 +74,7 @@
     "@tiptap/extension-text-align": "^3.22.3",
     "@tiptap/extension-text-style": "^3.22.3",
     "@tiptap/extension-underline": "^3.22.3",
+    "@tiptap/pm": "^3.22.3",
     "@tiptap/react": "^3.22.3",
     "@tiptap/starter-kit": "^3.22.3",
     "@tiptap/y-tiptap": "^3.0.3",
@@ -80,9 +85,11 @@
     "clsx": "^2.1.1",
     "dedent": "^1.7.1",
     "gray-matter": "^4.0.3",
+    "prettier": "^3.8.2",
     "react-markdown": "^10.1.0",
     "rehype-raw": "^7.0.0",
     "remark-gfm": "^4.0.1",
+    "shiki": "^3.21.0",
     "tailwind-merge": "^3.3.1",
     "y-protocols": "^1.0.7",
     "yjs": "^13.6.30"
@@ -109,11 +116,9 @@
     "i18next": "^26.3.6",
     "i18next-browser-languagedetector": "^8.2.1",
     "next": "^15.5.15",
-    "prettier": "^3.8.2",
     "prettier-plugin-tailwindcss": "^0.7.1",
     "react-i18next": "^17.0.11",
     "react-router-dom": "^7.9.6",
-    "shiki": "^3.21.0",
     "tsup": "^8.5.1",
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.57.1",

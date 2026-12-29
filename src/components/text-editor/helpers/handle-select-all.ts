@@ -1,5 +1,5 @@
-import { AllSelection } from 'prosemirror-state';
-import { type EditorView } from 'prosemirror-view';
+import { AllSelection } from '@tiptap/pm/state';
+import { type EditorView } from '@tiptap/pm/view';
 
 export default function handleSelectAll(
   view: EditorView,

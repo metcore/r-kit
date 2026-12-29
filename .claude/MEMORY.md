@@ -39,6 +39,8 @@ isi. `metadata.type: project` = fakta/konvensi soal codebase ini.
 
 - [Button di dalam kotak Input meluber](memory/button-inside-input-box-overflows.md) — Button bawaan h-9 lebih tinggi dari ruang dalam border field (34px), jadi ikon clear turun dari sumbu teks; pakai `h-auto! self-stretch shrink-0`
 - [Select tutup wajib kirim onSearch('')](memory/select-close-must-emit-empty-search.md) — kata pencarian dulu dikosongkan diam-diam saat menu tutup, AsyncSelect tetap pakai kata lama sehingga daftar kosong saat dibuka lagi; sekarang terpusat di effect `isOpen === false`
+- [devDependencies ikut terbundel ke dist](memory/dev-dependencies-get-bundled-into-dist.md) — tsup cuma meng-external-kan dependencies/peerDependencies; Shiki, prettier, react-router dulu tertanam (index.js 10 MB). Pustaka yang diimpor kode pustaka wajib di dependencies, dan jangan impor router
+
 ## Cara nambah entri baru
 
 1. Tulis file baru di `.claude/memory/<slug-kebab-case>.md` dengan frontmatter yang sama
