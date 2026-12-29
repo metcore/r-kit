@@ -55,6 +55,16 @@ const dataSingleWithDescription: SelectOption<{ description?: string }>[] = [
   },
 ];
 
+const dataTeksPanjang: SelectOption[] = [
+  {
+    value: '1',
+    label: 'w'.repeat(1000),
+    description: 'w'.repeat(1000),
+    icon: 'user',
+  },
+  { value: '2', label: 'Jhon', description: 'Label pendek', icon: 'user' },
+];
+
 const dataGroup: (SelectOption<ExtraUser> | SelectGroup<ExtraUser>)[] = [
   {
     label: 'Jakarta',
@@ -374,6 +384,25 @@ function SelectPage() {
               placeholder="Cari & pilih user…"
               onLoadMore={posts.hasMore ? users.loadMore : undefined}
               isLoadingMore={users.isLoadingMore}
+            />
+          </MainSection>
+
+          <MainSection
+            title="Select Teks Panjang"
+            className="flex-1"
+            code={`<Select options={OPSI} defaultValue="1" />
+<Select multiple options={OPSI} defaultValue={['1', '2']} />`}
+          >
+            <Select
+              label="Satu pilihan"
+              options={dataTeksPanjang}
+              defaultValue="1"
+            />
+            <Select
+              label="Banyak pilihan"
+              multiple
+              options={dataTeksPanjang}
+              defaultValue={['1', '2']}
             />
           </MainSection>
 

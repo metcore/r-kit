@@ -91,6 +91,21 @@ const OPSI: SelectOption[] = [
 
 `icon` diisi nama ikon (lihat `iconNames` di [Icon](/docs/icon)).
 
+## Teks Panjang
+
+Lebar menu mengikuti isinya, paling lebar selebar kontrol atau 320px (mana
+yang lebih besar), dan tidak melewati tepi kanan layar. Label, keterangan,
+judul kelompok, chip pilihan, dan teks tombol Create yang tidak muat dipotong
+"..." dalam satu baris. Teks lengkapnya muncul saat kursor diarahkan ke sana.
+
+Isi dari `renderOption`, `renderValue`, dan `renderOptions` tidak dipotong
+otomatis. Tambahkan `min-w-0` dan `truncate` sendiri bila teksnya bisa
+panjang.
+
+Di dalam `InputGroup`, `Select` di luar `InputGroupControl` paling lebar
+setengah grup supaya isian di sebelahnya tetap terlihat. Batas ini tidak
+berlaku bila `className` diisi.
+
 ## Opsi Nonaktif
 
 Opsi dengan `disabled: true` tetap tampil, tetapi tidak bisa dipilih lewat
