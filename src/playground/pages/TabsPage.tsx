@@ -263,6 +263,10 @@ export default function TabsPage() {
           </Tabs>
         </MainSection>
 
+        <MainSection title="Label Berubah" code={exampleDynamicLabel}>
+          <DynamicLabelDemo />
+        </MainSection>
+
         <Footer
           title="Tabs"
           backTo="/playground/image"
@@ -272,5 +276,35 @@ export default function TabsPage() {
         />
       </div>
     </>
+  );
+}
+
+const exampleDynamicLabel = dedent(`
+  // Indikator mengikuti lebar tab walau labelnya berubah tanpa pindah tab.
+  <TabsTrigger value="umum">
+    {errors > 0 ? \`Umum (\${errors} galat)\` : 'Umum'}
+  </TabsTrigger>
+`);
+
+function DynamicLabelDemo() {
+  const [errors, setErrors] = useState(0);
+
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <Button
+        variant="outline"
+        onClick={() => setErrors((n) => (n === 0 ? 2 : 0))}
+      >
+        {errors === 0 ? 'Munculkan galat' : 'Hapus galat'}
+      </Button>
+      <Tabs id="label-berubah" defaultValue="umum">
+        <TabsList>
+          <TabsTrigger value="umum">
+            {errors > 0 ? `Umum (${errors} galat)` : 'Umum'}
+          </TabsTrigger>
+          <TabsTrigger value="alamat">Alamat</TabsTrigger>
+        </TabsList>
+      </Tabs>
+    </div>
   );
 }

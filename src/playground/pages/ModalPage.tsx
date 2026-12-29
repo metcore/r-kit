@@ -8,6 +8,7 @@ import {
   ModalHeader,
   ModalTitle,
 } from '../../components/modal';
+import { ModalPreviewAttachment } from '../../components/modal/modal-preview-attachment';
 import { Button } from '../../components/button';
 import { Icon } from '../../components/icons';
 import { Input } from '../../components/input';
@@ -418,6 +419,21 @@ export default function ModalPage() {
           </MainSection>
         </GridWrapper>
 
+        <GridWrapper>
+          <MainSection title="Tooltip di Dalam Modal" code={exampleTooltip}>
+            <TooltipInModalDemo />
+          </MainSection>
+          <MainSection title="Fokus Awal dan Kembali" code={exampleFocus}>
+            <FocusDemo />
+          </MainSection>
+          <MainSection
+            title="Pratinjau Lampiran di Dalam Modal"
+            code={examplePreview}
+          >
+            <PreviewInModalDemo />
+          </MainSection>
+        </GridWrapper>
+
         <Footer
           title="Modal"
           backTo="/playground/chip"
@@ -426,6 +442,110 @@ export default function ModalPage() {
           nextToTitle="Progress Bar"
         />
       </div>
+    </>
+  );
+}
+
+const exampleTooltip = dedent(`
+  <Modal isOpen={open} onClose={close} title="Bagikan dokumen">
+    <ModalBody>
+      <Input label="Email" tooltip="Dipakai untuk mengirim undangan" />
+      <Button tooltip="Tautan berlaku 7 hari">Salin tautan</Button>
+    </ModalBody>
+  </Modal>
+`);
+
+function TooltipInModalDemo() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Buka modal bertooltip</Button>
+      <Modal
+        isOpen={open}
+        onClose={() => setOpen(false)}
+        title="Bagikan dokumen"
+      >
+        <ModalBody className="flex flex-col items-start gap-4">
+          <Input label="Email" tooltip="Dipakai untuk mengirim undangan" />
+          <Button tooltip="Tautan berlaku 7 hari">Salin tautan</Button>
+        </ModalBody>
+      </Modal>
+    </>
+  );
+}
+
+const exampleFocus = dedent(`
+  // Fokus masuk ke dialog, atau ke elemen ber-autoFocus bila ada.
+  // Setelah ditutup, fokus kembali ke tombol pembukanya.
+  {open && (
+    <Modal isOpen onClose={close} title="Ubah nama">
+      <ModalBody>
+        <Input label="Nama" autoFocus />
+      </ModalBody>
+    </Modal>
+  )}
+`);
+
+function FocusDemo() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Ubah nama</Button>
+      {open && (
+        <Modal isOpen onClose={() => setOpen(false)} title="Ubah nama">
+          <ModalBody>
+            <Input label="Nama" autoFocus />
+          </ModalBody>
+        </Modal>
+      )}
+    </>
+  );
+}
+
+const examplePreview = dedent(`
+  // Esc pertama menutup pratinjau, Esc berikutnya baru menutup modal.
+  <Modal isOpen={open} onClose={close} title="Lampiran">
+    <ModalBody>
+      <Button onClick={bukaPratinjau}>Lihat logo.svg</Button>
+      <ModalPreviewAttachment
+        open={{ isOpen: preview, isVisible: preview }}
+        onClose={tutupPratinjau}
+        src="/logo.svg"
+        name="logo.svg"
+        type="image/svg+xml"
+      />
+    </ModalBody>
+  </Modal>
+`);
+
+function PreviewInModalDemo() {
+  const [open, setOpen] = useState(false);
+  const [preview, setPreview] = useState(false);
+
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Buka lampiran</Button>
+      <Modal isOpen={open} onClose={() => setOpen(false)} title="Lampiran">
+        <ModalBody className="flex flex-col items-start gap-3">
+          <Text
+            variant="t1"
+            className="text-gray-800"
+            value="Buka pratinjau, lalu tekan Esc dua kali."
+          />
+          <Button variant="outline" onClick={() => setPreview(true)}>
+            Lihat logo.svg
+          </Button>
+          <ModalPreviewAttachment
+            open={{ isOpen: preview, isVisible: preview }}
+            onClose={() => setPreview(false)}
+            src="/logo.svg"
+            name="logo.svg"
+            type="image/svg+xml"
+          />
+        </ModalBody>
+      </Modal>
     </>
   );
 }

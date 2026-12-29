@@ -64,6 +64,18 @@ type RenderEntry<Extra extends object> =
 
 const MENU_MAX_HEIGHT = 320;
 const MENU_GAP = 4;
+const MENU_MIN_WIDTH = 160;
+const MENU_MAX_WIDTH = 320;
+const MENU_VIEWPORT_MARGIN = 8;
+
+// Teks yang terpotong "..." tetap bisa dibaca utuh lewat tooltip bawaan browser.
+const getOptionTitle = (option: {
+  label: string;
+  description?: string;
+}): string | undefined =>
+  [option.label, option.description]
+    .filter((text) => typeof text === 'string' && text !== '')
+    .join('\n') || undefined;
 
 const fontSizeMap = {
   single: {
@@ -86,12 +98,12 @@ const iconSizeMap = {
 
 export function Select<Extra extends object = object>({
   options = [],
-  value: valueProp,
+  'value': valueProp,
   defaultValue = null,
   onChange,
   isMulti = false,
   multiple = false,
-  placeholder: placeholderProp,
+  'placeholder': placeholderProp,
   isSearchable = true,
   isClearable = true,
   isDisabled = false,
@@ -119,7 +131,7 @@ export function Select<Extra extends object = object>({
   onOpenChange,
   searchOptions,
   searchValue,
-  searchPlaceholder: searchPlaceholderProp,
+  'searchPlaceholder': searchPlaceholderProp,
   icon,
   creatable = false,
   onCreate,
@@ -130,6 +142,8 @@ export function Select<Extra extends object = object>({
   getOptionByValue,
   portalContainer,
   language,
+  'aria-label': ariaLabel,
+  'aria-labelledby': ariaLabelledBy,
 }: SelectProps<Extra> & {
   filterOption?: SelectFilterOption<Extra>;
   isLoading?: boolean;
@@ -145,6 +159,7 @@ export function Select<Extra extends object = object>({
   const [searchTerm, setSearchTerm] = useState('');
   const [highlightedIndex, setHighlightedIndex] = useState(0);
   const listboxId = useId();
+  const labelId = useId();
   const [menuStyle, setMenuStyle] = useState<CSSProperties>({
     position: 'fixed',
     top: -9999,
@@ -317,9 +332,19 @@ export function Select<Extra extends object = object>({
     const spaceAbove = rect.top;
     const openUp = spaceBelow < MENU_MAX_HEIGHT && spaceAbove > spaceBelow;
 
+    // Tanpa batas ini menu (position fixed) melebar mengikuti teks terpanjang.
+    // Batasnya selebar pemicu atau 320px, mana yang lebih besar, tetapi tidak
+    // melewati tepi kanan layar.
+    const availableWidth = Math.max(
+      document.documentElement.clientWidth - rect.left - MENU_VIEWPORT_MARGIN,
+      0
+    );
+
     setMenuStyle({
       position: 'fixed',
       left: rect.left,
+      minWidth: Math.min(MENU_MIN_WIDTH, availableWidth),
+      maxWidth: Math.min(Math.max(rect.width, MENU_MAX_WIDTH), availableWidth),
       ...(openUp
         ? { bottom: viewportHeight - rect.top + MENU_GAP }
         : { top: rect.bottom + MENU_GAP }),
@@ -553,21 +578,27 @@ export function Select<Extra extends object = object>({
           {selectedOptions.map((item) => (
             <div
               key={item.value}
+              title={renderValue != null ? undefined : getOptionTitle(item)}
               className={cn(
-                'border-primary-200 py-0.2 flex items-center gap-1 rounded border bg-white px-1 text-xs text-gray-900',
+                'border-primary-200 py-0.2 flex max-w-full min-w-0 items-center gap-1 rounded border bg-white px-1 text-xs text-gray-900',
                 isDisabledMode && 'border-gray-500 bg-gray-300'
               )}
             >
               {renderValue != null ? (
                 renderValue(item)
               ) : (
-                <Text variant={getFontSize(size, multiple)}>{item.label}</Text>
+                <Text
+                  variant={getFontSize(size, multiple)}
+                  className="line-clamp-1 min-w-0 break-all"
+                >
+                  {item.label}
+                </Text>
               )}
               {isDisabledMode == false && (
                 <button
                   type="button"
                   onClick={(e) => handleRemove(item, e)}
-                  className="text-primary-1000 rounded p-0.5 hover:bg-blue-200"
+                  className="text-primary-1000 shrink-0 rounded p-0.5 hover:bg-blue-200"
                 >
                   <Icon name="times-circle" size={14} />
                 </button>
@@ -581,7 +612,7 @@ export function Select<Extra extends object = object>({
     return renderValue != null ? (
       renderValue(selected)
     ) : (
-      <>
+      <div title={getOptionTitle(selected)}>
         <Text
           variant={getFontSize(size, multiple)}
           weight="semibold"
@@ -592,15 +623,29 @@ export function Select<Extra extends object = object>({
         >
           {selected.label}
         </Text>
-        <Text variant="t3" weight="regular" className="text-gray-700">
+        <Text
+          variant="t3"
+          weight="regular"
+          className="line-clamp-1 break-all text-gray-700"
+        >
           {selected.description}
         </Text>
-      </>
+      </div>
     );
   };
 
   const comboboxProps = {
     'role': 'combobox' as const,
+    'aria-label': ariaLabel,
+    'aria-labelledby':
+      ariaLabelledBy ??
+      (ariaLabel !== undefined
+        ? undefined
+        : inGroup
+          ? group.labelId
+          : label !== undefined
+            ? labelId
+            : undefined),
     'aria-haspopup': 'listbox' as const,
     'aria-expanded': isOpen,
     'aria-controls': isOpen ? listboxId : undefined,
@@ -642,20 +687,25 @@ export function Select<Extra extends object = object>({
             disabled={option.disabled === true}
             selected={highlighted || selected}
           >
-            <div className="flex-1">
+            <div className="min-w-0 flex-1" title={getOptionTitle(option)}>
               <>
-                <div className="flex items-center gap-2">
+                <div className="flex min-w-0 items-center gap-2">
                   {option?.icon != undefined && (
-                    <Icon name={option.icon as IconNameProps} size={12} />
+                    <Icon
+                      name={option.icon as IconNameProps}
+                      size={12}
+                      className="shrink-0"
+                    />
                   )}
                   <Text
                     variant="t2"
                     weight="medium"
-                    className={
+                    className={cn(
+                      'min-w-0 truncate',
                       option.disabled === true
                         ? 'text-gray-400'
                         : 'text-gray-900'
-                    }
+                    )}
                   >
                     {option.label}
                   </Text>
@@ -663,9 +713,10 @@ export function Select<Extra extends object = object>({
                 <Text
                   variant="t3"
                   weight="regular"
-                  className={
+                  className={cn(
+                    'truncate',
                     option.disabled === true ? 'text-gray-400' : 'text-gray-700'
-                  }
+                  )}
                 >
                   {option.description}
                 </Text>
@@ -700,6 +751,7 @@ export function Select<Extra extends object = object>({
   };
 
   const renderCreatable = () => {
+    const createText = t.create(label ?? '', searchTerm);
     return (
       <Button
         block
@@ -707,13 +759,16 @@ export function Select<Extra extends object = object>({
         className="gap-2"
         disabled={loadingOnCreate}
         onClick={handleOnCreate}
+        title={createText}
       >
         {loadingOnCreate ? (
           <RoundedSpinner size={20} color="primary" />
         ) : (
-          <Icon name="plus" size={12} />
+          <Icon name="plus" size={12} className="shrink-0" />
         )}
-        <Text variant="t2">{t.create(label ?? '', searchTerm)}</Text>
+        <Text variant="t2" className="min-w-0 truncate">
+          {createText}
+        </Text>
       </Button>
     );
   };
@@ -725,7 +780,7 @@ export function Select<Extra extends object = object>({
       style={{ zIndex: 9999, pointerEvents: 'auto', ...menuStyle }}
       onKeyDown={handleKeyDown}
       className={cn(
-        'flex max-h-80 min-w-40 flex-col items-stretch gap-2 overflow-hidden rounded-lg border border-gray-200 bg-white p-2'
+        'flex max-h-80 flex-col items-stretch gap-2 overflow-hidden rounded-lg border border-gray-200 bg-white p-2'
       )}
     >
       {isSearchable && (
@@ -778,13 +833,21 @@ export function Select<Extra extends object = object>({
               renderEntries.map((entry, i) =>
                 entry.kind === 'group' ? (
                   <div key={`grp-${i}`} className="space-y-2">
-                    <Text
-                      variant="t2"
-                      weight="semibold"
-                      className="text-gray-900"
+                    <div
+                      title={
+                        typeof entry.label === 'string'
+                          ? entry.label
+                          : undefined
+                      }
                     >
-                      {entry.label}
-                    </Text>
+                      <Text
+                        variant="t2"
+                        weight="semibold"
+                        className="truncate text-gray-900"
+                      >
+                        {entry.label}
+                      </Text>
+                    </div>
                     {entry.items.map(({ option, index }) =>
                       renderOptionItem(option, index)
                     )}
@@ -820,6 +883,11 @@ export function Select<Extra extends object = object>({
   const content = (
     <div
       ref={containerRef}
+      // Penanda untuk InputGroup, yang membatasi lebarnya. Lebar dari
+      // className consumer tidak dibatasi.
+      data-select-auto-width={
+        inGroup && !inControl && className === undefined ? '' : undefined
+      }
       className={cn(
         'focus-within:outline-none',
         inGroup
@@ -871,7 +939,7 @@ export function Select<Extra extends object = object>({
 
           <div
             className={cn(
-              'flex items-center justify-between px-3 py-1.5',
+              'flex min-w-0 items-center justify-between px-3 py-1.5',
               (!inGroup || inControl) && 'w-full flex-1'
             )}
           >
@@ -907,7 +975,7 @@ export function Select<Extra extends object = object>({
           menu,
           portalContainer ??
             containerRef.current?.closest<HTMLElement>(
-              '[data-slot="sheet-content"], [role="dialog"]'
+              '[data-slot="sheet-content"], [role="dialog"]:not([data-slot="popover-content"])'
             ) ??
             document.body
         )}
@@ -921,6 +989,7 @@ export function Select<Extra extends object = object>({
   return (
     <FormField
       label={label}
+      labelId={labelId}
       errorMessages={errorMessages}
       description={description}
       hint={hint}

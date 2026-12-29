@@ -20,24 +20,6 @@ export function ColorInput({
   return (
     <BaseColorPicker onChange={onChange} value={value} language={language}>
       {({ toggle, rgb, alpha, display, hasValue }) => {
-        const InputColorDisplay = (): React.ReactElement => (
-          <button
-            type="button"
-            onClick={toggle}
-            className="block h-6.5 w-6.5 shrink-0 cursor-pointer rounded-md p-0"
-            style={{ ...CHECKER, backgroundSize: '8px 8px' }}
-          >
-            <span
-              className="block h-full w-full rounded-[5px]"
-              style={{
-                background: hasValue
-                  ? `rgba(${rgb.r},${rgb.g},${rgb.b},${alpha})`
-                  : 'transparent',
-              }}
-            />
-          </button>
-        );
-
         return (
           <InputGroup
             label={label}
@@ -59,7 +41,22 @@ export function ColorInput({
               />
             </InputGroupControl>
             <InputGroupText>
-              <InputColorDisplay />
+              <button
+                type="button"
+                onClick={toggle}
+                aria-label={label ?? placeholder}
+                className="block h-6.5 w-6.5 shrink-0 cursor-pointer rounded-md p-0"
+                style={{ ...CHECKER, backgroundSize: '8px 8px' }}
+              >
+                <span
+                  className="block h-full w-full rounded-[5px]"
+                  style={{
+                    background: hasValue
+                      ? `rgba(${rgb.r},${rgb.g},${rgb.b},${alpha})`
+                      : 'transparent',
+                  }}
+                />
+              </button>
             </InputGroupText>
           </InputGroup>
         );

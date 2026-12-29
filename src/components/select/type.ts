@@ -37,83 +37,89 @@ export type SelectValue<Extra extends object = object> =
   | SelectRawValue[]
   | null;
 type BaseSelectProps<Extra extends object = object> = {
-  options?: (SelectOption<Extra> | SelectGroup<Extra>)[];
-  value?: SelectValue<Extra>;
-  defaultValue?: SelectValue<Extra>;
-  getOptionByValue?: (value: SelectRawValue) => SelectOption<Extra> | undefined;
+  'options'?: (SelectOption<Extra> | SelectGroup<Extra>)[];
+  'value'?: SelectValue<Extra>;
+  'defaultValue'?: SelectValue<Extra>;
+  'getOptionByValue'?: (
+    value: SelectRawValue
+  ) => SelectOption<Extra> | undefined;
 
-  isClearable?: boolean;
+  'isClearable'?: boolean;
   /**
    * @deprecated Use `multiple` instead
    */
-  isMulti?: boolean;
-  multiple?: boolean;
-  placeholder?: string;
-  isSearchable?: boolean;
+  'isMulti'?: boolean;
+  'multiple'?: boolean;
+  'placeholder'?: string;
+  'isSearchable'?: boolean;
   /**
    * @deprecated Use `disabled` instead
    */
-  isDisabled?: boolean;
-  disabled?: boolean;
+  'isDisabled'?: boolean;
+  'disabled'?: boolean;
   /** Warna opsi yang disorot/terpilih di daftar. Bawaannya `primary`. */
-  color?: BaseColor;
+  'color'?: BaseColor;
 
-  renderOption?:
+  'renderOption'?:
     | ((
         option: SelectOption<Extra>,
         state: RenderOptionState
       ) => React.ReactNode)
     | null;
 
-  renderValue?: ((option: SelectOption<Extra>) => React.ReactNode) | null;
+  'renderValue'?: ((option: SelectOption<Extra>) => React.ReactNode) | null;
 
-  className?: string;
-  label?: string;
-  description?: string;
-  hint?: string;
-  errorMessages?: string | string[];
-  tooltip?: string;
-  onLoadMore?: () => void;
-  isLoadingMore?: boolean;
-  treshold?: number;
+  'className'?: string;
+  'label'?: string;
+  'description'?: string;
+  'hint'?: string;
+  'errorMessages'?: string | string[];
+  'tooltip'?: string;
+  'onLoadMore'?: () => void;
+  'isLoadingMore'?: boolean;
+  'treshold'?: number;
 
   /**
    * @deprecated Jangan make ini
    */
-  trigger?: ReactNode;
+  'trigger'?: ReactNode;
   /**
    * @deprecated Jangan make ini
    */
-  triggerClassName?: string;
+  'triggerClassName'?: string;
 
-  required?: boolean;
-  isSelectOpen?: boolean;
-  searchPlaceholder?: string;
+  'required'?: boolean;
+  'isSelectOpen'?: boolean;
+  'searchPlaceholder'?: string;
   /**
    * @deprecated Jangan make ini, make searchValue
    */
-  searchOptions?: string;
-  searchValue?: string;
+  'searchOptions'?: string;
+  'searchValue'?: string;
   /**
    * @deprecated Jangan make ini, make onSearch
    */
-  onSearchOptions?: (value: string) => void;
-  onSearch?: (value: string) => void;
-  onOptionsChange?: (value: SelectOption<Extra>[]) => void;
-  onOpenChange?: (value: boolean) => void;
-  icon?: IconNameProps;
-  creatable?: boolean;
-  onCreate?: (value: SelectOnCreateValue) => void;
-  loadingOnCreate?: boolean;
-  size?: SelectSize;
+  'onSearchOptions'?: (value: string) => void;
+  'onSearch'?: (value: string) => void;
+  'onOptionsChange'?: (value: SelectOption<Extra>[]) => void;
+  'onOpenChange'?: (value: boolean) => void;
+  'icon'?: IconNameProps;
+  'creatable'?: boolean;
+  'onCreate'?: (value: SelectOnCreateValue) => void;
+  'loadingOnCreate'?: boolean;
+  'size'?: SelectSize;
 
   /**
    * Elemen tempat menu dropdown di-portal. Default: ancestor terdekat
    * `[data-slot="sheet-content"]`/`[role="dialog"]` (Sheet/Modal), atau
    * `document.body` kalau gak ada — biar gak lolos dari focus trap dialog.
    */
-  portalContainer?: HTMLElement | null;
-  language?: RKitLanguage;
+  'portalContainer'?: HTMLElement | null;
+  'language'?: RKitLanguage;
+  /** Nama kontrol bila tidak ada `label` yang terlihat. */
+  'aria-label'?: string;
+  /** Id elemen yang menjadi nama kontrol, menggantikan `label`. */
+  'aria-labelledby'?: string;
 };
 
 type SelectPropsWithCustomRender<Extra extends object = EmptyObject> = {

@@ -64,7 +64,8 @@ diletakkan di luar tabel.
 | `width` | `string \| number` | Lebar kolom (angka = px), berlaku juga untuk baris skeleton. Di mode `responsive` hanya berlaku mulai `md` |
 | `render` | `(value, row, index) => ReactNode` | Mengganti tampilan sel |
 | `hideBelow` | `HideBelow` | Menyembunyikan di bawah lebar tertentu |
-| `className` | `string` | Kelas untuk sel, termasuk sel skeleton saat memuat |
+| `sticky` | `'left'` | Mengunci kolom di kiri saat tabel digeser, lihat Kolom Terkunci |
+| `className` | `string` | Kelas untuk header dan sel, termasuk sel skeleton saat memuat |
 
 ## Props — ApiTable
 
@@ -78,6 +79,7 @@ diletakkan di luar tabel.
 | `renderEmptyData` | `ReactNode` | — | Ganti tampilan bawaan saat data kosong |
 | `loadingRowCount` | `number` | `min(pageSize, 8)` | Jumlah baris skeleton saat memuat |
 | `rowOptions` | `(row, key, index) => { className? }` | — | Kelas tambahan per baris (mis. highlight baris tertentu) |
+| `renderExpandedRow` | `(row, index) => ReactNode` | — | Isi detail di bawah baris, lihat Baris Detail |
 | `showPagination` | `boolean` | `false` | Menampilkan bar paginasi di bawah tabel |
 | `perPages` | `number[]` | `[10, 20, 100]` | Pilihan jumlah baris di dropdown "Showing". Sertakan juga nilai `defaultPageSize` di daftar ini biar nilai awalnya ikut ke-highlight |
 | `responsive` | `boolean` | `false` | Di bawah breakpoint `md`, tiap baris jadi kartu tersendiri (bukan tabel horizontal) — lihat Mode Responsif |
@@ -99,6 +101,43 @@ const t = useApiTable<Pengguna>({
 
 <ApiTable t={t} columns={KOLOM} showPagination perPages={[25, 50, 75, 150]} />;
 ```
+
+## Kolom Terkunci
+
+```tsx
+const columns: ApiTableColumn<Pesanan>[] = [
+  { key: 'nomor', header: 'Nomor', sticky: 'left' },
+  { key: 'pelanggan', header: 'Pelanggan', sticky: 'left' },
+  { key: 'alamat', header: 'Alamat' },
+];
+```
+
+Beberapa kolom terkunci berjajar sesuai urutannya, jadi taruh di awal
+`columns`. Di mode `responsive`, kolom baru terkunci mulai lebar `md` karena
+di bawahnya baris tampil sebagai kartu.
+
+Kelas latar pada `className` kolom terkunci harus warna pekat. Latar tembus
+pandang membuat kolom yang bergeser terlihat di belakangnya.
+
+## Baris Detail
+
+```tsx
+<ApiTable
+  t={t}
+  columns={columns}
+  renderExpandedRow={(row) =>
+    row.catatan === '' ? null : <p>{row.catatan}</p>
+  }
+/>
+```
+
+Tombol buka/tutup muncul di kolom paling kiri. Baris yang mengembalikan
+`null` tidak punya tombol. Beberapa baris bisa terbuka bersamaan, dan semuanya
+tertutup lagi saat halaman, urutan, saringan, atau datanya berganti. Menekan
+tombol ini tidak memicu `onRowClick`.
+
+`renderExpandedRow` dipanggil untuk setiap baris, termasuk yang tertutup.
+Ambil data tambahan di dalam komponen yang dikembalikan, bukan di fungsinya.
 
 ## Mode Responsif
 

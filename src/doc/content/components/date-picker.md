@@ -138,6 +138,10 @@ disembunyikan. Trigger kustom (`trigger`) ikut terkunci.
 
 ## Catatan
 
+Tanggal format angka bisa diketik dengan atau tanpa pemisah: `15-01-2025`
+dan `15012025` menghasilkan nilai yang sama. Selama tanggal yang diketik
+belum lengkap, `onChange` menerima `null` tetapi teksnya tidak hilang.
+
 Teks pintasan rentang ("Last 7 Days" dan kawan-kawan) diganti lewat
 `shortcutLabels`. Kunci yang tidak diisi tetap memakai teks bawaan.
 

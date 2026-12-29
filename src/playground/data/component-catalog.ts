@@ -161,6 +161,13 @@ export const componentCatalog: ComponentCatalogItem[] = [
     thumbnail: '/thumbs/components/modal.png',
   },
   {
+    title: 'Popover',
+    description:
+      'Panel melayang untuk konten bebas, seperti notifikasi atau saringan.',
+    to: '/playground/popover',
+    thumbnail: '/thumbs/components/popover.png',
+  },
+  {
     title: 'Progress Bar',
     description: 'Menunjukkan perkembangan dari sebuah proses atau tugas.',
     to: '/playground/progress-bar',

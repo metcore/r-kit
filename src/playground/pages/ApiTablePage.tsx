@@ -22,7 +22,10 @@ import {
 import { Icon } from '../../components/icons';
 import { Kbd } from '../../components/kbd';
 import { useApiTable } from '../../components/api-table/use-api-table';
-import type { ApiTableColumn } from '../../components/api-table/types';
+import type {
+  ApiTableColumn,
+  RequestAdapter,
+} from '../../components/api-table/types';
 import dedent from 'dedent';
 
 interface User {
@@ -737,6 +740,14 @@ export default function ApiTablePage() {
           </Card>
         </MainSection>
 
+        <MainSection
+          title="Kolom Terkunci & Baris Detail"
+          code={exampleStickyExpand}
+          className="w-full"
+        >
+          <StickyExpandDemo />
+        </MainSection>
+
         <Footer
           title="API Table"
           backTo="/playground/table"
@@ -745,6 +756,108 @@ export default function ApiTablePage() {
           nextToTitle="Drag and Drop"
         />
       </div>
+    </div>
+  );
+}
+
+const exampleStickyExpand = dedent(`
+  const columns: ApiTableColumn<Pesanan>[] = [
+    { key: 'nomor', header: 'Nomor', sticky: 'left' },
+    { key: 'pelanggan', header: 'Pelanggan', sticky: 'left' },
+    { key: 'alamat', header: 'Alamat', sortable: true },
+    // ...kolom lain
+  ];
+
+  <ApiTable
+    t={t}
+    columns={columns}
+    // Kembalikan null untuk baris tanpa detail
+    renderExpandedRow={(row) =>
+      row.catatan === '' ? null : <p>{row.catatan}</p>
+    }
+  />
+`);
+
+interface Order {
+  id: number;
+  nomor: string;
+  pelanggan: string;
+  alamat: string;
+  gudang: string;
+  kurir: string;
+  status: string;
+  total: string;
+  catatan: string;
+}
+
+const ORDERS: Order[] = Array.from({ length: 12 }, (_, i) => ({
+  id: i + 1,
+  nomor: `SO-${String(i + 1).padStart(4, '0')}`,
+  pelanggan: ['Herca Pratama', 'Herca Medika', 'Herca Teknik'][i % 3],
+  alamat: `Jl. Kebon Jeruk Raya No. ${i + 10}, Jakarta Barat`,
+  gudang: ['Gudang Cakung', 'Gudang Bekasi'][i % 2],
+  kurir: ['Armada sendiri', 'Ekspedisi'][i % 2],
+  status: ['Diproses', 'Dikirim', 'Selesai'][i % 3],
+  total: `Rp ${(i + 1) * 250}.000`,
+  catatan: i % 3 === 2 ? '' : `Kirim sebelum tanggal ${i + 10}.`,
+}));
+
+const ORDER_COLUMNS: ApiTableColumn<Order>[] = [
+  { key: 'nomor', header: 'Nomor', sticky: 'left', sortable: true },
+  {
+    key: 'pelanggan',
+    header: 'Pelanggan',
+    sticky: 'left',
+    className: 'whitespace-nowrap',
+  },
+  { key: 'alamat', header: 'Alamat', className: 'whitespace-nowrap' },
+  { key: 'gudang', header: 'Gudang', className: 'whitespace-nowrap' },
+  { key: 'kurir', header: 'Kurir', className: 'whitespace-nowrap' },
+  { key: 'status', header: 'Status', className: 'whitespace-nowrap' },
+  { key: 'total', header: 'Total', className: 'whitespace-nowrap' },
+];
+
+const ordersAdapter: RequestAdapter = (req) => {
+  const page = Number(req.params.page ?? 1);
+  const size = 5;
+  return Promise.resolve({
+    data: {
+      rows: ORDERS.slice((page - 1) * size, page * size),
+      total: ORDERS.length,
+    },
+    status: 200,
+    statusText: 'OK',
+    getHeader: () => null,
+  });
+};
+
+function StickyExpandDemo() {
+  const [clicked, setClicked] = useState('-');
+  const t = useApiTable<Order>({
+    url: '/orders',
+    adapter: ordersAdapter,
+    dataPath: 'rows',
+    totalPath: 'total',
+    defaultPageSize: 5,
+  });
+
+  return (
+    <div className="flex max-w-2xl flex-col gap-2">
+      <ApiTable
+        t={t}
+        columns={ORDER_COLUMNS}
+        striped
+        hoverable
+        showPagination
+        perPages={[5]}
+        onRowClick={(row) => setClicked(row.nomor)}
+        renderExpandedRow={(row) =>
+          row.catatan === '' ? null : (
+            <Text variant="t2" value={`Catatan: ${row.catatan}`} />
+          )
+        }
+      />
+      <Text variant="t2" value={`Baris terakhir diklik: ${clicked}`} />
     </div>
   );
 }

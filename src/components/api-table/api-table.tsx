@@ -1,4 +1,11 @@
-import { type CSSProperties, type Key, type ReactElement } from 'react';
+import {
+  Fragment,
+  useId,
+  useState,
+  type CSSProperties,
+  type Key,
+  type ReactElement,
+} from 'react';
 import { Icon } from '../icons';
 import {
   Table,
@@ -18,6 +25,7 @@ import type {
   RowLike,
 } from './types';
 import { getPath } from './utils';
+import { useStickyOffsets } from './use-sticky-offsets';
 import { getRKitMessages } from '../../lib/locale';
 import { cn } from '../../lib/utils';
 
@@ -62,12 +70,14 @@ export const ApiTable = <
   bordered = true,
   striped = false,
   hoverable = false,
+  renderExpandedRow,
   language,
 }: ApiTableProps<T, F>): ReactElement => {
   const msg = getRKitMessages(language).apiTable;
   // `null` eksplisit tetap dihormati, sama seperti default parameter.
   const emptyText = emptyTextProp === undefined ? msg.empty : emptyTextProp;
-  const colCount = columns.length;
+  const isExpandable = renderExpandedRow != null;
+  const colCount = columns.length + (isExpandable ? 1 : 0);
   const skeletonCount = loadingRowCount ?? Math.min(t.pageSize, 8);
 
   // Lewat CSS variable supaya di mode responsive lebar hanya berlaku mulai md.
@@ -84,6 +94,60 @@ export const ApiTable = <
       : responsive
         ? 'md:w-(--rk-col-w)'
         : 'w-(--rk-col-w)';
+
+  // Tombol buka/tutup ikut terkunci bila ada kolom terkunci, supaya kolom
+  // terkunci tidak menggeser melewatinya.
+  const hasSticky = columns.some((col) => col.sticky === 'left');
+  const stickyFlags = [
+    ...(isExpandable ? [hasSticky] : []),
+    ...columns.map((col) => col.sticky === 'left'),
+  ];
+  const { wrapperRef, offsets } = useStickyOffsets(
+    stickyFlags,
+    columns.map((col) => col.key).join('|')
+  );
+  const firstCol = isExpandable ? 1 : 0;
+
+  const stickyStyle = (index: number): CSSProperties | undefined =>
+    stickyFlags[index] === true ? { left: offsets[index] ?? 0 } : undefined;
+  const stickyCls = (index: number, bg: 'header' | 'cell') => {
+    if (stickyFlags[index] !== true) return undefined;
+    // Latar sel mengikuti barisnya (striped, hover, rowOptions) dan harus
+    // pekat, supaya kolom yang bergeser tidak terlihat di belakangnya.
+    if (bg === 'header') return 'sticky z-2 bg-gray-50';
+    return responsive
+      ? 'md:sticky md:z-1 md:bg-inherit'
+      : 'sticky z-1 bg-inherit';
+  };
+
+  const rowKeyOf = (row: T, index: number): Key =>
+    rowKey != null ? rowKey(row, index) : defaultRowKey(row, index);
+
+  // Baris yang terbuka hanya berlaku untuk halaman, urutan, dan saringan saat
+  // dibuka; begitu salah satunya berganti, semuanya tertutup.
+  const expandId = useId();
+  const [expanded, setExpanded] = useState<{ view: string; keys: Key[] }>({
+    view: '',
+    keys: [],
+  });
+  const view = isExpandable
+    ? JSON.stringify([
+        t.page,
+        t.pageSize,
+        t.sort,
+        t.filters,
+        t.searchValue,
+        t.data.map(rowKeyOf),
+      ])
+    : '';
+  const expandedKeys = expanded.view === view ? expanded.keys : [];
+  const toggleExpanded = (key: Key) =>
+    setExpanded({
+      view,
+      keys: expandedKeys.includes(key)
+        ? expandedKeys.filter((k) => k !== key)
+        : [...expandedKeys, key],
+    });
 
   const showRefetchBadge = t.isFetching && !t.loading;
 
@@ -115,18 +179,33 @@ export const ApiTable = <
               : 'border border-gray-300')
         )}
       >
-        <div className="overflow-x-auto">
+        <div ref={wrapperRef} className="overflow-x-auto">
           <Table
-            className="w-full table-auto rounded-none! border-0!"
+            className={cn(
+              'w-full table-auto rounded-none! border-0!',
+              // overflow-hidden bawaan Table menjadikan tabel wadah gulirnya
+              // sendiri, sehingga kolom terkunci ikut bergeser.
+              hasSticky && 'overflow-visible!'
+            )}
             bordered={bordered}
             hoverable={hoverable}
-            striped={striped}
+            // Baris detail menggeser hitungan genap/ganjil CSS, jadi warna
+            // selang-seling dipasang per baris di bawah.
+            striped={striped && !isExpandable}
             aria-busy={t.isFetching}
             responsive={responsive}
           >
             <TableHead>
               <TableRow isHeader>
-                {columns.map((col) => {
+                {isExpandable && (
+                  <TableCellHead
+                    style={stickyStyle(0)}
+                    className={joinCls('w-px', stickyCls(0, 'header'))}
+                  >
+                    {null}
+                  </TableCellHead>
+                )}
+                {columns.map((col, ci) => {
                   const sortKey = col.sortKey ?? col.key;
                   const isActive =
                     col.sortable === true && t.sort.by === sortKey;
@@ -141,8 +220,11 @@ export const ApiTable = <
                       className={joinCls(
                         'whitespace-nowrap',
                         alignClass,
-                        hideClass
+                        hideClass,
+                        stickyCls(ci + firstCol, 'header'),
+                        col.className
                       )}
+                      style={stickyStyle(ci + firstCol)}
                       sortable={col.sortable}
                       aria-sort={
                         col.sortable === true
@@ -191,6 +273,9 @@ export const ApiTable = <
               {t.loading &&
                 Array.from({ length: skeletonCount }).map((_, ri) => (
                   <TableRow key={`sk-${ri}`} aria-hidden="true">
+                    {isExpandable && (
+                      <TableCell className="w-px">{null}</TableCell>
+                    )}
                     {columns.map((col) => (
                       <TableCell
                         key={col.key}
@@ -250,52 +335,125 @@ export const ApiTable = <
 
               {!t.loading &&
                 t.data.map((row, ri) => {
-                  const resolvedKey =
-                    rowKey != null ? rowKey(row, ri) : defaultRowKey(row, ri);
+                  const resolvedKey = rowKeyOf(row, ri);
                   const rowOpts = rowOptions?.(row, resolvedKey, ri);
 
+                  const detail = renderExpandedRow?.(row, ri);
+                  const canExpand =
+                    detail !== null && detail !== undefined && detail !== false;
+                  const isExpanded =
+                    canExpand && expandedKeys.includes(resolvedKey);
+                  const detailId = `${expandId}-${resolvedKey}`;
+
                   return (
-                    <TableRow
-                      key={resolvedKey}
-                      onClick={
-                        onRowClick != null
-                          ? () => onRowClick(row, ri)
-                          : undefined
-                      }
-                      className={cn(
-                        onRowClick != null ? 'cursor-pointer' : undefined,
-                        rowOpts?.className
-                      )}
-                    >
-                      {columns.map((col) => {
-                        const value = getPath(row, col.key);
-                        const alignClass =
-                          col.align != null ? alignCls[col.align] : 'text-left';
-                        const hideClass = col.hideBelow
-                          ? hideBelowCls[col.hideBelow]
-                          : '';
-                        return (
+                    <Fragment key={resolvedKey}>
+                      <TableRow
+                        onClick={
+                          onRowClick != null
+                            ? () => onRowClick(row, ri)
+                            : undefined
+                        }
+                        className={cn(
+                          onRowClick != null ? 'cursor-pointer' : undefined,
+                          hasSticky && 'bg-white',
+                          striped &&
+                            isExpandable &&
+                            ri % 2 === 1 &&
+                            'bg-gray-50',
+                          rowOpts?.className
+                        )}
+                      >
+                        {isExpandable && (
                           <TableCell
-                            key={col.key}
-                            style={widthStyle(col)}
+                            style={stickyStyle(0)}
                             className={joinCls(
-                              alignClass,
-                              hideClass,
-                              widthCls(col),
-                              col.className
+                              'w-px max-md:order-last',
+                              stickyCls(0, 'cell')
                             )}
                           >
-                            {col.render != null ? (
-                              col.render(value, row, ri)
-                            ) : value == null || value === '' ? (
-                              <span className="text-slate-300">—</span>
-                            ) : (
-                              String(value)
+                            {canExpand && (
+                              <button
+                                type="button"
+                                aria-expanded={isExpanded}
+                                aria-controls={
+                                  isExpanded ? detailId : undefined
+                                }
+                                aria-label={
+                                  isExpanded ? msg.collapseRow : msg.expandRow
+                                }
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  toggleExpanded(resolvedKey);
+                                }}
+                                className="grid size-6 cursor-pointer place-items-center rounded text-gray-900 hover:bg-gray-200"
+                              >
+                                <Icon
+                                  name={
+                                    isExpanded
+                                      ? 'angle-down-small'
+                                      : 'angle-right-small'
+                                  }
+                                  size={16}
+                                />
+                              </button>
                             )}
                           </TableCell>
-                        );
-                      })}
-                    </TableRow>
+                        )}
+                        {columns.map((col, ci) => {
+                          const value = getPath(row, col.key);
+                          const alignClass =
+                            col.align != null
+                              ? alignCls[col.align]
+                              : 'text-left';
+                          const hideClass = col.hideBelow
+                            ? hideBelowCls[col.hideBelow]
+                            : '';
+                          return (
+                            <TableCell
+                              key={col.key}
+                              style={{
+                                ...widthStyle(col),
+                                ...stickyStyle(ci + firstCol),
+                              }}
+                              className={joinCls(
+                                alignClass,
+                                hideClass,
+                                widthCls(col),
+                                stickyCls(ci + firstCol, 'cell'),
+                                col.className
+                              )}
+                            >
+                              {col.render != null ? (
+                                col.render(value, row, ri)
+                              ) : value == null || value === '' ? (
+                                <span className="text-slate-300">—</span>
+                              ) : (
+                                String(value)
+                              )}
+                            </TableCell>
+                          );
+                        })}
+                      </TableRow>
+                      {isExpanded && (
+                        <TableRow className="bg-white hover:bg-white!">
+                          <TableCell
+                            id={detailId}
+                            colSpan={colCount}
+                            className="max-md:col-span-2"
+                          >
+                            {hasSticky ? (
+                              // Detail ikut diam saat tabel digeser; tanpa ini
+                              // isinya hilang ke kiri.
+                              <div className="sticky left-4 w-fit">
+                                {detail}
+                              </div>
+                            ) : (
+                              detail
+                            )}
+                          </TableCell>
+                        </TableRow>
+                      )}
+                    </Fragment>
                   );
                 })}
             </TableBody>

@@ -86,5 +86,8 @@ Seluruh prop `<div>` lain diteruskan apa adanya.
 
 ## Catatan
 
+`label` grup otomatis menjadi nama `Input` dan `Select` di dalamnya. Beri
+`aria-label` pada isian bila satu grup memuat lebih dari satu isian.
+
 `InputGroupControl` meneruskan prop `<input>` biasa, termasuk `value`,
 `onChange`, dan `type`.

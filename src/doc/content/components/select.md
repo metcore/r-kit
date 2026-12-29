@@ -91,6 +91,21 @@ const OPSI: SelectOption[] = [
 
 `icon` diisi nama ikon (lihat `iconNames` di [Icon](/docs/icon)).
 
+## Teks Panjang
+
+Lebar menu mengikuti isinya, paling lebar selebar kontrol atau 320px (mana
+yang lebih besar), dan tidak melewati tepi kanan layar. Label, keterangan,
+judul kelompok, chip pilihan, dan teks tombol Create yang tidak muat dipotong
+"..." dalam satu baris. Teks lengkapnya muncul saat kursor diarahkan ke sana.
+
+Isi dari `renderOption`, `renderValue`, dan `renderOptions` tidak dipotong
+otomatis. Tambahkan `min-w-0` dan `truncate` sendiri bila teksnya bisa
+panjang.
+
+Di dalam `InputGroup`, `Select` di luar `InputGroupControl` paling lebar
+setengah grup supaya isian di sebelahnya tetap terlihat. Batas ini tidak
+berlaku bila `className` diisi.
+
 ## Opsi Nonaktif
 
 Opsi dengan `disabled: true` tetap tampil, tetapi tidak bisa dipilih lewat
@@ -182,6 +197,8 @@ daftar awal, jadi menu yang dibuka lagi tidak kosong karena kata lama.
 | `searchValue` | `string` | — | Mengendalikan isi kolom cari dari luar |
 | `portalContainer` | `HTMLElement \| null` | — | Elemen tempat menu dropdown di-portal, lihat Portal Menu |
 | `language` | `'en' \| 'id'` | — | Bahasa teks statis bawaan; prop label spesifik tetap menang |
+| `aria-label` | `string` | — | Nama kontrol bila tidak ada `label` |
+| `aria-labelledby` | `string` | — | Id elemen yang menjadi nama kontrol, menggantikan `label` |
 
 ## Portal Menu
 
