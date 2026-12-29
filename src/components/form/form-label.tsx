@@ -6,6 +6,7 @@ import { Text } from '../text';
 
 export const FormLabel: React.FC<FormLabelProps> = ({
   htmlFor,
+  labelId,
   required = false,
   size = 'md',
   className,
@@ -28,7 +29,7 @@ export const FormLabel: React.FC<FormLabelProps> = ({
     >
       <div className="flex items-center gap-2">
         <Text variant={variant} weight="semibold">
-          {children}
+          <span id={labelId}>{children}</span>
           {required && <span className="text-danger-500 ml-1">*</span>}
         </Text>
 

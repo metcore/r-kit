@@ -40,6 +40,12 @@ isi. `metadata.type: project` = fakta/konvensi soal codebase ini.
 - [Button di dalam kotak Input meluber](memory/button-inside-input-box-overflows.md) — Button bawaan h-9 lebih tinggi dari ruang dalam border field (34px), jadi ikon clear turun dari sumbu teks; pakai `h-auto! self-stretch shrink-0`
 - [Select tutup wajib kirim onSearch('')](memory/select-close-must-emit-empty-search.md) — kata pencarian dulu dikosongkan diam-diam saat menu tutup, AsyncSelect tetap pakai kata lama sehingga daftar kosong saat dibuka lagi; sekarang terpusat di effect `isOpen === false`
 - [devDependencies ikut terbundel ke dist](memory/dev-dependencies-get-bundled-into-dist.md) — tsup cuma meng-external-kan dependencies/peerDependencies; Shiki, prettier, react-router dulu tertanam (index.js 10 MB). Pustaka yang diimpor kode pustaka wajib di dependencies, dan jangan impor router
+- [Menu Select wajib punya maxWidth](memory/select-menu-needs-max-width.md) — menu `position: fixed` melebar mengikuti teks terpanjang; batas lebar di `updateMenuPosition` + `min-w-0` di tiap flex item, uji dengan 1.000 huruf "w"
+- [Jangan impor dari 'shiki' langsung](memory/shiki-full-entry-bloats-bundle.md) — `splitting: false` membuat 253 bahasa + 65 tema masuk ke `dist/index.js` (10,5 MB); pakai `shiki/core` dengan daftar bahasa eksplisit di `codeHighlighter.ts`
+- [Popover harus di bawah menu Select](memory/popover-sits-below-select-menu.md) — Panel Popover dengan z-index 99999 menutupi menu Select (9999) yang dibuka dari dalamnya
+- [onChange dari handler, bukan effect](memory/emit-onchange-from-handlers.md) — ColorInput dulu mengirim onChange dari effect, jadi value yang dikosongkan dari luar terisi lagi #000000
+- [Esc overlay bertumpuk ditangani di capture](memory/overlay-escape-needs-capture.md) — Pratinjau lampiran memasang keydown di window fase capture supaya Esc tidak ikut menutup Modal di bawahnya
+- [Kolom sticky ApiTable butuh overflow-visible](memory/sticky-column-needs-visible-table.md) — Table punya overflow-hidden bawaan yang mematikan position sticky; baris detail juga menggeser even:
 
 ## Cara nambah entri baru
 

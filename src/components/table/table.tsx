@@ -131,10 +131,15 @@ export function TableCellHead({
   value,
   className,
   onClick,
+  sortable,
+  style,
+  'aria-sort': ariaSort,
 }: TableCellHeadProps) {
   const { bordered, responsive } = useContext(TableContext);
   return (
     <th
+      style={style}
+      aria-sort={ariaSort}
       className={cn(
         tableCellHeadVariants({
           responsive: responsive === true,
@@ -156,6 +161,14 @@ export function TableCellHead({
             {value}
           </Text>
           <Icon name="sort-vertical" size={16} className="shrink-0" />
+        </button>
+      ) : sortable === true && onClick !== undefined ? (
+        <button
+          type="button"
+          className="block w-full cursor-pointer [text-align:inherit]"
+          onClick={onClick}
+        >
+          {children}
         </button>
       ) : (
         <div className="cursor-pointer" onClick={onClick}>

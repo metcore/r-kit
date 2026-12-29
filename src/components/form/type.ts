@@ -4,6 +4,8 @@ export type FormSizeType = 'sm' | 'md' | 'lg' | null;
 
 export interface FormLabelProps {
   htmlFor?: string;
+  /** Id teks label (tanpa tanda wajib & tooltip) untuk `aria-labelledby`. */
+  labelId?: string;
   required?: boolean;
   size?: FormSizeType;
   className?: string;
@@ -43,6 +45,8 @@ export interface FormFieldProps {
   required?: boolean;
   size?: FormSizeType;
   htmlFor?: string;
+  /** Id teks label, dipasang di `aria-labelledby` kontrol yang bukan `<input>`. */
+  labelId?: string;
   className?: string;
   children: React.ReactNode;
   tooltip?: string;

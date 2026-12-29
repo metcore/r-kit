@@ -66,6 +66,7 @@ DOM biasa — bukan nilai langsung.
 | `inputSize` | `number` | — | Lebar isian dalam karakter |
 | `className` | `string` | — | Kelas tambahan |
 | `clearAble` | `boolean` | `false` | Tombol hapus isi, cuma tampil kalau isiannya gak kosong. Selama tombol tidak tampil, jarak teks ke tepi kanan sama dengan ke tepi kiri |
+| `language` | `'en' \| 'id'` | — | Bahasa nama tombol hapus |
 
 Seluruh prop `<input>` lain — `type`, `value`, `onChange`, `placeholder`,
 `maxLength`, dan sebagainya — diteruskan apa adanya.

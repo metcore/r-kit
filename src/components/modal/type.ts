@@ -7,20 +7,22 @@ import type {
 
 export interface ModalProps
   extends ModalVariantProps, modalOverlayVariantsProps {
-  isOpen: boolean;
-  onClose?: () => void;
-  children: ReactNode;
+  'isOpen': boolean;
+  'onClose'?: () => void;
+  'children': ReactNode;
   /** Menutup modal saat area gelap diklik. Bawaan `false` (opt-in). */
-  closeOnOverlayClick?: boolean;
+  'closeOnOverlayClick'?: boolean;
   /** Menutup modal saat Esc ditekan. Bawaan `true`. */
-  closeOnEsc?: boolean;
+  'closeOnEsc'?: boolean;
   /** @deprecated Tidak berpengaruh — pakai `closable` untuk tombol silang. */
-  showCloseButton?: boolean;
+  'showCloseButton'?: boolean;
   /** Menampilkan tombol silang. Bawaan `true`. */
-  closable?: boolean;
-  title?: string;
-  description?: string;
-  language?: RKitLanguage;
+  'closable'?: boolean;
+  'title'?: string;
+  'description'?: string;
+  'language'?: RKitLanguage;
+  /** Nama dialog bila tidak ada `title` maupun `ModalTitle`. */
+  'aria-label'?: string;
 }
 
 export interface ModalComponentProps {

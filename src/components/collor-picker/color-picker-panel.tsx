@@ -26,6 +26,7 @@ export default function ColorPickerPanel({
   alpha,
   onHsv,
   onAlpha,
+  onColor,
   savedColors = DEFAULT_SAVED,
   language,
 }: ColorPickerPanelProps): React.ReactElement {
@@ -268,10 +269,7 @@ export default function ColorPickerPanel({
             title={c}
             onClick={() => {
               const r = hexToRgb(c);
-              if (r) {
-                onHsv(rgbToHsv(r.r, r.g, r.b));
-                onAlpha(1);
-              }
+              if (r) onColor(rgbToHsv(r.r, r.g, r.b), 1);
             }}
             className="h-6.5 w-6.5 cursor-pointer rounded-full border border-[rgba(0,0,0,0.08)] p-0"
             style={{ background: c }}

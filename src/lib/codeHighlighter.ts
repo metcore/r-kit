@@ -31,9 +31,19 @@ const createCodeHighlighter = async () => {
 
 // Sengaja `shiki/core` + daftar bahasa/tema eksplisit: `createHighlighter`
 // dari paket `shiki` penuh menarik 250+ grammar dan WASM Oniguruma (~9 MB)
-// ke bundle pemakai. Bahasa baru di CodeBlock wajib didaftarkan di sini.
-export function getHighlighter() {
-  _highlighter ??= createCodeHighlighter();
+// ke bundle pemakai. Bahasa baru di CodeBlock wajib didaftarkan di sini;
+// daftarnya harus sama dengan prop `lang` dan `theme` milik CodeBlock (alias
+// `ts`, `js`, dan `md` sudah dibawa tiap bahasa).
+//
+// Impornya dinamis karena `shiki` external di build: dengan impor statis,
+// grammar ikut ke chunk utama aplikasi pemakai begitu kit diimpor.
+export function getHighlighter(): Promise<HighlighterCore> {
+  // Yang disimpan promise-nya, supaya beberapa CodeBlock yang tampil bersamaan
+  // berbagi satu highlighter. Kalau gagal, pemanggilan berikutnya mencoba lagi.
+  _highlighter ??= createCodeHighlighter().catch((err: unknown) => {
+    _highlighter = null;
+    throw err;
+  });
 
   return _highlighter;
 }

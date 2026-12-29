@@ -88,6 +88,9 @@ Dalam mode terkendali, sinkronisasi URL dimatikan.
 
 ## Catatan
 
+Indikator tab aktif mengikuti lebar labelnya, jadi label boleh berubah
+(misalnya menampilkan jumlah galat) tanpa mengganti `key`.
+
 `TabsTrigger` merender elemen `<a role="tab">`, bukan `<button>`. Ini
 penting bila kamu mencari pemicunya lewat selektor.
 

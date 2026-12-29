@@ -48,8 +48,18 @@ export function BaseColorPicker({
     onChangeRef.current = onChange;
   }, [onChange]);
 
+  // Nilai terbaru dibaca handler; drag memanggil handler berkali-kali sebelum
+  // render berikutnya.
+  const latestRef = useRef({ hsv, alpha, hasValue });
+  latestRef.current = { hsv, alpha, hasValue };
+  const lastEmittedHexRef = useRef<string | null>(null);
+
   useEffect(() => {
     if (typeof value !== 'string') return;
+    // `value` ini hanya gema dari onChange kita sendiri. Mengurai ulang hex
+    // akan membuang hue (mis. saat hitam) dan transparansi yang baru dipilih.
+    if (value !== '' && value === lastEmittedHexRef.current) return;
+    lastEmittedHexRef.current = null;
 
     const next = parseColor(value);
     setHsv(next.hsv);
@@ -57,32 +67,47 @@ export function BaseColorPicker({
     setHasValue(next.valid);
   }, [value]);
 
-  const didMountRef = useRef(false);
-  const lastEmittedRef = useRef<{ hex: string; alpha: number } | null>(null);
-  useEffect(() => {
-    const rgbNow = hsvToRgb(hsv.h, hsv.s, hsv.v);
-    const hexNow = rgbToHex(rgbNow.r, rgbNow.g, rgbNow.b);
+  // onChange dikirim dari handler, bukan dari effect yang memantau state:
+  // effect ikut jalan saat `value` diganti dari luar, sehingga mengosongkan
+  // form malah mengisi field dengan #000000.
+  const applyColor = (nextHsv: HSV, nextAlpha: number): void => {
+    const prev = latestRef.current;
+    const prevRgb = hsvToRgb(prev.hsv.h, prev.hsv.s, prev.hsv.v);
+    const nextRgb = hsvToRgb(nextHsv.h, nextHsv.s, nextHsv.v);
+    const nextHex = rgbToHex(nextRgb.r, nextRgb.g, nextRgb.b);
     const isUnchanged =
-      lastEmittedRef.current?.hex === hexNow &&
-      lastEmittedRef.current?.alpha === alpha;
-    lastEmittedRef.current = { hex: hexNow, alpha };
+      prev.hasValue &&
+      prev.alpha === nextAlpha &&
+      rgbToHex(prevRgb.r, prevRgb.g, prevRgb.b) === nextHex;
 
-    if (!didMountRef.current) {
-      didMountRef.current = true;
-      return;
-    }
+    latestRef.current = { hsv: nextHsv, alpha: nextAlpha, hasValue: true };
+    setHsv(nextHsv);
+    setAlpha(nextAlpha);
+    setHasValue(true);
     if (isUnchanged) return;
 
-    onChangeRef.current?.({ hex: hexNow, rgb: rgbNow, alpha, hsv });
-  }, [hsv, alpha, hasValue]);
-
-  const applyHsv = (next: HSV): void => {
-    setHsv(next);
-    setHasValue(true);
+    lastEmittedHexRef.current = nextHex;
+    onChangeRef.current?.({
+      hex: nextHex,
+      rgb: nextRgb,
+      alpha: nextAlpha,
+      hsv: nextHsv,
+    });
   };
-  const applyAlpha = (a: number): void => {
-    setAlpha(a);
-    setHasValue(true);
+
+  const applyHsv = (next: HSV): void =>
+    applyColor(next, latestRef.current.alpha);
+  const applyAlpha = (next: number): void =>
+    applyColor(latestRef.current.hsv, next);
+
+  // Pemicu dropdown adalah pembungkus yang tidak bisa difokus, jadi kontrol
+  // yang benar-benar dipakai membuka panel dicatat sendiri.
+  const openerRef = useRef<HTMLElement | null>(null);
+  const rememberOpener = (e: React.SyntheticEvent): void => {
+    const target = e.target as HTMLElement;
+    // Event dari panel (portal) ikut naik ke sini lewat pohon React
+    if (wrapRef.current?.contains(target) !== true) return;
+    openerRef.current = target.closest<HTMLElement>('button, input');
   };
 
   useEffect(() => {
@@ -97,7 +122,12 @@ export function BaseColorPicker({
   }, [open]);
 
   return (
-    <div ref={wrapRef} className="relative">
+    <div
+      ref={wrapRef}
+      className="relative"
+      onPointerDownCapture={rememberOpener}
+      onKeyDownCapture={rememberOpener}
+    >
       <Dropdown>
         <DropdownTrigger>
           {children({
@@ -112,12 +142,16 @@ export function BaseColorPicker({
             hasValue,
           })}
         </DropdownTrigger>
-        <DropdownContent className="rounded-2xl border-0 p-0 shadow-none">
+        <DropdownContent
+          className="rounded-2xl border-0 p-0 shadow-none"
+          onCloseAutoFocus={() => openerRef.current?.focus()}
+        >
           <ColorPickerPanel
             hsv={hsv}
             alpha={alpha}
             onHsv={applyHsv}
             onAlpha={applyAlpha}
+            onColor={applyColor}
             language={language}
           />
         </DropdownContent>

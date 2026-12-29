@@ -101,7 +101,8 @@ Tombol maju/mundur memakai `type="button"`, jadi aman diletakkan di dalam
 | `value` | `string \| number` | Isi sel; tidak boleh bersama `children` |
 | `children` | `ReactNode` | Isi sel; tidak boleh bersama `value` |
 | `onClick` | `() => void` | Dipanggil saat sel diklik |
-| `sortable` | `boolean` | Hanya pada `TableCellHead` |
+| `sortable` | `boolean` | Hanya pada `TableCellHead`. Bersama `onClick`, judul kolom menjadi tombol yang bisa dipakai lewat keyboard |
+| `aria-sort` | `ascending \| descending \| none` | Arah urutan saat ini; hanya pada `TableCellHead` |
 | `variant` | `TextVariant` | Skala teks; hanya pada `TableCell` |
 
 ## Props — TableRow

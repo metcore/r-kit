@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { getRKitMessages, type RKitLanguage } from '../../lib/locale';
 import { cn } from '../../lib/utils';
+import { restoreFocus, trapTabKey } from './focus';
 import { lockBodyScroll, unlockBodyScroll } from './scroll-lock';
 import { Button } from '../button';
 import { Icon } from '../icons';
@@ -203,10 +204,59 @@ const ModalPreviewAttachment = ({
     }
   }, [open.isOpen]);
 
+  const triggerRef = useRef<HTMLElement | null>(null);
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  });
+
+  // Fokus masuk saat pratinjau tampil dan kembali ke pemicu saat ditutup
+  // maupun dilepas dalam keadaan terbuka.
+  useEffect(() => {
+    if (mounted === false || open.isOpen === false) return;
+    const active = document.activeElement as HTMLElement | null;
+    if (rootRef.current?.contains(active) !== true) triggerRef.current = active;
+    rootRef.current?.focus({ preventScroll: true });
+    return () => {
+      // Tunggu elemen pratinjau benar-benar lepas, supaya fokusnya sudah bebas
+      setTimeout(() => restoreFocus(triggerRef.current), 0);
+    };
+  }, [mounted, open.isOpen]);
+
+  // Dipasang di window fase capture supaya pratinjau menerima tombol lebih
+  // dulu daripada Modal/Sheet di bawahnya. Tanpa ini Esc menutup Modal,
+  // sementara pratinjaunya tetap terbuka.
+  useEffect(() => {
+    if (open.isOpen === false) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        onCloseRef.current();
+        return;
+      }
+      if (e.key === 'Tab' && rootRef.current !== null) {
+        e.stopPropagation();
+        trapTabKey(e, rootRef.current);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown, true);
+    return () => window.removeEventListener('keydown', handleKeyDown, true);
+  }, [open.isOpen]);
+
   if (mounted === false || open.isOpen === false) return null;
 
   return createPortal(
-    <div ref={rootRef} className={cn('fixed inset-0 z-1000')}>
+    <div
+      ref={rootRef}
+      role="dialog"
+      aria-modal="true"
+      aria-label={name}
+      tabIndex={-1}
+      className={cn('fixed inset-0 z-1000 outline-none')}
+    >
       {/* overlay */}
       <div
         className={cn(
@@ -236,6 +286,7 @@ const ModalPreviewAttachment = ({
           <div className="flex min-w-0 flex-1 basis-60 items-center gap-3">
             <button
               onClick={onClose}
+              aria-label={t.close}
               className="pointer-events-auto shrink-0 cursor-pointer"
               type="button"
             >
@@ -267,6 +318,8 @@ const ModalPreviewAttachment = ({
               zoom={zoom}
               hideDownloadButton={hideDownloadButton}
               downloadLabel={t.download}
+              zoomInLabel={t.zoomIn}
+              zoomOutLabel={t.zoomOut}
             />
           )}
         </div>
@@ -358,6 +411,8 @@ const ZoomController = ({
   onDownload,
   hideDownloadButton,
   downloadLabel,
+  zoomInLabel,
+  zoomOutLabel,
 }: {
   zoom: number;
   onZoomIn: () => void;
@@ -365,17 +420,21 @@ const ZoomController = ({
   onDownload: () => void;
   hideDownloadButton?: boolean;
   downloadLabel: string;
+  zoomInLabel: string;
+  zoomOutLabel: string;
 }) => {
   return (
     <div className="pointer-events-auto flex shrink-0 items-center gap-2">
       <ButtonIcon
         icon="search-plus-fill"
+        aria-label={zoomInLabel}
         onClick={onZoomIn}
         disabled={zoom >= MAX_ZOOM}
         type="button"
       />
       <ButtonIcon
         icon="search-minus-fill"
+        aria-label={zoomOutLabel}
         onClick={onZoomOut}
         disabled={zoom <= MIN_ZOOM}
         type="button"

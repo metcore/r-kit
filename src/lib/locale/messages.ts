@@ -30,6 +30,8 @@ export interface RKitMessages {
     apply: string;
     startDate: string;
     endDate: string;
+    /** Nama tombol × untuk mengosongkan tanggal. */
+    clear: string;
     /** Dipakai format `DD MMM YYYY` (tampil dan parse input). */
     monthsShort: MonthList;
     /** Dipakai format `DD MMMM YYYY` (tampil dan parse input). */
@@ -78,6 +80,9 @@ export interface RKitMessages {
     loading: string;
     loadFailed: string;
     tryAgain: string;
+    /** Nama tombol buka/tutup baris `renderExpandedRow`. */
+    expandRow: string;
+    collapseRow: string;
   };
   inputFile: {
     chooseFile: string;
@@ -104,6 +109,8 @@ export interface RKitMessages {
     zoomHint: string;
     zoomHintShort: string;
     download: string;
+    zoomIn: string;
+    zoomOut: string;
   };
   image: { loading: string };
   sidebar: { title: string; description: string; toggle: string };
@@ -116,6 +123,7 @@ export interface RKitMessages {
   inputPhoneNumber: { favorite: string; allCountry: string };
   inputOtp: { label: string };
   inputPassword: { placeholder: string };
+  input: { clear: string };
   textarea: { clear: string };
   chip: { dismiss: string };
   header: { searchPlaceholder: string };
@@ -243,6 +251,7 @@ export const enMessages: RKitMessages = {
     apply: 'Apply',
     startDate: 'Start Date',
     endDate: 'End Date',
+    clear: 'Clear',
     monthsShort: enMonthsShort,
     monthsFull: enMonths,
     dayNames: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], //prettier-ignore
@@ -283,6 +292,8 @@ export const enMessages: RKitMessages = {
     loading: 'Loading…',
     loadFailed: 'Failed to load data',
     tryAgain: 'Try again',
+    expandRow: 'Show details',
+    collapseRow: 'Hide details',
   },
   inputFile: {
     chooseFile: 'Choose File',
@@ -309,6 +320,8 @@ export const enMessages: RKitMessages = {
     zoomHint: 'Scroll to zoom • Hold and drag to pan',
     zoomHintShort: 'Scroll to zoom',
     download: 'Download',
+    zoomIn: 'Zoom in',
+    zoomOut: 'Zoom out',
   },
   image: { loading: 'Loading image...' },
   sidebar: {
@@ -325,6 +338,7 @@ export const enMessages: RKitMessages = {
   inputPhoneNumber: { favorite: 'Favorite', allCountry: 'All Country' },
   inputOtp: { label: 'Verification code' },
   inputPassword: { placeholder: 'Enter password' },
+  input: { clear: 'Clear' },
   textarea: { clear: 'Clear' },
   chip: { dismiss: 'Remove' },
   header: { searchPlaceholder: 'Search...' },
@@ -439,6 +453,7 @@ export const idMessages: RKitMessages = {
     apply: 'Terapkan',
     startDate: 'Tanggal mulai',
     endDate: 'Tanggal selesai',
+    clear: 'Kosongkan',
     monthsShort: idMonthsShort,
     monthsFull: idMonths,
     dayNames: ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'], //prettier-ignore
@@ -479,6 +494,8 @@ export const idMessages: RKitMessages = {
     loading: 'Memuat…',
     loadFailed: 'Gagal memuat data',
     tryAgain: 'Coba lagi',
+    expandRow: 'Tampilkan detail',
+    collapseRow: 'Sembunyikan detail',
   },
   inputFile: {
     chooseFile: 'Pilih file',
@@ -505,6 +522,8 @@ export const idMessages: RKitMessages = {
     zoomHint: 'Scroll untuk zoom • Tahan dan geser untuk menggeser',
     zoomHintShort: 'Scroll untuk zoom',
     download: 'Unduh',
+    zoomIn: 'Perbesar',
+    zoomOut: 'Perkecil',
   },
   image: { loading: 'Memuat gambar...' },
   sidebar: {
@@ -521,6 +540,7 @@ export const idMessages: RKitMessages = {
   inputPhoneNumber: { favorite: 'Favorit', allCountry: 'Semua negara' },
   inputOtp: { label: 'Kode verifikasi' },
   inputPassword: { placeholder: 'Masukkan kata sandi' },
+  input: { clear: 'Kosongkan isian' },
   textarea: { clear: 'Kosongkan isian' },
   chip: { dismiss: 'Hapus' },
   header: { searchPlaceholder: 'Cari...' },

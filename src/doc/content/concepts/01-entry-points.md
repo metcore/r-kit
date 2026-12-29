@@ -38,14 +38,14 @@ Ditambah utilitas `cn` dan tipe `BaseColor`.
 
 ## Isi `@herca/r-kit/clients`
 
-Empat puluh dua komponen interaktif:
+Empat puluh tiga komponen interaktif:
 
 `Accordion`, `Alert`, `ApiTable`, `Button`, `ButtonGroup`, `ButtonIcon`,
 `Calendar`, `Checkbox`, `Chip`, `Collapsible`, `ColorInput`, `Counter`,
 `DatePicker`, `DayOfMonthPicker`, `DayPicker`, `DndBoard`, `Drawing`,
 `Dropdown`, `FileView`, `FormField`, `Image`, `Input`, `InputFile`,
-`InputGroup`, `InputOTP`, `Modal`, `MonthPicker`, `ProgressBar`, `Radio`,
-`Select`, `Sheet`, `Sidebar`, `Slider`, `Switch`, `Table`, `Tabs`,
+`InputGroup`, `InputOTP`, `Modal`, `MonthPicker`, `Popover`, `ProgressBar`,
+`Radio`, `Select`, `Sheet`, `Sidebar`, `Slider`, `Switch`, `Table`, `Tabs`,
 `TextEditor`, `Textarea`, `TimePicker`, `Toast`, `Tooltip`, `YearPicker`.
 
 Seluruh **17 hook** juga ada di jalur ini, karena hook menurut definisinya

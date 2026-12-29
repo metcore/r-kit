@@ -12,6 +12,7 @@ export * from './components/input-file';
 export * from './components/counter';
 export * from './components/input-otp';
 export * from './components/dropdown';
+export * from './components/popover';
 export * from './components/input';
 export * from './hooks/use-copy';
 export * from './hooks/use-mobile';

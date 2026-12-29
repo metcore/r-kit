@@ -34,6 +34,7 @@ import SidebarPage from '../playground/pages/SidebarPage';
 import InputOtpPage from '../playground/pages/form-field/InputOtpPage';
 import BadgePage from '../playground/pages/components/BadgePage';
 import DropdownPage from '../playground/pages/DropdownPage';
+import PopoverPage from '../playground/pages/PopoverPage';
 import ButtonIconPage from '../playground/pages/components/ButtonIconPage';
 import ImagePage from '../playground/pages/ImagePage';
 import InvoicePage from '../playground/pages/example/InvoicePage';
@@ -69,6 +70,7 @@ export default function PlaygroundRouter() {
         <Route path="/breadcrumb" element={<BreadcrumbPage />} />
         <Route path="/pagination" element={<PaginationPage />} />
         <Route path="/dropdown" element={<DropdownPage />} />
+        <Route path="/popover" element={<PopoverPage />} />
         <Route path="/card" element={<CardPage />} />
         <Route path="/chip" element={<ChipPage />} />
         <Route path="/modal" element={<ModalPage />} />

@@ -44,9 +44,11 @@ type WithValue = {
 };
 
 export type TableCellHeadProps = {
-  className?: string;
-  onClick?: () => void;
-  sortable?: boolean;
+  'className'?: string;
+  'onClick'?: () => void;
+  'sortable'?: boolean;
+  'style'?: React.CSSProperties;
+  'aria-sort'?: React.AriaAttributes['aria-sort'];
 } & (WithChildren | WithValue);
 
 export type TableCellProps = React.TdHTMLAttributes<HTMLTableCellElement> & {

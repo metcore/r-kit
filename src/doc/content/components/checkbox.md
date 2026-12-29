@@ -73,11 +73,12 @@ untuk induk yang sebagian anaknya tercentang:
 | `onChange` | `(checked: boolean) => void` | — | Dipanggil saat berubah |
 | `size` | `sm \| md \| lg` | `md` | Ukuran kotak |
 | `color` | `BaseColor` | `primary` | Warna saat tercentang |
-| `icon` | `check \| minus` | `check` | Tanda di dalam kotak |
+| `icon` | `check \| minus` | `check` | Tanda di dalam kotak. `minus` yang tercentang terbaca sebagai terpilih sebagian (`aria-checked="mixed"`) |
 | `disabled` | `boolean` | `false` | Menonaktifkan |
 | `tooltip` | `string` | — | Keterangan saat disentuh |
 | `aria-label` | `string` | — | Nama untuk pembaca layar saat tanpa `label`, misal di baris tabel |
 | `aria-labelledby` | `string` | — | Id elemen yang menjadi nama kotak |
+| `ref` | `Ref<HTMLButtonElement>` | — | Menunjuk ke tombol kotaknya, misal untuk `.focus()` |
 
 ## Props — CheckboxGroup
 
