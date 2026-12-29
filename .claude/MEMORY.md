@@ -40,6 +40,7 @@ isi. `metadata.type: project` = fakta/konvensi soal codebase ini.
 - [Button di dalam kotak Input meluber](memory/button-inside-input-box-overflows.md) — Button bawaan h-9 lebih tinggi dari ruang dalam border field (34px), jadi ikon clear turun dari sumbu teks; pakai `h-auto! self-stretch shrink-0`
 - [Select tutup wajib kirim onSearch('')](memory/select-close-must-emit-empty-search.md) — kata pencarian dulu dikosongkan diam-diam saat menu tutup, AsyncSelect tetap pakai kata lama sehingga daftar kosong saat dibuka lagi; sekarang terpusat di effect `isOpen === false`
 - [Menu Select wajib punya maxWidth](memory/select-menu-needs-max-width.md) — menu `position: fixed` melebar mengikuti teks terpanjang; batas lebar di `updateMenuPosition` + `min-w-0` di tiap flex item, uji dengan 1.000 huruf "w"
+- [Jangan impor dari 'shiki' langsung](memory/shiki-full-entry-bloats-bundle.md) — `splitting: false` membuat 253 bahasa + 65 tema masuk ke `dist/index.js` (10,5 MB); pakai `shiki/core` dengan daftar bahasa eksplisit di `codeHighlighter.ts`
 
 ## Cara nambah entri baru
 

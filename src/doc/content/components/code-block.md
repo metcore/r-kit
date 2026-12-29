@@ -26,7 +26,8 @@ import { CodeBlock } from '@herca/r-kit';
 ```
 
 Bahasa yang didukung: `tsx` (bawaan), `ts`, `js`, `jsx`, `json`, `css`,
-`html`, `md`, dan `toml`.
+`html`, `md`, dan `toml`. Hanya bahasa ini yang ikut di dalam paket, supaya
+ukurannya tetap kecil.
 
 ## Tema
 
