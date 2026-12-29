@@ -98,12 +98,12 @@ const iconSizeMap = {
 
 export function Select<Extra extends object = object>({
   options = [],
-  value: valueProp,
+  'value': valueProp,
   defaultValue = null,
   onChange,
   isMulti = false,
   multiple = false,
-  placeholder: placeholderProp,
+  'placeholder': placeholderProp,
   isSearchable = true,
   isClearable = true,
   isDisabled = false,
@@ -131,7 +131,7 @@ export function Select<Extra extends object = object>({
   onOpenChange,
   searchOptions,
   searchValue,
-  searchPlaceholder: searchPlaceholderProp,
+  'searchPlaceholder': searchPlaceholderProp,
   icon,
   creatable = false,
   onCreate,
@@ -142,6 +142,8 @@ export function Select<Extra extends object = object>({
   getOptionByValue,
   portalContainer,
   language,
+  'aria-label': ariaLabel,
+  'aria-labelledby': ariaLabelledBy,
 }: SelectProps<Extra> & {
   filterOption?: SelectFilterOption<Extra>;
   isLoading?: boolean;
@@ -157,6 +159,7 @@ export function Select<Extra extends object = object>({
   const [searchTerm, setSearchTerm] = useState('');
   const [highlightedIndex, setHighlightedIndex] = useState(0);
   const listboxId = useId();
+  const labelId = useId();
   const [menuStyle, setMenuStyle] = useState<CSSProperties>({
     position: 'fixed',
     top: -9999,
@@ -633,6 +636,16 @@ export function Select<Extra extends object = object>({
 
   const comboboxProps = {
     'role': 'combobox' as const,
+    'aria-label': ariaLabel,
+    'aria-labelledby':
+      ariaLabelledBy ??
+      (ariaLabel !== undefined
+        ? undefined
+        : inGroup
+          ? group.labelId
+          : label !== undefined
+            ? labelId
+            : undefined),
     'aria-haspopup': 'listbox' as const,
     'aria-expanded': isOpen,
     'aria-controls': isOpen ? listboxId : undefined,
@@ -963,7 +976,7 @@ export function Select<Extra extends object = object>({
           menu,
           portalContainer ??
             containerRef.current?.closest<HTMLElement>(
-              '[data-slot="sheet-content"], [role="dialog"]'
+              '[data-slot="sheet-content"], [role="dialog"]:not([data-slot="popover-content"])'
             ) ??
             document.body
         )}
@@ -977,6 +990,7 @@ export function Select<Extra extends object = object>({
   return (
     <FormField
       label={label}
+      labelId={labelId}
       errorMessages={errorMessages}
       description={description}
       hint={hint}

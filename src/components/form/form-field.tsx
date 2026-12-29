@@ -16,6 +16,7 @@ export const FormField = React.forwardRef<HTMLDivElement, FormFieldProps>(
       required = false,
       size = 'md',
       htmlFor,
+      labelId,
       className,
       children,
       tooltip,
@@ -33,6 +34,7 @@ export const FormField = React.forwardRef<HTMLDivElement, FormFieldProps>(
           <div className="flex items-center gap-2">
             <FormLabel
               htmlFor={htmlFor}
+              labelId={labelId}
               tooltip={tooltip}
               required={required}
               size={size}

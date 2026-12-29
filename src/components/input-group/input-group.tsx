@@ -11,6 +11,8 @@ export type InputGroupContextValue = {
   variant: InputGroupVariant;
   disabled: boolean;
   hasError: boolean;
+  /** Id teks label grup; menjadi nama kontrol di dalamnya. */
+  labelId?: string;
 };
 
 const InputGroupContext = createContext<InputGroupContextValue | null>(null);
@@ -85,15 +87,18 @@ export function InputGroup({
 }: InputGroupProps) {
   const hasError = fieldHasError(errorMessages) ?? isError ?? false;
   const styles = variantStyles[variant];
+  const generatedLabelId = React.useId();
+  const labelId = label !== undefined ? generatedLabelId : undefined;
 
   const contextValue = React.useMemo<InputGroupContextValue>(
-    () => ({ size, variant, disabled, hasError }),
-    [size, variant, disabled, hasError]
+    () => ({ size, variant, disabled, hasError, labelId }),
+    [size, variant, disabled, hasError, labelId]
   );
 
   return (
     <FormField
       label={label}
+      labelId={labelId}
       hint={hint}
       description={description}
       errorMessages={errorMessages}

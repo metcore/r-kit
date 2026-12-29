@@ -80,6 +80,9 @@ Untuk kasus umum seperti edit data dari DB, gunakan `value`.
 
 ## Catatan
 
+`onChange` hanya dipanggil saat pengguna memilih warna, bukan saat `value`
+diganti dari luar. Mengirim `value=""` mengosongkan isian.
+
 Direktori sumbernya bernama `collor-picker` — salah eja yang masih ada di
 dalam repo. Nama ekspornya tetap `ColorInput`, jadi salah eja itu tidak
 terlihat dari sisi pemakai.

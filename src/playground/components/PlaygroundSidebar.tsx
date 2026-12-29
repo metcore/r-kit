@@ -101,6 +101,7 @@ function PlaygroundSidebar() {
         { path: '/playground/tabs', label: 'Tabs' },
         { path: '/playground/sheet', label: 'Sheet' },
         { path: '/playground/dropdown', label: 'Dropdown' },
+        { path: '/playground/popover', label: 'Popover' },
         { path: '/playground/breadcrumb', label: 'Breadcrumb' },
         { path: '/playground/pagination', label: 'Pagination' },
         { path: '/playground/sidebar', label: 'Sidebar' },

@@ -117,8 +117,15 @@ sendiri:
 | `closeOnEsc` | `boolean` | `true` | Menutup saat Esc ditekan |
 | `closable` | `boolean` | `true` | Menampilkan tombol silang |
 | `language` | `'en' \| 'id'` | — | Bahasa teks statis bawaan; prop label spesifik tetap menang |
+| `aria-label` | `string` | — | Nama dialog bila tidak ada `title` maupun `ModalTitle` |
 
 ## Catatan
+
+Saat terbuka, fokus pindah ke dialog, atau ke elemen ber-`autoFocus` di
+dalamnya bila ada. Setelah tertutup, fokus kembali ke elemen pembukanya,
+juga pada pola `{open && <Modal isOpen />}`.
+
+Nama dialog diambil dari `title` atau `ModalTitle`.
 
 Esc pertama saat menu `Select` di dalam modal sedang terbuka hanya menutup
 menu itu; modal baru tertutup di Esc berikutnya.

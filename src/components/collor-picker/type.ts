@@ -59,6 +59,8 @@ export interface ColorPickerPanelProps {
   alpha: number;
   onHsv: (hsv: HSV) => void;
   onAlpha: (alpha: number) => void;
+  /** Mengganti warna dan transparansi sekaligus dalam satu perubahan. */
+  onColor: (hsv: HSV, alpha: number) => void;
   savedColors?: string[];
   language?: RKitLanguage;
 }

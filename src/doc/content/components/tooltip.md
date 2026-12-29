@@ -65,6 +65,9 @@ sering dipakai:
 
 ## Catatan
 
+Tooltip tampil di atas `Modal`, termasuk tooltip pada label isian di
+dalamnya.
+
 Beberapa komponen sudah menyediakan prop `tooltip` sendiri — `Button`,
 `Checkbox`, `Switch`, dan sebagian isian form. Untuk kasus itu tidak
 perlu merangkai ketiga komponen ini secara manual.

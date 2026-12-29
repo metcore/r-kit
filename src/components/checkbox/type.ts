@@ -6,6 +6,8 @@ export type IconType = 'check' | 'minus';
 
 export type CheckboxValue = number | string;
 export interface CheckboxProps {
+  /** Menunjuk ke `<button role="checkbox">`, bukan pembungkusnya. */
+  'ref'?: React.Ref<HTMLButtonElement>;
   'id'?: string;
   'value'?: CheckboxValue;
   'checked'?: boolean;
@@ -14,6 +16,7 @@ export interface CheckboxProps {
   'required'?: boolean;
   'size'?: SizeType;
   'color'?: BaseColor;
+  /** `minus` pada checkbox tercentang berarti terpilih sebagian. */
   'icon'?: IconType;
   /**
    * @deprecated Gunakan onChange

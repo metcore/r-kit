@@ -5,7 +5,10 @@ import useCheckboxes from '../../hooks/useCheckboxes';
 import GridWrapper from '../../components/GridWrapper';
 import Footer from '../../components/Footer';
 import HeroSection from '../../components/HeroSection';
-import { useState } from 'react';
+import dedent from 'dedent';
+import { useRef, useState } from 'react';
+import { Button } from '../../../components/button';
+import type { CheckboxValue } from '../../../components/checkbox/type';
 
 export default function CheckboxPage() {
   const [checkedBasic, setCheckedBasic] = useState<boolean>(false);
@@ -224,6 +227,15 @@ export default function CheckboxPage() {
           </MainSection>
         </GridWrapper>
 
+        <GridWrapper>
+          <MainSection title="Checkbox Ref" code={exampleRef}>
+            <CheckboxRefDemo />
+          </MainSection>
+          <MainSection title="Pilih Semua" code={exampleSelectAll}>
+            <SelectAllDemo />
+          </MainSection>
+        </GridWrapper>
+
         <Footer
           title="Checkbox"
           backTo="/playground/colors"
@@ -233,5 +245,61 @@ export default function CheckboxPage() {
         />
       </div>
     </>
+  );
+}
+
+const exampleRef = dedent(`
+  const ref = useRef<HTMLButtonElement>(null);
+
+  <Checkbox ref={ref} label="Aktif" />;
+
+  ref.current?.focus();
+`);
+
+function CheckboxRefDemo() {
+  const ref = useRef<HTMLButtonElement>(null);
+
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <Checkbox ref={ref} label="Aktif" />
+      <Button variant="outline" onClick={() => ref.current?.focus()}>
+        Fokuskan checkbox
+      </Button>
+    </div>
+  );
+}
+
+const exampleSelectAll = dedent(`
+  // icon="minus" pada checkbox tercentang terbaca "terpilih sebagian".
+  <Checkbox
+    label="Pilih semua"
+    checked={terpilih.length > 0}
+    icon={terpilih.length === ANGGOTA.length ? 'check' : 'minus'}
+    onChange={() =>
+      setTerpilih(terpilih.length === ANGGOTA.length ? [] : ANGGOTA)
+    }
+  />
+`);
+
+const ANGGOTA = ['Jhon', 'Grock', 'Lorem'];
+
+function SelectAllDemo() {
+  const [selected, setSelected] = useState<CheckboxValue[]>(['Jhon']);
+  const isAll = selected.length === ANGGOTA.length;
+
+  return (
+    <div className="flex flex-col gap-3">
+      <Checkbox
+        label="Pilih semua"
+        checked={selected.length > 0}
+        icon={isAll ? 'check' : 'minus'}
+        onChange={() => setSelected(isAll ? [] : ANGGOTA)}
+      />
+      <CheckboxGroup value={selected} onChange={setSelected} className="ml-6">
+        {ANGGOTA.map((name) => (
+          <Checkbox key={name} value={name} label={name} />
+        ))}
+      </CheckboxGroup>
+    </div>
   );
 }

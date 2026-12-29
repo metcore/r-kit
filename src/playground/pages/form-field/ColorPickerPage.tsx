@@ -4,6 +4,9 @@ import GridWrapper from '../../components/GridWrapper';
 import Footer from '../../components/Footer';
 import HeroSection from '../../components/HeroSection';
 import dedent from 'dedent';
+import { useState } from 'react';
+import { Button } from '../../../components/button';
+import { Text } from '../../../components/text';
 import { ColorInput } from '../../../components/collor-picker/color-picker';
 
 export default function ColorPickerPage() {
@@ -221,6 +224,12 @@ export default function ColorPickerPage() {
           </MainSection>
         </GridWrapper>
 
+        <GridWrapper>
+          <MainSection title="Dikosongkan dari Luar" code={exampleReset}>
+            <ResetDemo />
+          </MainSection>
+        </GridWrapper>
+
         <Footer
           title="Color Picker"
           backTo="/playground/input-otp"
@@ -230,5 +239,42 @@ export default function ColorPickerPage() {
         />
       </div>
     </>
+  );
+}
+
+const exampleReset = dedent(`
+  // onChange hanya dipanggil saat pengguna memilih warna,
+  // bukan saat value diganti atau dikosongkan dari luar.
+  const [warna, setWarna] = useState('#E11D48');
+
+  <ColorInput value={warna} onChange={(c) => setWarna(c.hex)} />
+  <Button onClick={() => setWarna('')}>Kosongkan</Button>
+`);
+
+function ResetDemo() {
+  const [color, setColor] = useState('#E11D48');
+  const [changes, setChanges] = useState(0);
+
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <ColorInput
+        label="Warna label"
+        placeholder="Pilih warna"
+        value={color}
+        onChange={(next) => {
+          setColor(next.hex);
+          setChanges((n) => n + 1);
+        }}
+      />
+      <Text variant="t2" value={`onChange terpanggil: ${changes} kali`} />
+      <div className="flex gap-2">
+        <Button variant="outline" onClick={() => setColor('')}>
+          Kosongkan
+        </Button>
+        <Button variant="outline" onClick={() => setColor('#16A34A')}>
+          Ganti ke hijau
+        </Button>
+      </div>
+    </div>
   );
 }

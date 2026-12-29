@@ -100,6 +100,7 @@ export const CheckboxGroup: React.FC<
 };
 
 export const BaseCheckbox: React.FC<CheckboxProps> = ({
+  ref,
   'id': providedId,
   value,
   checked,
@@ -170,12 +171,17 @@ export const BaseCheckbox: React.FC<CheckboxProps> = ({
 
   return (
     <button
+      ref={ref}
       type="button"
       role="checkbox"
       id={id}
       aria-label={ariaLabel}
       aria-labelledby={ariaLabelledBy}
-      aria-checked={isChecked}
+      // Hanya `icon` milik checkbox ini yang berarti "sebagian"; `icon` dari
+      // CheckboxGroup sekadar gaya tanda centang untuk semua anaknya.
+      aria-checked={
+        isChecked === true && iconProp === 'minus' ? 'mixed' : isChecked
+      }
       aria-required={required}
       disabled={disabled}
       onClick={handleChange}
@@ -263,7 +269,6 @@ export const Checkbox: React.FC<
   const id = props.id ?? generatedId;
   const context = useContext(CheckboxGroupContext);
   const size = sizeProp ?? context?.size ?? 'md';
-  const icon = iconProp ?? context?.icon ?? 'check';
 
   // Jika dalam group, tidak perlu hint dan error di level individual
   const isInGroup = !!context;
@@ -275,7 +280,7 @@ export const Checkbox: React.FC<
   return (
     <div className={cn('flex flex-col', className)}>
       <div className={cn('inline-flex', hasLabelOrDescription && 'gap-2')}>
-        <BaseCheckbox {...props} id={id} size={size} icon={icon} />
+        <BaseCheckbox {...props} id={id} size={size} icon={iconProp} />
 
         {hasLabelOrDescription && (
           <div className={cn('flex flex-col')}>

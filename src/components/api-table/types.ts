@@ -157,8 +157,14 @@ export interface ApiTableColumn<T extends RowLike = RowLike> {
   align?: 'left' | 'center' | 'right';
   width?: string | number;
   render?: (value: unknown, row: T, index: number) => ReactNode;
+  /** Kelas untuk sel dan header kolom. */
   className?: string;
   hideBelow?: HideBelow;
+  /**
+   * Mengunci kolom di sisi kiri saat tabel digeser ke samping. Beberapa kolom
+   * terkunci berjajar sesuai urutannya. Di mode `responsive` berlaku mulai `md`.
+   */
+  sticky?: 'left';
 }
 
 export interface RowOption<T extends RowLike = RowLike> {
@@ -187,6 +193,11 @@ export interface ApiTableProps<
   loadingRowCount?: number;
   rowOptions?: (data: T, key: Key, index: number) => RowOptionResult;
   rowOptionsLabel?: ReactNode;
+  /**
+   * Isi detail di bawah baris. Baris yang mengembalikan `null` tidak punya
+   * tombol buka. Semua baris tertutup lagi saat datanya berganti.
+   */
+  renderExpandedRow?: (row: T, index: number) => ReactNode;
   responsive?: boolean;
   showPagination?: boolean;
   perPages?: number[];

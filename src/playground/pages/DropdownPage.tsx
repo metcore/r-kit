@@ -338,8 +338,8 @@ export default function DropdownPage() {
           title="Dropdown"
           backTo="/playground/sheet"
           backToTitle="Sheet"
-          nextTo="/playground/breadcrumb"
-          nextToTitle="Breadcrumb"
+          nextTo="/playground/popover"
+          nextToTitle="Popover"
         />
       </div>
     </>

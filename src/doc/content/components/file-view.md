@@ -78,6 +78,9 @@ Cocok untuk daftar berkas yang padat.
 
 ## Catatan
 
+Di modal pratinjau, Esc hanya menutup pratinjaunya. `Modal` di bawahnya tetap
+terbuka.
+
 Akar kartu memakai sudut membulat tanpa `overflow-hidden`, sehingga
 isian warnanya menonjol keluar lengkung di keempat sudut. Prop
 `className` diteruskan ke akar, jadi perbaikannya cukup:

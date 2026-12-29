@@ -4,7 +4,12 @@ import { Calendar, type DateRangeProps } from '../calendar';
 import { Dropdown, DropdownContent, DropdownTrigger } from '../dropdown';
 import { Icon } from '../icons';
 import { Input } from '../input';
-import { formatDateToString, getFormatConfig, parseMonthName } from './helpers';
+import {
+  autoFormatDateInput,
+  formatDateToString,
+  getFormatConfig,
+  parseMonthName,
+} from './helpers';
 import { Button } from '../button';
 import { ChipGroup, type ChipOptionProps, type ChipValue } from '../chip';
 import {
@@ -97,6 +102,9 @@ const DatePicker = ({
   const [isCalendarShow, setIsCalendarShow] = useState<boolean>(false);
   const [selectedFilter, setSelectedFilter] = useState<ChipValue[]>([]);
   const containerRef = useRef<HTMLDivElement>(null);
+  // true: nilai null berikutnya berasal dari tanggal yang belum selesai
+  // diketik, bukan dikosongkan dari luar.
+  const clearedByTypingRef = useRef(false);
 
   // Nilai chip = indeks di DATE_PICKER_SHORTCUT_ORDER; handler onSelect di
   // bawah menghitung rentang berdasarkan indeks itu.
@@ -221,53 +229,11 @@ const DatePicker = ({
     }
   };
 
-  const autoFormatInput = (value: string): string => {
-    if (usesMonthName) return value;
-
-    const { separator } = formatConfig;
-    const separatorRegex = separator === '/' ? '\\/' : separator;
-    const regex = new RegExp(`[^\\d${separatorRegex}]`, 'g');
-    let formatted = value.replace(regex, '');
-
-    if (format === 'DD-MM-YYYY' || format === 'DD/MM/YYYY') {
-      if (formatted.length === 2 && !formatted.includes(separator)) {
-        formatted = formatted + separator;
-      } else if (
-        formatted.length === 5 &&
-        formatted.split(separator).length === 2
-      ) {
-        formatted = formatted + separator;
-      }
-    } else if (format === 'YYYY-MM-DD') {
-      if (formatted.length === 4 && !formatted.includes(separator)) {
-        formatted = formatted + separator;
-      } else if (
-        formatted.length === 7 &&
-        formatted.split(separator).length === 2
-      ) {
-        formatted = formatted + separator;
-      }
-    } else if (format === 'MM/DD/YYYY') {
-      if (formatted.length === 2 && !formatted.includes(separator)) {
-        formatted = formatted + separator;
-      } else if (
-        formatted.length === 5 &&
-        formatted.split(separator).length === 2
-      ) {
-        formatted = formatted + separator;
-      }
-    }
-
-    if (formatted.length > formatConfig.maxLength) {
-      formatted = formatted.slice(0, formatConfig.maxLength);
-    }
-
-    return formatted;
-  };
-
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
-    const formatted = usesMonthName ? value : autoFormatInput(value);
+    const formatted = usesMonthName
+      ? value
+      : autoFormatDateInput(value, format, value.length < inputValue.length);
 
     setInputValue(formatted);
 
@@ -287,6 +253,7 @@ const DatePicker = ({
           }
         } else {
           setSelectedDate(null);
+          clearedByTypingRef.current = true;
           (controlledOnChange as (date: Date | null) => void)?.(null);
         }
       }
@@ -354,7 +321,12 @@ const DatePicker = ({
     if (mode === 'single') {
       const val = controlledValue as Date | null;
       if (val instanceof Date || val === null) {
+        const isTyping = val === null && clearedByTypingRef.current;
+        clearedByTypingRef.current = false;
         setSelectedDate(val);
+        // Teks yang sedang diketik dibiarkan; kalau ikut dikosongkan, satu kali
+        // Backspace menghapus seluruh tanggal.
+        if (isTyping) return;
         setInputValue(val ? formatDate(val, format) : '');
       }
     } else if (mode === 'range') {
@@ -464,6 +436,7 @@ const DatePicker = ({
                   inputValue && (
                     <button
                       type="button"
+                      aria-label={t.datePicker.clear}
                       className="shrink-0 cursor-pointer"
                       onClick={(e) => {
                         e.preventDefault();

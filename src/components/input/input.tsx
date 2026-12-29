@@ -5,6 +5,7 @@ import { FormField } from '../form';
 import { Icon, type IconNameProps } from '../icons';
 import { useInputGroup, useInputGroupControl } from '../input-group';
 import { Button } from '../button';
+import { getRKitMessages, type RKitLanguage } from '../../lib/locale';
 
 export type InputSize = NonNullable<InputVariantProps['size']>;
 
@@ -41,6 +42,8 @@ export interface InputProps
   autoWidth?: boolean;
   tooltip?: string;
   clearAble?: boolean;
+  /** Bahasa nama tombol hapus (`clearAble`). */
+  language?: RKitLanguage;
 }
 
 export const Input = React.forwardRef<HTMLInputElement, InputProps>(
@@ -68,6 +71,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
       style,
       disabled,
       clearAble = false,
+      language,
       value,
       defaultValue,
       onChange,
@@ -199,6 +203,11 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
           ref={ref}
           type={type}
           size={inputSize}
+          // Label InputGroup tidak punya htmlFor karena isinya bebas, jadi
+          // kontrol di dalamnya yang menunjuk ke label.
+          aria-labelledby={
+            props['aria-label'] === undefined ? group?.labelId : undefined
+          }
           {...props}
           id={inputId}
           value={value}
@@ -231,6 +240,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             type="button"
             variant="tertiary"
             onClick={handleClear}
+            aria-label={getRKitMessages(language).input.clear}
             // Tinggi bawaan Button (h-9) lebih besar dari ruang di dalam border
             // kotak, jadi tombol meluber ke bawah dan ikonnya tidak sejajar
             // dengan teks. h-auto + self-stretch membuat tombol mengikuti

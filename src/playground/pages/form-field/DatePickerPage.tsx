@@ -7,6 +7,7 @@ import {
   type DateRange,
 } from '../../../components/date-picker';
 import { Icon } from '../../../components/icons';
+import { Text } from '../../../components/text';
 import { Modal, ModalBody, ModalFooter } from '../../../components/modal';
 import illust from '../../../assets/images/forms.png';
 import Footer from '../../components/Footer';
@@ -411,6 +412,12 @@ export default function DatePickerPage() {
           </MainSection>
         </GridWrapper>
 
+        <GridWrapper>
+          <MainSection title="Tanggal Diketik" code={exampleTyping}>
+            <TypingDemo />
+          </MainSection>
+        </GridWrapper>
+
         <Footer
           title="Date Picker"
           backTo="/playground/input-file"
@@ -420,5 +427,36 @@ export default function DatePickerPage() {
         />
       </div>
     </>
+  );
+}
+
+const exampleTyping = dedent(`
+  // Bisa diketik dengan atau tanpa pemisah: 15-01-2025 atau 15012025.
+  <DatePicker value={tanggal} onChange={setTanggal} isClearable />
+`);
+
+function TypingDemo() {
+  const [value, setValue] = useState<Date | null>(new Date(2025, 0, 15));
+
+  return (
+    <div className="flex flex-col gap-3">
+      <DatePicker
+        label="DD-MM-YYYY"
+        value={value}
+        onChange={setValue}
+        isClearable
+      />
+      <DatePicker
+        label="YYYY-MM-DD"
+        format="YYYY-MM-DD"
+        value={value}
+        onChange={setValue}
+        isClearable
+      />
+      <Text
+        variant="t2"
+        value={`Nilai: ${value ? formatDateToString(value, 'DD MMMM YYYY') : 'kosong'}`}
+      />
+    </div>
   );
 }

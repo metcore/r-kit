@@ -221,9 +221,20 @@ export const TabsList: React.FC<TabsListProps> = ({ className, children }) => {
     window.addEventListener('resize', updateIndicator);
     const timer = setTimeout(updateIndicator, 50);
 
+    // Label tab bisa berubah tanpa berpindah tab (mis. jumlah galat), dan
+    // tab lain yang melebar ikut menggeser tab aktif.
+    const observer = new ResizeObserver(updateIndicator);
+    if (listRef.current !== null) {
+      observer.observe(listRef.current);
+      listRef.current
+        .querySelectorAll('[role="tab"]')
+        .forEach((tab) => observer.observe(tab));
+    }
+
     return () => {
       window.removeEventListener('resize', updateIndicator);
       clearTimeout(timer);
+      observer.disconnect();
     };
   }, [value, orientation, isInitialized]);
 

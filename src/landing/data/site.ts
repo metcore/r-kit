@@ -87,6 +87,7 @@ export const componentCategories: ComponentCategory[] = [
       { name: 'Modal', to: '/playground/modal' },
       { name: 'Sheet', to: '/playground/sheet' },
       { name: 'Dropdown', to: '/playground/dropdown' },
+      { name: 'Popover', to: '/playground/popover' },
       { name: 'Calendar', to: '/playground/calendar' },
       { name: 'Progress Bar', to: '/playground/progress-bar' },
       { name: 'Timeline', to: '/playground/timeline' },

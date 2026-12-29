@@ -820,6 +820,17 @@ export default function InputGroupPage() {
             <Button onClick={() => setModal(false)}>Ok</Button>
           </ModalFooter>
         </Modal>
+        <GridWrapper>
+          <MainSection title="Label Grup" code={exampleGroupLabel}>
+            <InputGroup label="Harga">
+              <InputGroupText>Rp</InputGroupText>
+              <InputGroupControl>
+                <Input placeholder="0" />
+              </InputGroupControl>
+            </InputGroup>
+          </MainSection>
+        </GridWrapper>
+
         <Footer
           title="Input Group"
           backTo="/playground/input-field"
@@ -840,3 +851,11 @@ const Country = ({ country }: { country: SelectOption }) => {
     </div>
   );
 };
+
+// Label grup otomatis menjadi nama isian di dalamnya.
+const exampleGroupLabel = `<InputGroup label="Harga">
+  <InputGroupText>Rp</InputGroupText>
+  <InputGroupControl>
+    <Input placeholder="0" />
+  </InputGroupControl>
+</InputGroup>`;

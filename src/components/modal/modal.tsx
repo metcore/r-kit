@@ -5,7 +5,15 @@ import { getRKitMessages } from '../../lib/locale';
 import { cn } from '../../lib/utils';
 import type { ModalComponentProps, ModalProps } from './type';
 import { modalOverlayVariants, modalVariants } from './modal-variants';
+import { restoreFocus, trapTabKey } from './focus';
 import { lockBodyScroll, unlockBodyScroll } from './scroll-lock';
+
+// ModalTitle mendaftarkan diri supaya dialog hanya menunjuk judul yang memang
+// ada di layar.
+const ModalTitleContext = React.createContext<{
+  titleId: string;
+  setHasTitle: (value: boolean) => void;
+} | null>(null);
 
 export const Modal: React.FC<ModalProps> = ({
   isOpen,
@@ -19,6 +27,7 @@ export const Modal: React.FC<ModalProps> = ({
   closeOnOverlayClick = false,
   closeOnEsc = true,
   language,
+  'aria-label': ariaLabel,
 }) => {
   const t = getRKitMessages(language).modal;
   const [mounted, setMounted] = React.useState<boolean>(false);
@@ -28,6 +37,12 @@ export const Modal: React.FC<ModalProps> = ({
   );
   const modalRef = useRef<HTMLDivElement>(null);
   const lastFocusedElement = useRef<HTMLElement | null>(null);
+  const titleId = React.useId();
+  const [hasTitle, setHasTitle] = React.useState<boolean>(false);
+  const titleContext = React.useMemo(
+    () => ({ titleId, setHasTitle }),
+    [titleId]
+  );
 
   const hasHeader = Boolean(title ?? description);
 
@@ -40,7 +55,11 @@ export const Modal: React.FC<ModalProps> = ({
       setIsVisible(true);
       setAnimationState('open');
       lockBodyScroll();
-      lastFocusedElement.current = document.activeElement as HTMLElement;
+      // Dibuka lagi saat animasi tutup belum selesai: fokus masih di dalam
+      // modal, jadi pemicu yang sudah tercatat dipertahankan.
+      if (modalRef.current?.contains(document.activeElement) !== true) {
+        lastFocusedElement.current = document.activeElement as HTMLElement;
+      }
       return () => {
         unlockBodyScroll();
       };
@@ -56,10 +75,41 @@ export const Modal: React.FC<ModalProps> = ({
   }, [isOpen]);
 
   useEffect(() => {
-    if (isVisible === false && lastFocusedElement.current) {
-      lastFocusedElement.current.focus();
-    }
+    if (isVisible === false) restoreFocus(lastFocusedElement.current);
   }, [isVisible]);
+
+  // `{open && <Modal isOpen />}` melepas modal tanpa lewat isOpen=false.
+  useEffect(() => () => restoreFocus(lastFocusedElement.current), []);
+
+  // Pindahkan fokus ke wadah dialog, kecuali isinya sudah punya `autoFocus`.
+  useEffect(() => {
+    if (mounted === false || isVisible === false || isOpen === false) return;
+
+    const moveFocusInside = () => {
+      const root = modalRef.current;
+      if (root === null || root.contains(document.activeElement)) return;
+      root.focus({ preventScroll: true });
+    };
+
+    moveFocusInside();
+    // Modal yang dibuka dari item Dropdown: saat menu dilepas, Radix
+    // mengembalikan fokus ke tombol menu sesudah modal tampil. Tombol itulah
+    // pemicu sebenarnya (item menunya sudah hilang), jadi catat lalu ambil
+    // kembali fokusnya.
+    const timer = setTimeout(() => {
+      const active = document.activeElement;
+      if (
+        active instanceof HTMLElement &&
+        active !== document.body &&
+        modalRef.current?.contains(active) === false &&
+        lastFocusedElement.current?.isConnected !== true
+      ) {
+        lastFocusedElement.current = active;
+      }
+      moveFocusInside();
+    }, 50);
+    return () => clearTimeout(timer);
+  }, [mounted, isVisible, isOpen]);
 
   useEffect(() => {
     // Modal yang dirender dengan isOpen=true sejak awal: render pertama masih
@@ -67,14 +117,6 @@ export const Modal: React.FC<ModalProps> = ({
     // di dependensi, efek ini tidak pernah jalan ulang dan Esc tidak berfungsi.
     if (mounted === false || isVisible === false || modalRef.current === null)
       return;
-
-    const focusableSelector =
-      'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])';
-
-    const getFocusable = () =>
-      Array.from(
-        modalRef.current!.querySelectorAll<HTMLElement>(focusableSelector)
-      );
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -85,36 +127,9 @@ export const Modal: React.FC<ModalProps> = ({
         return;
       }
 
-      if (e.key !== 'Tab') return;
-
-      const focusableElements = getFocusable();
-      if (focusableElements.length === 0) return;
-
-      const first = focusableElements[0];
-      const last = focusableElements[focusableElements.length - 1];
-      const active = document.activeElement as HTMLElement;
-
-      const isFocusInsideModal = modalRef.current!.contains(active);
-
-      //  TAB pertama kali, focus masih di luar modal
-      if (!isFocusInsideModal) {
-        e.preventDefault();
-        first.focus();
-        return;
-      }
-
-      // Trap focus
-      if (e.shiftKey) {
-        if (active === first) {
-          e.preventDefault();
-          last.focus();
-        }
-      } else {
-        if (active === last) {
-          e.preventDefault();
-          first.focus();
-        }
-      }
+      // Panel di dalam modal (mis. Popover) memutar Tab-nya sendiri.
+      if (e.key !== 'Tab' || e.defaultPrevented) return;
+      trapTabKey(e, modalRef.current!);
     };
 
     document.addEventListener('keydown', handleKeyDown);
@@ -130,7 +145,7 @@ export const Modal: React.FC<ModalProps> = ({
   };
 
   return createPortal(
-    <>
+    <ModalTitleContext.Provider value={titleContext}>
       <div
         className={cn(
           modalOverlayVariants({ position, state: animationState })
@@ -145,6 +160,11 @@ export const Modal: React.FC<ModalProps> = ({
           ref={modalRef}
           role="dialog"
           aria-modal="true"
+          aria-label={ariaLabel}
+          aria-labelledby={
+            ariaLabel === undefined && hasTitle === true ? titleId : undefined
+          }
+          tabIndex={-1}
           className={cn(
             'flex max-h-[90vh] flex-col overflow-hidden',
             modalVariants({ size, state: animationState })
@@ -187,7 +207,7 @@ export const Modal: React.FC<ModalProps> = ({
           {children}
         </div>
       </div>
-    </>,
+    </ModalTitleContext.Provider>,
     document.body
   );
 };
@@ -209,13 +229,27 @@ export const ModalHeader: React.FC<ModalComponentProps> = ({
 export const ModalTitle: React.FC<ModalComponentProps> = ({
   children,
   className,
-}) => (
-  <h2
-    className={cn('text-lg leading-5 font-semibold tracking-tight', className)}
-  >
-    {children}
-  </h2>
-);
+}) => {
+  const context = React.useContext(ModalTitleContext);
+  const setHasTitle = context?.setHasTitle;
+
+  useEffect(() => {
+    setHasTitle?.(true);
+    return () => setHasTitle?.(false);
+  }, [setHasTitle]);
+
+  return (
+    <h2
+      id={context?.titleId}
+      className={cn(
+        'text-lg leading-5 font-semibold tracking-tight',
+        className
+      )}
+    >
+      {children}
+    </h2>
+  );
+};
 
 export const ModalDescription: React.FC<ModalComponentProps> = ({
   children,

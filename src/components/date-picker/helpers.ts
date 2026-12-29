@@ -65,6 +65,40 @@ const getFormatConfig = (format: DateFormat) => {
   }
 };
 
+/**
+ * Rapikan teks yang diketik di format angka (DD-MM-YYYY dan sejenisnya).
+ * Pemisah muncul sendiri setelah satu bagian penuh, dan pemisah yang ikut
+ * diketik pengguna tidak digandakan. Saat menghapus (`isDeleting`) pemisah di
+ * ujung tidak ditambahkan lagi, supaya bisa dihapus.
+ */
+const autoFormatDateInput = (
+  value: string,
+  format: DateFormat,
+  isDeleting = false
+): string => {
+  const { separator } = getFormatConfig(format);
+  const lengths = format === 'YYYY-MM-DD' ? [4, 2, 2] : [2, 2, 4];
+  const parts = [''];
+
+  for (const char of value) {
+    const index = parts.length - 1;
+    const isLast = index === lengths.length - 1;
+
+    if (/\d/.test(char)) {
+      if (parts[index].length < lengths[index]) parts[index] += char;
+      else if (!isLast) parts.push(char);
+    } else if (/[-/.\s]/.test(char) && parts[index] !== '' && !isLast) {
+      parts.push('');
+    }
+  }
+
+  const index = parts.length - 1;
+  const isPartFull = parts[index].length === lengths[index];
+  if (!isDeleting && isPartFull && index < lengths.length - 1) parts.push('');
+
+  return parts.join(separator);
+};
+
 // Format Date to custom format
 // Nama bulan dan hari bisa diganti lewat parameter; bawaannya daftar di atas.
 const formatDateToString = (
@@ -162,6 +196,7 @@ const parseMonthName = (
 };
 
 export {
+  autoFormatDateInput,
   getFormatConfig,
   formatDateToString,
   daysFull,

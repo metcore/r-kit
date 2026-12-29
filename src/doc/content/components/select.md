@@ -197,6 +197,8 @@ daftar awal, jadi menu yang dibuka lagi tidak kosong karena kata lama.
 | `searchValue` | `string` | — | Mengendalikan isi kolom cari dari luar |
 | `portalContainer` | `HTMLElement \| null` | — | Elemen tempat menu dropdown di-portal, lihat Portal Menu |
 | `language` | `'en' \| 'id'` | — | Bahasa teks statis bawaan; prop label spesifik tetap menang |
+| `aria-label` | `string` | — | Nama kontrol bila tidak ada `label` |
+| `aria-labelledby` | `string` | — | Id elemen yang menjadi nama kontrol, menggantikan `label` |
 
 ## Portal Menu
 
