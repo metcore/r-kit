@@ -46,6 +46,8 @@ isi. `metadata.type: project` = fakta/konvensi soal codebase ini.
 - [onChange dari handler, bukan effect](memory/emit-onchange-from-handlers.md) — ColorInput dulu mengirim onChange dari effect, jadi value yang dikosongkan dari luar terisi lagi #000000
 - [Esc overlay bertumpuk ditangani di capture](memory/overlay-escape-needs-capture.md) — Pratinjau lampiran memasang keydown di window fase capture supaya Esc tidak ikut menutup Modal di bawahnya
 - [Kolom sticky ApiTable butuh overflow-visible](memory/sticky-column-needs-visible-table.md) — Table punya overflow-hidden bawaan yang mematikan position sticky; baris detail juga menggeser even:
+- [MIME File di FileView dulu boolean](memory/file-view-file-mime-was-boolean.md) — `src?.type != null || undefined` + `String()` mengirim type "true" ke modal pratinjau sehingga berkas File tampil kosong; cabang pratinjau sekarang lewat `getPreviewKind`, tipe tanpa penampil menampilkan keterangan
+- [tsc --noEmit di root tidak memeriksa apa pun](memory/root-tsc-noemit-checks-nothing.md) — `tsconfig.json` root cuma `references`, jadi `npx tsc --noEmit` dan hook `types` selalu lulus; pakai `-p tsconfig.app.json` atau `npm run build`
 
 ## Cara nambah entri baru
 

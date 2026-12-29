@@ -1,18 +1,54 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { getRKitMessages, type RKitLanguage } from '../../lib/locale';
 import { cn } from '../../lib/utils';
 import { restoreFocus, trapTabKey } from './focus';
 import { lockBodyScroll, unlockBodyScroll } from './scroll-lock';
 import { Button } from '../button';
-import { Icon } from '../icons';
+import { Icon, type IconNameProps } from '../icons';
 import { Text } from '../text';
 import { ButtonIcon } from '../button-icon/button-icon';
 import { getIconName } from '../input-file/helpers';
+import { parseCsv } from './parse-csv';
+import { getPreviewKind } from './preview-kind';
 
 const MIN_ZOOM = 0.5;
 const MAX_ZOOM = 5;
 const ZOOM_STEP = 0.5;
+
+const MAX_TEXT_PREVIEW_BYTES = 2 * 1024 * 1024;
+const MAX_CSV_PREVIEW_ROWS = 1000;
+
+async function loadTextPreview(
+  src: string,
+  type: string,
+  signal: AbortSignal
+): Promise<string | null> {
+  const response = await fetch(src, { signal });
+  if (!response.ok) return null;
+
+  const contentType = response.headers.get('content-type') ?? '';
+  const expectsHtml = type.toLowerCase().includes('html');
+  if (contentType.toLowerCase().includes('text/html') && !expectsHtml) {
+    return null;
+  }
+
+  const declaredLength = Number(response.headers.get('content-length'));
+  if (declaredLength > MAX_TEXT_PREVIEW_BYTES) return null;
+
+  const blob = await response.blob();
+  if (blob.size > MAX_TEXT_PREVIEW_BYTES) return null;
+  return blob.text();
+}
+
+const PADDED_FILE_ICONS: ReadonlySet<IconNameProps> = new Set([
+  'pdf',
+  'doc',
+  'xls',
+  'csv',
+  'mp3',
+  'mp4',
+]);
 
 // pake open dan visible biar bisa mainin transisi smooth
 interface ModalPreviewProps {
@@ -22,6 +58,7 @@ interface ModalPreviewProps {
   /** Nama file saat diunduh dan yang dikirim ke `onDownload`. Bawaan: `name`. */
   downloadName?: string;
   type: string;
+  iconName?: IconNameProps;
   iframeProps?: React.IframeHTMLAttributes<HTMLIFrameElement>;
   audioProps?: React.AudioHTMLAttributes<HTMLAudioElement>;
   videoProps?: React.VideoHTMLAttributes<HTMLVideoElement>;
@@ -41,6 +78,7 @@ const ModalPreviewAttachment = ({
   name,
   downloadName,
   type,
+  iconName: iconNameProp,
   iframeProps,
   audioProps,
   videoProps,
@@ -65,12 +103,52 @@ const ModalPreviewAttachment = ({
   const viewRef = useRef({ zoom, position });
   viewRef.current = { zoom, position };
 
-  const isImage = type?.startsWith('image/');
-  const isMp3 = type?.startsWith('audio/');
-  const isVideo = type?.startsWith('video/');
-  const isPdf = type === 'application/pdf';
+  const [failedSrc, setFailedSrc] = useState<string>();
+  const markFailed = () => setFailedSrc(src);
 
-  const iconName = getIconName({ fileType: type });
+  const previewKind = !src || failedSrc === src ? 'none' : getPreviewKind(type);
+  const isCsv = previewKind === 'csv';
+  const isText = previewKind === 'text';
+  const needsText = isCsv || isText;
+
+  const [loadedText, setLoadedText] = useState<{ src: string; text: string }>();
+  const text = loadedText?.src === src ? loadedText.text : undefined;
+  const hasText = text !== undefined;
+
+  useEffect(() => {
+    if (!open.isOpen || !needsText || hasText) return;
+    const controller = new AbortController();
+
+    loadTextPreview(src, type, controller.signal)
+      .then((result) => {
+        if (result === null) setFailedSrc(src);
+        else setLoadedText({ src, text: result });
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setFailedSrc(src);
+      });
+
+    return () => controller.abort();
+  }, [open.isOpen, needsText, hasText, src, type]);
+
+  const csvRows = useMemo(
+    () => (isCsv && text !== undefined ? parseCsv(text) : []),
+    [isCsv, text]
+  );
+  const csvHeader = csvRows[0] ?? [];
+  const csvBody = csvRows.slice(1, MAX_CSV_PREVIEW_ROWS + 1);
+  const csvTotal = Math.max(0, csvRows.length - 1);
+  const csvColumnCount = csvRows.reduce(
+    (max, row) => Math.max(max, row.length),
+    0
+  );
+  const isImage = previewKind === 'image';
+  const isMp3 = previewKind === 'audio';
+  const isVideo = previewKind === 'video';
+  const isPdf = previewKind === 'pdf';
+
+  const iconName: IconNameProps =
+    iconNameProp ?? getIconName({ fileType: type }) ?? 'image';
 
   // Geser gambar dengan menahan klik. Pointer capture menjaga drag tetap
   // jalan walau kursor keluar dari gambar, dan pointerup tidak jatuh ke
@@ -122,6 +200,7 @@ const ModalPreviewAttachment = ({
   const handleDownload = async () => {
     try {
       const response = await fetch(src);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const blob = await response.blob();
 
       const blobUrl = window.URL.createObjectURL(blob);
@@ -260,7 +339,7 @@ const ModalPreviewAttachment = ({
       {/* overlay */}
       <div
         className={cn(
-          `fixed inset-0 z-10 size-full bg-black/40 transition-all`,
+          `fixed inset-0 z-10 size-full bg-black/50 backdrop-blur-xs transition-all`,
           open.isVisible ? 'opacity-100' : 'opacity-0'
         )}
         onClick={onClose}
@@ -294,9 +373,12 @@ const ModalPreviewAttachment = ({
             </button>
 
             <div className="flex min-w-0 items-center">
-              {iconName && (
-                <Icon name={iconName} size={48} className="shrink-0" />
-              )}
+              <span className="flex size-8 shrink-0 items-center justify-center text-white">
+                <Icon
+                  name={iconName}
+                  size={PADDED_FILE_ICONS.has(iconName) ? 32 : 20}
+                />
+              </span>
               <Text
                 value={name}
                 variant="p3"
@@ -306,8 +388,9 @@ const ModalPreviewAttachment = ({
             </div>
           </div>
 
-          {isImage && (
-            <ZoomController
+          {(isImage || hideDownloadButton === false) && (
+            <PreviewActions
+              showZoom={isImage}
               onDownload={
                 onDownload
                   ? () => onDownload?.({ src, name: fileNameForDownload })
@@ -339,6 +422,7 @@ const ModalPreviewAttachment = ({
                 onPointerMove={handlePointerMove}
                 onPointerUp={handlePointerUp}
                 onPointerCancel={handlePointerUp}
+                onError={markFailed}
                 className="pointer-events-auto max-h-full max-w-full touch-none rounded-xl object-contain select-none"
                 style={{
                   transform: `translate(${position.x}px, ${position.y}px) scale(${zoom})`,
@@ -362,12 +446,13 @@ const ModalPreviewAttachment = ({
 
         {/* video player */}
         {isVideo && (
-          <div className="pointer-events-auto flex size-full overflow-auto">
+          <div className="flex min-h-0 w-full flex-1 items-center justify-center">
             <video
               src={src}
               controls
+              onError={markFailed}
               className={cn(
-                'h-full w-full rounded-xl object-contain',
+                'pointer-events-auto max-h-full max-w-full rounded-xl',
                 videoProps?.className
               )}
               {...videoProps}
@@ -386,16 +471,110 @@ const ModalPreviewAttachment = ({
         )}
 
         {isMp3 && (
-          <div className="flex size-full items-center justify-center overflow-auto">
+          <div className="flex min-h-0 w-full flex-1 items-center justify-center">
             <audio
               src={src}
               controls
+              onError={markFailed}
               className={cn(
-                'pointer-events-auto h-full w-full',
+                'pointer-events-auto w-full max-w-xl',
                 audioProps?.className
               )}
               {...audioProps}
             />
+          </div>
+        )}
+
+        {needsText && !hasText && (
+          <div
+            role="status"
+            className="flex min-h-0 w-full flex-1 items-center justify-center"
+          >
+            <Text
+              value={t.previewLoading}
+              variant="t1"
+              className="text-white!"
+            />
+          </div>
+        )}
+
+        {isText && hasText && (
+          <div
+            tabIndex={0}
+            className="pointer-events-auto min-h-0 w-full max-w-4xl overflow-auto rounded-xl bg-white p-4"
+          >
+            <pre className="font-mono text-sm wrap-anywhere whitespace-pre-wrap text-gray-900">
+              {text}
+            </pre>
+          </div>
+        )}
+
+        {isCsv && hasText && (
+          <div className="pointer-events-auto flex min-h-0 max-w-full flex-col overflow-hidden rounded-xl bg-white">
+            <div tabIndex={0} className="min-h-0 flex-1 overflow-auto">
+              <table className="border-collapse text-left text-sm text-gray-900">
+                <thead>
+                  <tr>
+                    {Array.from({ length: csvColumnCount }, (_, index) => (
+                      <th
+                        key={index}
+                        scope="col"
+                        className="sticky top-0 border-b border-gray-200 bg-gray-50 px-3 py-2 font-semibold whitespace-nowrap"
+                      >
+                        {csvHeader[index] ?? ''}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {csvBody.map((row, rowIndex) => (
+                    <tr key={rowIndex} className="border-b border-gray-200">
+                      {Array.from({ length: csvColumnCount }, (_, index) => (
+                        <td
+                          key={index}
+                          className="max-w-80 px-3 py-2 align-top wrap-anywhere whitespace-pre-wrap"
+                        >
+                          {row[index] ?? ''}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            {csvTotal > csvBody.length && (
+              <Text
+                value={t.previewRowsTruncated(csvBody.length, csvTotal)}
+                variant="t2"
+                className="border-t border-gray-200 px-3 py-2 text-gray-700"
+              />
+            )}
+          </div>
+        )}
+
+        {previewKind === 'none' && (
+          <div className="flex min-h-0 w-full flex-1 items-center justify-center">
+            <div
+              role="status"
+              className="pointer-events-auto flex max-w-sm flex-col items-center gap-2 rounded-xl bg-black/60 px-6 py-8 text-center backdrop-blur-sm"
+            >
+              <Icon name="eye-slash" size={40} color="white" />
+              <Text
+                value={t.previewUnavailable}
+                variant="p3"
+                weight="semibold"
+                className="text-white!"
+              />
+              <Text
+                value={
+                  hideDownloadButton
+                    ? t.previewUnavailableHint
+                    : t.previewUnavailableDownloadHint
+                }
+                variant="t1"
+                className="text-center text-white/80!"
+              />
+            </div>
           </div>
         )}
       </div>
@@ -404,7 +583,8 @@ const ModalPreviewAttachment = ({
   );
 };
 
-const ZoomController = ({
+const PreviewActions = ({
+  showZoom,
   zoom,
   onZoomIn,
   onZoomOut,
@@ -414,6 +594,7 @@ const ZoomController = ({
   zoomInLabel,
   zoomOutLabel,
 }: {
+  showZoom: boolean;
   zoom: number;
   onZoomIn: () => void;
   onZoomOut: () => void;
@@ -425,20 +606,24 @@ const ZoomController = ({
 }) => {
   return (
     <div className="pointer-events-auto flex shrink-0 items-center gap-2">
-      <ButtonIcon
-        icon="search-plus-fill"
-        aria-label={zoomInLabel}
-        onClick={onZoomIn}
-        disabled={zoom >= MAX_ZOOM}
-        type="button"
-      />
-      <ButtonIcon
-        icon="search-minus-fill"
-        aria-label={zoomOutLabel}
-        onClick={onZoomOut}
-        disabled={zoom <= MIN_ZOOM}
-        type="button"
-      />
+      {showZoom && (
+        <>
+          <ButtonIcon
+            icon="search-plus-fill"
+            aria-label={zoomInLabel}
+            onClick={onZoomIn}
+            disabled={zoom >= MAX_ZOOM}
+            type="button"
+          />
+          <ButtonIcon
+            icon="search-minus-fill"
+            aria-label={zoomOutLabel}
+            onClick={onZoomOut}
+            disabled={zoom <= MIN_ZOOM}
+            type="button"
+          />
+        </>
+      )}
 
       {hideDownloadButton === false && (
         <Button color="secondary" onClick={onDownload} type="button">

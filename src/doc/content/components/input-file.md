@@ -169,9 +169,9 @@ const berkas = useInputFile({
 | `onUploadSuccess` | `(results) => void` | — | Dipanggil saat unggahan berhasil |
 | `onRemoveFile` | `(id: string) => void` | — | Dipanggil saat satu berkas dihapus |
 | `onClear` | `() => void` | — | Dipanggil saat seluruh berkas dihapus |
-| `onDownload` | `({ src, name }) => void` | — | Dipanggil saat tombol unduh ditekan |
+| `onDownload` | `({ src, name }) => void` | — | Dipanggil saat tombol unduh di modal pratinjau ditekan. Tanpa prop ini berkas diunduh langsung dari sumbernya |
 | `previewMode` | `detailed \| compact` | — | Kerapatan daftar pratinjau |
-| `hideDownloadButton` | `boolean` | `false` | Menyembunyikan tombol unduh |
+| `hideDownloadButton` | `boolean` | `false` | Menyembunyikan tombol unduh. Tombolnya tampil untuk semua jenis berkas; jenis yang tidak bisa ditampilkan browser (xlsx, docx, dst.) memunculkan keterangan "Pratinjau tidak tersedia" |
 | `labels` | `InputFileLabels` | — | Mengganti teks bawaan: judul daftar (`selectedFiles`), `clear`, `loadingMore`, `customName`, tooltip `replaceFile`/`preview`/`removeFile`, status `uploading`/`completed`, dan `serverError(status)` |
 | `disabled` | `boolean` | `false` | Menonaktifkan |
 | `language` | `'en' \| 'id'` | — | Bahasa teks statis bawaan; prop label spesifik tetap menang |

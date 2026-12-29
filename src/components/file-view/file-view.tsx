@@ -107,6 +107,11 @@ const MIME_BY_EXT: Record<string, string> = {
   xls: 'application/vnd.ms-excel',
   xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
   csv: 'text/csv',
+  txt: 'text/plain',
+  log: 'text/plain',
+  md: 'text/markdown',
+  json: 'application/json',
+  xml: 'application/xml',
   mp3: 'audio/mpeg',
   wav: 'audio/wav',
   mp4: 'video/mp4',
@@ -114,7 +119,6 @@ const MIME_BY_EXT: Record<string, string> = {
   webm: 'video/webm',
   doc: 'application/msword',
   docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-  txt: 'text/plain',
 };
 
 const EXT_BY_MIME: Record<string, string> = Object.entries(MIME_BY_EXT).reduce<
@@ -276,7 +280,9 @@ export const FileView: FC<FileViewProps> = ({
 
   const explicitMime =
     dataUrl?.mime ??
-    (typeof src !== 'string' ? src?.type != null || undefined : undefined);
+    (typeof src !== 'string' && src != null && src.type !== ''
+      ? src.type
+      : undefined);
   const mimeType = explicitMime ?? MIME_BY_EXT[getExtension(fileName)] ?? '';
 
   const sourceSize = typeof src !== 'string' ? src?.size : undefined;
@@ -286,8 +292,7 @@ export const FileView: FC<FileViewProps> = ({
     typeof src === 'string' ? src.trim().length > 0 : Boolean(src);
   const isCorrupt = !hasSource || effectiveSize === 0;
 
-  const resolvedKind =
-    kind ?? kindFromMime(String(mimeType)) ?? inferKind(fileName);
+  const resolvedKind = kind ?? kindFromMime(mimeType) ?? inferKind(fileName);
   const iconName: FileIconName = isCorrupt
     ? 'file-ban'
     : KIND_ICON[resolvedKind];
@@ -426,7 +431,8 @@ export const FileView: FC<FileViewProps> = ({
           src={resolvedUrl}
           name={previewNames.title}
           downloadName={previewNames.downloadName}
-          type={String(mimeType)}
+          type={mimeType}
+          iconName={iconName}
           hideDownloadButton={hideDownloadButton}
           onDownload={onDownload}
         />
