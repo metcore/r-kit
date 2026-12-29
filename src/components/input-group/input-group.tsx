@@ -114,6 +114,12 @@ export function InputGroup({
           aria-disabled={disabled || undefined}
           className={cn(
             'flex w-full items-stretch overflow-hidden rounded-lg transition-colors',
+            // Select berlabel sangat panjang menyisakan ruang untuk isian di
+            // sebelahnya. Batasnya dipasang pada anak langsung grup karena
+            // persen di dalam InputGroupText dihitung dari lebar isinya
+            // sendiri, sehingga label pendek pun ikut terpotong.
+            '[&>[data-select-auto-width]]:max-w-1/2',
+            '[&>[data-slot=input-group-text]:has([data-select-auto-width])]:max-w-1/2',
             groupMinHeight[size],
             styles.container,
             hasError ? styles.error : styles.default,

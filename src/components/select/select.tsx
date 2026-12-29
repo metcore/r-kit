@@ -883,16 +883,15 @@ export function Select<Extra extends object = object>({
   const content = (
     <div
       ref={containerRef}
+      // Penanda untuk InputGroup, yang membatasi lebarnya. Lebar dari
+      // className consumer tidak dibatasi.
+      data-select-auto-width={
+        inGroup && !inControl && className === undefined ? '' : undefined
+      }
       className={cn(
         'focus-within:outline-none',
         inGroup
-          ? cn(
-              'min-w-0 items-center bg-transparent',
-              inControl && 'flex-1',
-              // Sisakan ruang untuk isian di sebelahnya saat label sangat
-              // panjang. Lebar dari className consumer tidak dibatasi.
-              !inControl && className === undefined && 'max-w-1/2'
-            )
+          ? cn('min-w-0 items-center bg-transparent', inControl && 'flex-1')
           : 'relative w-full',
         className
       )}

@@ -18,6 +18,12 @@ di dalam flex/tabel milik consumer.
 
 **How to apply:** saat menambah teks baru di menu atau pemicu Select, uji
 dengan label 1.000 huruf "w" tanpa spasi. Pemicu di dalam InputGroup (di luar
-InputGroupControl) dibatasi `max-w-1/2` hanya kalau `className` kosong; tanpa
+InputGroupControl) dibatasi separuh grup hanya kalau `className` kosong; tanpa
 itu isian di sebelahnya terjepit sampai 1px. Lihat juga
 [flex-min-width-blocks-overflow-scroll](flex-min-width-blocks-overflow-scroll.md).
+
+Batas separuh lebar itu sekarang dipasang di `InputGroup` pada anak langsungnya
+(`data-select-auto-width`), bukan di Select. Di dalam `InputGroupText`, persen
+dihitung dari pembungkus yang lebarnya mengikuti isi, jadi "Bayar" tampil
+kosong (teks 0px) dan label panjang tetap meluber. Uji Select langsung di
+grup dan di dalam `InputGroupText`, masing-masing dengan label pendek dan panjang.

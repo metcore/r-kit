@@ -39,6 +39,7 @@ import {
   toSelectOptions,
   type SelectOption,
 } from '../../../components/select/helpers';
+import type { SelectValue } from '../../../components/select/type';
 import { useState } from 'react';
 import { InputGroupKbd } from '../../../components/input-group/input-group-kbd';
 import { useInputFile } from '../../../components/input-file/use-input-file';
@@ -831,6 +832,15 @@ export default function InputGroupPage() {
           </MainSection>
         </GridWrapper>
 
+        <GridWrapper>
+          <MainSection
+            title="Select di Dalam InputGroupText"
+            code={exampleSelectInText}
+          >
+            <SelectInTextDemo />
+          </MainSection>
+        </GridWrapper>
+
         <Footer
           title="Input Group"
           backTo="/playground/input-field"
@@ -859,3 +869,36 @@ const exampleGroupLabel = `<InputGroup label="Harga">
     <Input placeholder="0" />
   </InputGroupControl>
 </InputGroup>`;
+
+const exampleSelectInText = `<InputGroup label="Pembayaran Asuransi">
+  <InputGroupText className="p-0">
+    <Select options={options} value={value} onChange={setValue} />
+  </InputGroupText>
+  <InputGroupControl>
+    <Input placeholder="0" />
+  </InputGroupControl>
+</InputGroup>`;
+
+// Label pendek tampil utuh; label panjang terpotong di separuh lebar grup.
+const PAYMENT_OPTIONS = [
+  { value: 'bayar', label: 'Bayar' },
+  {
+    value: 'ditanggung',
+    label: 'Ditanggung sepenuhnya oleh perusahaan rekanan sesuai kontrak',
+  },
+];
+
+function SelectInTextDemo() {
+  const [value, setValue] = useState<SelectValue>('bayar');
+
+  return (
+    <InputGroup label="Pembayaran Asuransi">
+      <InputGroupText className="p-0">
+        <Select options={PAYMENT_OPTIONS} value={value} onChange={setValue} />
+      </InputGroupText>
+      <InputGroupControl>
+        <Input placeholder="0" />
+      </InputGroupControl>
+    </InputGroup>
+  );
+}
