@@ -96,6 +96,22 @@ Cocok untuk daftar berkas yang padat.
 <FileView hideDownloadButton src="slip-gaji.pdf" size={128000} />
 ```
 
+## Unduhan yang Menunggu
+
+Selama unduhan berjalan, tombol unduh di modal pratinjau menampilkan proses dan
+tidak bisa ditekan lagi. Untuk unduhan bawaan ini otomatis. Untuk `onDownload`
+sendiri, kembalikan Promise-nya supaya tombol tahu kapan unduhan selesai.
+
+```tsx
+<FileView
+  src="slip-gaji.pdf"
+  size={128000}
+  onDownload={async () => {
+    await unduhLewatServer();
+  }}
+/>
+```
+
 ## Props
 
 | Prop | Tipe | Bawaan | Keterangan |
@@ -107,7 +123,7 @@ Cocok untuk daftar berkas yang padat.
 | `variant` | `large \| small` | `large` | Kerapatan kartu |
 | `color` | warna aksen | — | Warna latar dan garis kartu |
 | `hideDownloadButton` | `boolean` | `false` | Menyembunyikan tombol unduh di modal pratinjau, untuk semua jenis berkas |
-| `onDownload` | `() => void` | — | Dipanggil saat tombol unduh ditekan, menggantikan unduhan bawaan (ambil `src` lalu simpan dengan nama berkasnya) |
+| `onDownload` | `() => void \| Promise<void>` | — | Dipanggil saat tombol unduh ditekan, menggantikan unduhan bawaan (ambil `src` lalu simpan dengan nama berkasnya). Kalau mengembalikan Promise, tombol menampilkan proses sampai Promise selesai |
 | `onExpand` | `(name: string) => void` | — | Dipanggil saat pratinjau dibuka |
 | `language` | `'en' \| 'id'` | — | Bahasa teks bawaan di modal pratinjau (tombol unduh, petunjuk zoom, keterangan pratinjau tidak tersedia, jumlah baris CSV) |
 | `className` | `string` | — | Kelas tambahan |

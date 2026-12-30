@@ -62,7 +62,7 @@ interface ModalPreviewProps {
   iframeProps?: React.IframeHTMLAttributes<HTMLIFrameElement>;
   audioProps?: React.AudioHTMLAttributes<HTMLAudioElement>;
   videoProps?: React.VideoHTMLAttributes<HTMLVideoElement>;
-  onDownload?: (data: { src?: string; name?: string }) => void;
+  onDownload?: (data: { src?: string; name?: string }) => void | Promise<void>;
   open: {
     isOpen: boolean;
     isVisible: boolean;
@@ -102,6 +102,9 @@ const ModalPreviewAttachment = ({
   // nilai terbaru untuk listener wheel native (dipasang sekali per buka)
   const viewRef = useRef({ zoom, position });
   viewRef.current = { zoom, position };
+
+  const [isDownloading, setIsDownloading] = useState(false);
+  const downloadingRef = useRef(false);
 
   const [failedSrc, setFailedSrc] = useState<string>();
   const markFailed = () => setFailedSrc(src);
@@ -217,6 +220,22 @@ const ModalPreviewAttachment = ({
       console.error('Failed to download file:', error);
 
       window.open(src, '_blank');
+    }
+  };
+
+  // Satu unduhan dalam satu waktu: klik berulang selama proses diabaikan.
+  const runDownload = async () => {
+    if (downloadingRef.current) return;
+    downloadingRef.current = true;
+    setIsDownloading(true);
+    try {
+      if (onDownload) await onDownload({ src, name: fileNameForDownload });
+      else await handleDownload();
+    } catch (error) {
+      console.error('Failed to download file:', error);
+    } finally {
+      downloadingRef.current = false;
+      setIsDownloading(false);
     }
   };
 
@@ -391,16 +410,14 @@ const ModalPreviewAttachment = ({
           {(isImage || hideDownloadButton === false) && (
             <PreviewActions
               showZoom={isImage}
-              onDownload={
-                onDownload
-                  ? () => onDownload?.({ src, name: fileNameForDownload })
-                  : () => void handleDownload()
-              }
+              onDownload={() => void runDownload()}
+              isDownloading={isDownloading}
               onZoomIn={handleZoomIn}
               onZoomOut={handleZoomOut}
               zoom={zoom}
               hideDownloadButton={hideDownloadButton}
               downloadLabel={t.download}
+              downloadingLabel={t.downloading}
               zoomInLabel={t.zoomIn}
               zoomOutLabel={t.zoomOut}
             />
@@ -589,8 +606,10 @@ const PreviewActions = ({
   onZoomIn,
   onZoomOut,
   onDownload,
+  isDownloading,
   hideDownloadButton,
   downloadLabel,
+  downloadingLabel,
   zoomInLabel,
   zoomOutLabel,
 }: {
@@ -599,8 +618,10 @@ const PreviewActions = ({
   onZoomIn: () => void;
   onZoomOut: () => void;
   onDownload: () => void;
+  isDownloading: boolean;
   hideDownloadButton?: boolean;
   downloadLabel: string;
+  downloadingLabel: string;
   zoomInLabel: string;
   zoomOutLabel: string;
 }) => {
@@ -626,11 +647,17 @@ const PreviewActions = ({
       )}
 
       {hideDownloadButton === false && (
-        <Button color="secondary" onClick={onDownload} type="button">
-          <Icon name="download" />
+        <Button
+          color="secondary"
+          onClick={onDownload}
+          type="button"
+          loading={isDownloading}
+          aria-busy={isDownloading}
+        >
+          {!isDownloading && <Icon name="download" />}
           <Text
             as={'span'}
-            value={downloadLabel}
+            value={isDownloading ? downloadingLabel : downloadLabel}
             weight="medium"
             className="text-primary-1000!"
           />

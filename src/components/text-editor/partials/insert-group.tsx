@@ -27,7 +27,7 @@ interface Props {
   editor: Editor;
   disabled?: boolean;
   attachmentField?: AttachmentField;
-  onDownload?: (data: { src?: string; name?: string }) => void;
+  onDownload?: (data: { src?: string; name?: string }) => void | Promise<void>;
   insertLinkPlaceholder?: string;
   insertYoutube?: BaseInputYoutube;
   modalImage?: BaseInputFile;

@@ -109,6 +109,7 @@ export interface RKitMessages {
     zoomHint: string;
     zoomHintShort: string;
     download: string;
+    downloading: string;
     zoomIn: string;
     zoomOut: string;
     previewUnavailable: string;
@@ -325,6 +326,7 @@ export const enMessages: RKitMessages = {
     zoomHint: 'Scroll to zoom • Hold and drag to pan',
     zoomHintShort: 'Scroll to zoom',
     download: 'Download',
+    downloading: 'Downloading…',
     zoomIn: 'Zoom in',
     zoomOut: 'Zoom out',
     previewUnavailable: 'Preview not available',
@@ -532,6 +534,7 @@ export const idMessages: RKitMessages = {
     zoomHint: 'Scroll untuk zoom • Tahan dan geser untuk menggeser',
     zoomHintShort: 'Scroll untuk zoom',
     download: 'Unduh',
+    downloading: 'Mengunduh…',
     zoomIn: 'Perbesar',
     zoomOut: 'Perkecil',
     previewUnavailable: 'Pratinjau tidak tersedia',
