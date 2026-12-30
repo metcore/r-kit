@@ -1,0 +1,18 @@
+NOTULEN RAPAT MINGGUAN
+Tim Produk - Senin, 9 Maret 2026
+
+Peserta: Budi, Siti, Agus, Dewi
+
+1. Rilis versi 1.1
+   - Target rilis dimundurkan satu minggu karena pengujian belum selesai.
+   - Agus menyiapkan daftar perubahan untuk catatan rilis.
+
+2. Umpan balik pengguna
+   - Pratinjau lampiran paling sering diminta untuk berkas teks dan CSV.
+   - Dewi merangkum sepuluh permintaan teratas sebelum rapat berikutnya.
+
+3. Tindak lanjut
+   - Budi: perbarui jadwal rilis di papan proyek.
+   - Siti: kirim undangan sesi demo ke tim penjualan.
+
+Rapat berikutnya: Senin, 16 Maret 2026, pukul 10.00.

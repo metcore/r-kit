@@ -111,6 +111,11 @@ export interface RKitMessages {
     download: string;
     zoomIn: string;
     zoomOut: string;
+    previewUnavailable: string;
+    previewUnavailableHint: string;
+    previewUnavailableDownloadHint: string;
+    previewLoading: string;
+    previewRowsTruncated: (shown: number, total: number) => string;
   };
   image: { loading: string };
   sidebar: { title: string; description: string; toggle: string };
@@ -322,6 +327,11 @@ export const enMessages: RKitMessages = {
     download: 'Download',
     zoomIn: 'Zoom in',
     zoomOut: 'Zoom out',
+    previewUnavailable: 'Preview not available',
+    previewUnavailableHint: 'This file can’t be displayed here.',
+    previewUnavailableDownloadHint: 'This file can’t be displayed here. Download it to open.', //prettier-ignore
+    previewLoading: 'Loading preview...',
+    previewRowsTruncated: (shown, total) => `Showing the first ${shown.toLocaleString('en-US')} of ${total.toLocaleString('en-US')} rows`, //prettier-ignore
   },
   image: { loading: 'Loading image...' },
   sidebar: {
@@ -524,6 +534,11 @@ export const idMessages: RKitMessages = {
     download: 'Unduh',
     zoomIn: 'Perbesar',
     zoomOut: 'Perkecil',
+    previewUnavailable: 'Pratinjau tidak tersedia',
+    previewUnavailableHint: 'Berkas ini tidak bisa ditampilkan di sini.',
+    previewUnavailableDownloadHint: 'Berkas ini tidak bisa ditampilkan di sini. Unduh untuk membukanya.', //prettier-ignore
+    previewLoading: 'Memuat pratinjau...',
+    previewRowsTruncated: (shown, total) => `Menampilkan ${shown.toLocaleString('id-ID')} baris pertama dari ${total.toLocaleString('id-ID')}`, //prettier-ignore
   },
   image: { loading: 'Memuat gambar...' },
   sidebar: {

@@ -292,15 +292,18 @@ const PreviewItem = ({
           name={data?.customName ?? data.name}
           src={data?.preview}
           open={previewShow}
-          onDownload={() =>
-            onDownload?.({
-              src: data?.preview,
-              name: data.name,
-              id: data.id,
-              url:
-                data.uploadedUrl ??
-                (data.source === 'remote' ? data.url : undefined),
-            })
+          onDownload={
+            onDownload
+              ? () =>
+                  onDownload({
+                    src: data?.preview,
+                    name: data.name,
+                    id: data.id,
+                    url:
+                      data.uploadedUrl ??
+                      (data.source === 'remote' ? data.url : undefined),
+                  })
+              : undefined
           }
           onClose={() => handleClosePreview()}
           audioProps={audioPlayerProps}

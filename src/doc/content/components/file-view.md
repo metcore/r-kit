@@ -36,6 +36,42 @@ kursor) atau tombol zoom in/out. Saat diperbesar, tahan klik lalu geser
 untuk memindahkan gambar. Klik di area gelap mana pun di luar gambar
 menutup pratinjau.
 
+## Pratinjau Tidak Tersedia
+
+Modal bisa menampilkan gambar, video, audio, PDF, teks, dan CSV. Untuk jenis
+lain (spreadsheet, dokumen Word, presentasi, arsip, dan seterusnya) modal
+menampilkan keterangan "Pratinjau tidak tersedia", dan tombol unduh tetap ada
+di kanan atas. Keterangan yang sama muncul kalau berkasnya gagal dimuat.
+
+```tsx
+<FileView src="/berkas/rekap-absensi.xlsx" size={845000} />
+<FileView src="/berkas/arsip-proyek.zip" size={5242880} />
+```
+
+Tombol unduh tampil untuk semua jenis berkas, bukan hanya gambar. Tombol zoom
+tetap khusus gambar.
+
+## Teks dan CSV
+
+CSV ditampilkan sebagai tabel dengan baris pertama sebagai judul kolom.
+Berkas teks (`txt`, `log`, `md`, `json`, `xml`) ditampilkan sebagai teks
+polos.
+
+```tsx
+<FileView src="/berkas/data-karyawan.csv" />
+<FileView src="/berkas/notulen-rapat.txt" />
+```
+
+Isinya diambil dari `src` saat modal dibuka, jadi alamatnya harus bisa
+diakses dari browser (aturan CORS berlaku). Batasannya:
+
+- Berkas di atas 2 MB tidak ditampilkan dan jatuh ke "Pratinjau tidak
+  tersedia".
+- Tabel CSV menampilkan 1.000 baris pertama; sisanya tetap ada di berkas
+  unduhan.
+- Pemisah kolom CSV dikenali otomatis: koma, titik koma, atau tab.
+- Isi dibaca sebagai UTF-8.
+
 ## Varian Kecil
 
 ```tsx
@@ -70,10 +106,10 @@ Cocok untuk daftar berkas yang padat.
 | `kind` | `FileKind` | — | Memaksa jenis berkas |
 | `variant` | `large \| small` | `large` | Kerapatan kartu |
 | `color` | warna aksen | — | Warna latar dan garis kartu |
-| `hideDownloadButton` | `boolean` | `false` | Menyembunyikan tombol unduh |
-| `onDownload` | `() => void` | — | Dipanggil saat tombol unduh ditekan |
+| `hideDownloadButton` | `boolean` | `false` | Menyembunyikan tombol unduh di modal pratinjau, untuk semua jenis berkas |
+| `onDownload` | `() => void` | — | Dipanggil saat tombol unduh ditekan, menggantikan unduhan bawaan (ambil `src` lalu simpan dengan nama berkasnya) |
 | `onExpand` | `(name: string) => void` | — | Dipanggil saat pratinjau dibuka |
-| `language` | `'en' \| 'id'` | — | Bahasa teks bawaan di modal pratinjau (tombol unduh, petunjuk zoom) |
+| `language` | `'en' \| 'id'` | — | Bahasa teks bawaan di modal pratinjau (tombol unduh, petunjuk zoom, keterangan pratinjau tidak tersedia, jumlah baris CSV) |
 | `className` | `string` | — | Kelas tambahan |
 
 ## Catatan

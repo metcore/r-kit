@@ -1,4 +1,4 @@
-import { useSearchParams } from 'react-router-dom';
+import { useSyncExternalStore } from 'react';
 
 export interface TableQueryState {
   page: number;
@@ -8,13 +8,37 @@ export interface TableQueryState {
   sortOrder: 'asc' | 'desc' | null;
 }
 
+// Query string dibaca langsung dari URL browser, tanpa router tertentu,
+// supaya hook ini jalan di Next.js maupun React Router dan pustaka router
+// tidak ikut terbundel ke paket.
+const QUERY_CHANGE_EVENT = 'r-kit:table-query-change';
+
+const subscribe = (onChange: () => void) => {
+  window.addEventListener('popstate', onChange);
+  window.addEventListener(QUERY_CHANGE_EVENT, onChange);
+  return () => {
+    window.removeEventListener('popstate', onChange);
+    window.removeEventListener(QUERY_CHANGE_EVENT, onChange);
+  };
+};
+
+const getSnapshot = () => window.location.search;
+const getServerSnapshot = () => '';
+
 export function useTableQuery(tableId: string) {
-  const [searchParams, setSearchParams] = useSearchParams();
+  const search = useSyncExternalStore(
+    subscribe,
+    getSnapshot,
+    getServerSnapshot
+  );
+  const searchParams = new URLSearchParams(search);
 
   const get = (key: string) => searchParams.get(`${tableId}_${key}`);
 
   const set = (key: string, value?: string | number | null) => {
-    const next = new URLSearchParams(searchParams);
+    // Baca ulang dari URL, bukan dari render terakhir, supaya dua set()
+    // berurutan dalam satu handler tidak saling menimpa.
+    const next = new URLSearchParams(window.location.search);
 
     const paramKey = `${tableId}_${key}`;
 
@@ -24,9 +48,14 @@ export function useTableQuery(tableId: string) {
       next.set(paramKey, String(value));
     }
 
-    setSearchParams(next, {
-      replace: true,
-    });
+    const query = next.toString();
+    const { pathname, hash } = window.location;
+    window.history.replaceState(
+      window.history.state,
+      '',
+      `${pathname}${query ? `?${query}` : ''}${hash}`
+    );
+    window.dispatchEvent(new Event(QUERY_CHANGE_EVENT));
   };
 
   return {

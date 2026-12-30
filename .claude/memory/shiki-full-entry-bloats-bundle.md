@@ -20,3 +20,11 @@ per bahasa, ukurannya sekitar 1,95 MB dan hasil highlight-nya sama.
 `code-block.md`. Hal yang sama berlaku untuk library lain yang mengandalkan
 `import()` dinamis: cek ukuran `dist/index.js` dan `dist/clients.js` setelah
 menambah dependensi.
+
+**Sesudah digabung dengan [[dev-dependencies-get-bundled-into-dist]]:** dua
+hal di atas sudah berubah. `shiki` sekarang ada di `dependencies` sehingga
+external dan tidak tertanam di `dist` sama sekali, dan build ESM memakai
+`splitting: true` (hanya CJS yang satu berkas). Impor di `codeHighlighter.ts`
+sengaja dinamis (`import()`), supaya grammar baru dimuat saat CodeBlock
+dipakai, bukan ikut ke chunk utama aplikasi pemakai. Yang tetap berlaku:
+jangan impor dari `'shiki'` langsung, dan daftar bahasanya harus eksplisit.
