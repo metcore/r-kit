@@ -43,7 +43,7 @@ export interface FileViewProps extends Omit<
   name?: string;
   className?: string;
   hideDownloadButton?: boolean;
-  onDownload?: () => void;
+  onDownload?: () => void | Promise<void>;
   language?: RKitLanguage;
 }
 

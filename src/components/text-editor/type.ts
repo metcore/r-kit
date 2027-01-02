@@ -77,7 +77,7 @@ export interface TextEditorProps {
    */
   toolbar?: BaseToolbar;
 
-  onDownload?: (data: { src?: string; name?: string }) => void;
+  onDownload?: (data: { src?: string; name?: string }) => void | Promise<void>;
 }
 
 export interface TextEditorRef {

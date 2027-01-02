@@ -162,6 +162,18 @@ const exampleNoDownload = dedent(`
   <FileView hideDownloadButton src="/berkas/slip-gaji.pdf" size={18810} />
 `);
 
+const exampleAsyncDownload = dedent(`
+  // onDownload yang mengembalikan Promise: tombol unduh menampilkan proses
+  // dan tidak bisa ditekan lagi sampai Promise selesai.
+  <FileView
+    src="/berkas/slip-gaji.pdf"
+    size={18810}
+    onDownload={async () => {
+      await unduhLewatServer();
+    }}
+  />
+`);
+
 const exampleLanguage = dedent(`
   // Teks di modal pratinjau (tombol unduh, petunjuk zoom, keterangan
   // pratinjau tidak tersedia) mengikuti language.
@@ -336,6 +348,24 @@ export default function FileViewPage() {
                 src={PDF.src}
                 size={PDF.size}
                 className={KURUNG_SUDUT}
+              />
+            </div>
+          </MainSection>
+
+          <MainSection
+            title="Unduhan yang Menunggu"
+            code={exampleAsyncDownload}
+          >
+            <div className="max-w-60">
+              <FileView
+                language="id"
+                name="slip-gaji.pdf"
+                src={PDF.src}
+                size={PDF.size}
+                className={KURUNG_SUDUT}
+                onDownload={() =>
+                  new Promise<void>((resolve) => setTimeout(resolve, 3000))
+                }
               />
             </div>
           </MainSection>

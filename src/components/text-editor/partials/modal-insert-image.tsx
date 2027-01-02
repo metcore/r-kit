@@ -22,7 +22,7 @@ interface Props extends BaseInputFile {
   onClose: (open: boolean) => void;
   onSubmit: (form: ImageForm | null) => void;
   initialValues?: ImageForm | null;
-  onDownload?: (data: { src?: string; name?: string }) => void;
+  onDownload?: (data: { src?: string; name?: string }) => void | Promise<void>;
 
   /**
    * @deprecated Use top-level `upload` instead

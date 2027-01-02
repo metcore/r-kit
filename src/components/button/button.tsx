@@ -73,11 +73,16 @@ export const Button = (props: ButtonProps) => {
   const group = useInputGroup();
   const inGroup = group !== null;
 
+  const secondarySpinnerColor = variant === 'tertiary' ? 'gray' : 'primary';
+  const spinnerColor =
+    color === 'secondary'
+      ? secondarySpinnerColor
+      : variant === 'outline'
+        ? color
+        : undefined;
+
   const spinner = loading ? (
-    <RoundedSpinner
-      size={spinnerSize[size ?? 'md']}
-      color={variant === 'outline' ? color : undefined}
-    />
+    <RoundedSpinner size={spinnerSize[size ?? 'md']} color={spinnerColor} />
   ) : null;
 
   const classes = cn(

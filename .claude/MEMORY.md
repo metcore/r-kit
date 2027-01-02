@@ -48,6 +48,7 @@ isi. `metadata.type: project` = fakta/konvensi soal codebase ini.
 - [Kolom sticky ApiTable butuh overflow-visible](memory/sticky-column-needs-visible-table.md) — Table punya overflow-hidden bawaan yang mematikan position sticky; baris detail juga menggeser even:
 - [MIME File di FileView dulu boolean](memory/file-view-file-mime-was-boolean.md) — `src?.type != null || undefined` + `String()` mengirim type "true" ke modal pratinjau sehingga berkas File tampil kosong; cabang pratinjau sekarang lewat `getPreviewKind`, tipe tanpa penampil menampilkan keterangan
 - [tsc --noEmit di root tidak memeriksa apa pun](memory/root-tsc-noemit-checks-nothing.md) — `tsconfig.json` root cuma `references`, jadi `npx tsc --noEmit` dan hook `types` selalu lulus; pakai `-p tsconfig.app.json` atau `npm run build`
+- [Spinner Button secondary tidak terlihat](memory/secondary-button-spinner-invisible.md) — spinner putih di atas tombol berlatar putih; `loading` lulus di DOM tapi kosong di layar, sekarang ikut warna teks tombol
 
 ## Cara nambah entri baru
 

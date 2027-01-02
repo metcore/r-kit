@@ -121,7 +121,7 @@ export interface InputFileProps extends PlayerProps {
     id?: string;
     /** URL di server kalau sudah tersedia (hasil upload atau file remote). */
     url?: string;
-  }) => void;
+  }) => void | Promise<void>;
   uploadConfig?: UploadConfig;
   onUploadSuccess?: (results: UploadedFile<unknown>[]) => void;
   onRemoveFile?: (id: string) => void;
@@ -145,7 +145,7 @@ export interface PreviewItemProps extends PlayerProps {
     name?: string;
     id?: string;
     url?: string;
-  }) => void;
+  }) => void | Promise<void>;
   progress?: number;
   mode?: PreviewMode;
   hideDownloadButton?: boolean;
@@ -285,7 +285,7 @@ export interface InputFileCommonProps extends PlayerProps {
     id?: string;
     /** URL di server kalau sudah tersedia (hasil upload atau file remote). */
     url?: string;
-  }) => void;
+  }) => void | Promise<void>;
   onRemoveFile?: (id: string) => void;
   onClear?: () => void;
   selectedFilesClassName?: string;
